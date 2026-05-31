@@ -1,0 +1,667 @@
+Build a complete professional medical platform named “Doctor Directory + Prescription Manager Pro”.
+
+This software must include:
+
+1. Public website homepage
+2. Doctor directory
+3. Doctor profile pages
+4. Appointment booking system
+5. Patient appointment flow
+6. Doctor subscription system
+7. BMDC verification system
+8. Master admin panel
+9. Prescription Manager Pro integration
+10. Smart Queue integration
+11. Medicine autocomplete system
+12. Role-based dashboard
+
+Use free technologies only.
+No paid API.
+No SMS API.
+No AI API.
+
+Recommended stack:
+
+* React
+* TypeScript
+* Tailwind CSS
+* Shadcn UI
+* Node.js
+* Express
+* PostgreSQL or Supabase
+* Responsive design
+* Clean medical SaaS UI
+
+====================================
+PUBLIC HOMEPAGE REQUIREMENTS
+============================
+
+Create a beautiful professional homepage for a doctor directory website.
+
+Homepage must show:
+
+* Hero section
+* Search section
+* Doctor categories by department
+* Featured doctors
+* Location filter
+* Department filter
+* Subject/Specialty filter
+* Doctor profile cards
+* Advertisement/banner display space
+* CTA buttons
+* Clean modern healthcare design
+
+Search filters:
+
+1. Location
+2. Department
+3. Subject/Specialty
+4. Doctor name
+
+Doctor card must show:
+
+* Doctor photo
+* Doctor name
+* Degree
+* Department
+* Specialty
+* Chamber location
+* Experience
+* Consultation fee
+* View Profile button
+* Book Appointment button
+
+Departments example:
+
+* Medicine
+* Cardiology
+* Neurology
+* Dermatology
+* Gynecology
+* Pediatrics
+* Orthopedics
+* ENT
+* Eye
+* Dental
+* Surgery
+* Psychiatry
+
+Homepage must support many doctor profiles arranged by category.
+
+====================================
+DOCTOR PROFILE PAGE
+===================
+
+When user clicks a doctor profile, open a detailed doctor page.
+
+Doctor detail page must show:
+
+* Doctor photo
+* Full name
+* Degree
+* BMDC number
+* Department
+* Specialty
+* Experience
+* Chamber address
+* Visiting time
+* Consultation fee
+* About doctor
+* Education
+* Services
+* Available appointment slots
+* Appointment booking form
+
+Appointment form fields:
+
+* Patient name
+* Phone number
+* Age
+* Gender
+* Problem/complaint
+* Preferred date
+* Preferred time
+* Doctor ID hidden field
+
+Patient registration/login should NOT be mandatory.
+Patients can book appointment easily without account.
+
+After appointment submit:
+
+* Save appointment in database
+* Send appointment to doctor dashboard
+* Also show in Prescription Manager Pro appointment list
+* Add appointment to today patient queue when appointment date is today
+* Generate appointment serial/token
+
+====================================
+PRESCRIPTION MANAGER INTEGRATION
+================================
+
+Doctor dashboard must include:
+
+* Today appointments
+* Today patient queue
+* Patient profile
+* New prescription
+* Previous prescriptions
+* Medicine autocomplete
+* Print prescription
+* Mark patient seen
+* Call next patient
+
+Appointment data from public website must automatically appear in:
+
+* Doctor dashboard
+* Appointment module
+* Patient list
+* Queue module
+
+====================================
+SMART QUEUE SYSTEM
+==================
+
+Create Smart Queue module:
+
+* Today queue
+* Waiting patients
+* Serving patient
+* Seen patients
+* Skipped patients
+* Call Next button
+* Seen button
+* Skip button
+* Recall button
+
+Live display route:
+
+* /display
+
+Display must show:
+
+* Current serial number
+* Current patient name
+* Doctor name
+* Next 3 patients
+* Fullscreen TV layout
+* Auto refresh every 2 seconds
+
+Public queue tracking route:
+
+* /track
+
+Patient can search by phone number and see:
+
+* Serial number
+* Current serving serial
+* Patients before them
+* Appointment status
+
+====================================
+MEDICINE AUTOCOMPLETE
+=====================
+
+Prescription writing page must include medicine autocomplete.
+
+When doctor types 1-2 letters, show medicine suggestions.
+
+Search by:
+
+* Brand name
+* Generic name
+* Strength
+* Dosage form
+
+Suggestion should show:
+
+* Brand name
+* Generic name
+* Strength
+* Dosage form
+
+Doctor can select medicine and add:
+
+* Dose
+* Duration
+* Meal timing
+* Instruction
+
+Example:
+Typing “pa” should show:
+
+* Napa 500mg - Paracetamol
+* Pantoprazole 40mg
+* Panadol 500mg
+
+No AI API required.
+Use local medicine database.
+
+====================================
+DOCTOR REGISTRATION SYSTEM
+==========================
+
+Create doctor registration form.
+
+Fields:
+
+* Full name
+* Phone
+* Email
+* Password
+* Photo upload
+* Degree
+* Department
+* Specialty/Subject
+* Experience
+* Chamber address
+* Location/District
+* Visiting time
+* Consultation fee
+* BMDC number
+* BMDC certificate upload
+* BMDC validity duration in years
+
+BMDC upload is compulsory.
+BMDC validity duration is compulsory.
+
+Subscription fee must be calculated automatically based on BMDC validity duration.
+
+Subscription rules:
+
+* 1 to 3 years BMDC validity = Free
+* More than 3 years and up to 6 years = 500 BDT
+* More than 6 years = 1000 BDT
+
+Show calculated subscription fee during registration.
+
+Doctor account status:
+
+* pending
+* approved
+* rejected
+* expired
+
+New doctors should be pending until master admin approves.
+
+====================================
+SUBSCRIPTION MANAGEMENT
+=======================
+
+Create subscription system only for doctors.
+
+Patients do not need subscription.
+
+Doctor subscription fields:
+
+* doctor_id
+* BMDC validity years
+* subscription fee
+* payment status
+* start date
+* end date
+* status
+
+Payment can be manual for now.
+No paid payment API.
+
+Admin can manually mark:
+
+* Paid
+* Unpaid
+* Free
+* Expired
+
+Doctor subscription fee logic:
+if BMDC validity years <= 3:
+fee = 0
+if BMDC validity years > 3 and <= 6:
+fee = 500
+if BMDC validity years > 6:
+fee = 1000
+
+====================================
+MASTER ADMIN PANEL
+==================
+
+Create a powerful master admin panel.
+
+Admin can manage:
+
+* Doctors
+* Patients
+* Appointments
+* Prescriptions
+* Queue
+* Departments
+* Locations
+* Subjects/Specialties
+* Subscriptions
+* BMDC verification
+* Homepage doctor listings
+* Advertisement/banner spaces
+* Website settings
+* Reports
+
+Admin dashboard cards:
+
+* Total doctors
+* Pending doctors
+* Approved doctors
+* Total appointments
+* Today appointments
+* Active subscriptions
+* Pending payments
+* Total revenue
+* Total patients
+
+Admin doctor management:
+
+* View doctor details
+* View BMDC certificate
+* Approve doctor
+* Reject doctor
+* Edit subscription
+* Mark payment paid/unpaid
+* Feature doctor on homepage
+* Hide/show doctor profile
+
+Admin appointment management:
+
+* View all appointments
+* Filter by doctor
+* Filter by date
+* Filter by location
+* Change status
+
+Admin subscription management:
+
+* Auto fee view
+* Manual payment update
+* Subscription expiry tracking
+* Revenue report
+
+====================================
+ROLE SYSTEM
+===========
+
+Create roles:
+
+1. Master Admin
+2. Doctor
+3. Receptionist
+4. Patient/Public visitor
+
+Master Admin:
+
+* Full control over everything
+
+Doctor:
+
+* Own profile
+* Own appointments
+* Own patients
+* Own prescriptions
+* Own queue
+* Own medicine favorites
+
+Receptionist:
+
+* Add patients
+* Manage queue
+* Manage appointments for assigned doctor
+
+Public visitor:
+
+* Search doctors
+* View doctor profile
+* Book appointment
+* Track queue
+
+====================================
+DATABASE TABLES
+===============
+
+Create tables:
+
+* users
+* doctors
+* doctor_profiles
+* departments
+* specialties
+* locations
+* patients
+* appointments
+* queue_entries
+* prescriptions
+* prescription_items
+* medicines
+* subscriptions
+* bmdc_documents
+* homepage_banners
+* advertisements
+* settings
+
+Important fields:
+
+doctors:
+
+* id
+* user_id
+* name
+* phone
+* email
+* degree
+* department_id
+* specialty_id
+* location_id
+* experience
+* chamber_address
+* visiting_time
+* consultation_fee
+* bmdc_number
+* bmdc_file
+* bmdc_validity_years
+* subscription_fee
+* approval_status
+* is_featured
+* created_at
+
+appointments:
+
+* id
+* doctor_id
+* patient_name
+* patient_phone
+* patient_age
+* patient_gender
+* complaint
+* appointment_date
+* appointment_time
+* serial_no
+* status
+* created_at
+
+queue_entries:
+
+* id
+* doctor_id
+* appointment_id
+* patient_name
+* patient_phone
+* serial_no
+* status
+* queue_date
+* created_at
+
+subscriptions:
+
+* id
+* doctor_id
+* bmdc_validity_years
+* fee
+* payment_status
+* start_date
+* end_date
+* status
+
+medicines:
+
+* id
+* brand_name
+* generic_name
+* strength
+* dosage_form
+* manufacturer
+
+====================================
+IMPORTANT PAGES / ROUTES
+========================
+
+Public routes:
+
+* /
+* /doctors
+* /doctor/:id
+* /book-appointment/:doctorId
+* /track
+* /display
+
+Auth routes:
+
+* /login
+* /doctor-register
+
+Doctor dashboard routes:
+
+* /doctor/dashboard
+* /doctor/appointments
+* /doctor/queue
+* /doctor/new-prescription
+* /doctor/patients
+* /doctor/profile
+* /doctor/settings
+
+Admin routes:
+
+* /admin/dashboard
+* /admin/doctors
+* /admin/pending-doctors
+* /admin/subscriptions
+* /admin/appointments
+* /admin/departments
+* /admin/locations
+* /admin/specialties
+* /admin/banners
+* /admin/settings
+* /admin/reports
+
+====================================
+UI DESIGN REQUIREMENTS
+======================
+
+Make the design very professional, modern, and clean.
+
+Style:
+
+* Medical SaaS style
+* White background
+* Blue/green healthcare accent
+* Rounded cards
+* Clean doctor profile cards
+* Mobile responsive
+* Fast loading
+* Beautiful homepage
+* Professional admin dashboard
+* Easy doctor dashboard
+
+Homepage layout:
+
+1. Top navigation
+2. Hero search section
+3. Department category grid
+4. Featured doctors
+5. Doctor search results
+6. Advertisement/banner section
+7. How appointment works
+8. Footer
+
+Doctor profile page layout:
+
+1. Doctor hero card
+2. Details
+3. Chamber info
+4. Appointment form
+5. Services
+6. Similar doctors
+
+====================================
+FUNCTIONAL REQUIREMENTS
+=======================
+
+* Public users can search doctors without login
+* Public users can book appointment without registration
+* Doctor registration requires BMDC upload and BMDC validity years
+* Subscription fee auto calculates
+* Doctor remains pending until admin approval
+* Admin can approve/reject doctors
+* Approved doctors appear on website
+* Appointments appear in doctor dashboard
+* Today appointments can be converted into queue
+* Queue display auto updates
+* Prescription system can use appointment patient data
+* Medicine autocomplete works inside prescription page
+* Admin can control homepage doctor visibility
+* Admin can manage advertisement display areas
+
+====================================
+SECURITY REQUIREMENTS
+=====================
+
+* Protect admin routes
+* Protect doctor routes
+* Sanitize all inputs
+* Validate phone number
+* Validate required fields
+* BMDC file upload validation
+* Role-based access
+* Do not expose private data publicly
+* Public doctor pages show only approved doctors
+
+====================================
+NO PAID API
+===========
+
+Do not add:
+
+* SMS API
+* WhatsApp API
+* AI API
+* Paid payment gateway
+
+Payment status is manual in admin panel.
+
+====================================
+FINAL OUTPUT
+============
+
+Please build the full project with:
+
+* Database schema
+* Backend APIs
+* Frontend pages
+* Admin dashboard
+* Doctor dashboard
+* Public homepage
+* Appointment system
+* Subscription system
+* BMDC upload
+* Queue system
+* Prescription system
+* Medicine autocomplete
+* Live display
+* Queue tracking
+
+Before coding, inspect the current project structure.
+Then implement everything carefully without breaking existing functionality.
+Make the application production-ready, clean, and scalable.

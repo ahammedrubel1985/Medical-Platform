@@ -1,0 +1,35 @@
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const doctorsTable = pgTable("doctors", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id"),
+  name: text("name").notNull(),
+  phone: text("phone"),
+  email: text("email").notNull(),
+  photoUrl: text("photo_url"),
+  degree: text("degree"),
+  departmentId: integer("department_id"),
+  specialtyId: integer("specialty_id"),
+  locationId: integer("location_id"),
+  experience: integer("experience"),
+  chamberAddress: text("chamber_address"),
+  visitingTime: text("visiting_time"),
+  consultationFee: integer("consultation_fee"),
+  bmdcNumber: text("bmdc_number"),
+  bmdcFile: text("bmdc_file"),
+  bmdcValidityYears: integer("bmdc_validity_years"),
+  subscriptionFee: integer("subscription_fee").default(0),
+  approvalStatus: text("approval_status").notNull().default("pending"),
+  isFeatured: boolean("is_featured").default(false),
+  about: text("about"),
+  services: text("services"),
+  education: text("education"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export const insertDoctorSchema = createInsertSchema(doctorsTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertDoctor = z.infer<typeof insertDoctorSchema>;
+export type Doctor = typeof doctorsTable.$inferSelect;

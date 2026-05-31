@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "87esT_7cWRn5HOcaoXxOM"
+uri = "file://artifacts/rxmanager/src/assets/hero-bg.jpg"
+type = "image"
+title = "Professional modern hospital lobby interior clean brightly lit, architecture"

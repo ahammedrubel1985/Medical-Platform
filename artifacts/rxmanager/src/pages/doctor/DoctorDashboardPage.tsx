@@ -1,0 +1,132 @@
+import { useListAppointments, useListQueue, useGetDoctorProfile } from "@workspace/api-client-react";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, Users, Activity, Clock, ChevronRight } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+
+export default function DoctorDashboardPage() {
+  const today = new Date().toISOString().split("T")[0];
+  const { data: profileData } = useGetDoctorProfile();
+  const { data: apptData } = useListAppointments({ date: today, limit: 5 });
+  const { data: queueData } = useListQueue({ date: today });
+
+  const doctor = profileData?.doctor;
+  const todayAppointments = apptData?.appointments || [];
+  const queueEntries = queueData?.entries || [];
+  const serving = queueEntries.find(q => q.status === "serving");
+  const waiting = queueEntries.filter(q => q.status === "waiting").length;
+
+  const stats = [
+    { title: "Today's Appointments", value: apptData?.total ?? 0, icon: Calendar, color: "text-blue-600", bg: "bg-blue-50" },
+    { title: "Waiting in Queue", value: waiting, icon: Users, color: "text-orange-600", bg: "bg-orange-50" },
+    { title: "Currently Serving", value: serving ? `#${serving.serialNo}` : "—", icon: Activity, color: "text-green-600", bg: "bg-green-50" },
+    { title: "Consultation Fee", value: doctor?.consultationFee ? `৳${doctor.consultationFee}` : "—", icon: Clock, color: "text-purple-600", bg: "bg-purple-50" },
+  ];
+
+  return (
+    <DashboardLayout role="doctor">
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold">Welcome, {doctor?.name || "Doctor"}</h1>
+          <p className="text-muted-foreground mt-1">Here's your practice overview for today</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {stats.map(stat => (
+            <Card key={stat.title}>
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">{stat.title}</p>
+                    <p className="text-2xl font-bold mt-1">{stat.value}</p>
+                  </div>
+                  <div className={`p-3 rounded-full ${stat.bg}`}>
+                    <stat.icon className={`h-5 w-5 ${stat.color}`} />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardTitle className="text-base">Today's Appointments</CardTitle>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/doctor/appointments">View all <ChevronRight className="ml-1 h-3 w-3" /></Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {todayAppointments.length === 0 ? (
+                <p className="text-center text-muted-foreground py-6 text-sm">No appointments for today</p>
+              ) : (
+                <div className="space-y-2">
+                  {todayAppointments.slice(0, 5).map(appt => (
+                    <div key={appt.id} className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
+                      <div>
+                        <p className="font-medium text-sm">{appt.patientName}</p>
+                        <p className="text-xs text-muted-foreground">{appt.patientPhone} · #{appt.serialNo}</p>
+                      </div>
+                      <Badge variant={appt.status === "confirmed" ? "default" : "secondary"}>{appt.status}</Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardTitle className="text-base">Live Queue</CardTitle>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/doctor/queue">Manage <ChevronRight className="ml-1 h-3 w-3" /></Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {queueEntries.length === 0 ? (
+                <p className="text-center text-muted-foreground py-6 text-sm">Queue is empty today</p>
+              ) : (
+                <div className="space-y-2">
+                  {queueEntries.slice(0, 5).map(entry => (
+                    <div key={entry.id} className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                          entry.status === "serving" ? "bg-green-100 text-green-700" :
+                          entry.status === "waiting" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-500"
+                        }`}>
+                          {entry.serialNo}
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">{entry.patientName}</p>
+                          <p className="text-xs text-muted-foreground">{entry.patientPhone}</p>
+                        </div>
+                      </div>
+                      <Badge variant={entry.status === "serving" ? "default" : "outline"}>{entry.status}</Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {doctor && (
+          <Card>
+            <CardHeader><CardTitle className="text-base">My Profile Summary</CardTitle></CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div><p className="text-muted-foreground">BMDC No.</p><p className="font-medium">{doctor.bmdcNumber || "—"}</p></div>
+                <div><p className="text-muted-foreground">Department</p><p className="font-medium">{doctor.department?.name || "—"}</p></div>
+                <div><p className="text-muted-foreground">Chamber</p><p className="font-medium truncate">{doctor.chamberAddress || "—"}</p></div>
+                <div><p className="text-muted-foreground">Visiting Hours</p><p className="font-medium">{doctor.visitingTime || "—"}</p></div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </DashboardLayout>
+  );
+}

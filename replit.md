@@ -1,10 +1,11 @@
-# [Project name]
+# Doctor Directory + Prescription Manager Pro
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack medical platform for Bangladesh — doctor directory, appointment booking, prescription management, live patient queue system, and admin panel.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080, served at /api)
+- `pnpm --filter @workspace/rxmanager run dev` — run the frontend (port 25108, served at /)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -14,23 +15,42 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- Frontend: React + Vite + Tailwind CSS + shadcn/ui + wouter
+- API: Express 5 + Zod validation
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
+- API codegen: Orval (from OpenAPI spec → React Query hooks)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — Source of truth for all API contracts
+- `lib/db/src/schema/` — Drizzle ORM schema files (users, doctors, appointments, queue, prescriptions, medicines, subscriptions, banners)
+- `lib/api-client-react/src/generated/` — Generated React Query hooks (do not edit manually)
+- `lib/api-zod/src/generated/` — Generated Zod schemas (do not edit manually)
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/rxmanager/src/pages/` — React page components
+- `artifacts/rxmanager/src/contexts/AuthContext.tsx` — Auth state management
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **No auth-required booking**: Patients can book appointments without login (no account needed)
+- **Simple token auth**: Token = base64(userId:role:timestamp), stored in localStorage, attached via `setAuthTokenGetter` in main.tsx
+- **Subscription fee structure**: BMDC ≤3 years → free, 4–6 years → ৳500, >6 years → ৳1000
+- **Queue management**: Doctors manage their own live queue; TV display page at `/queue-display?doctorId=N`
+- **Bangladesh-focused**: BDT (৳) currency, BMDC doctor verification, BD districts for locations
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Public**: Homepage with doctor search, `/doctors` directory with filters, `/doctors/:id` profile + appointment booking, `/track` queue tracker, `/doctor-register` BMDC registration
+- **Doctor Portal**: Dashboard, appointments management, live queue control, prescription writer with medicine autocomplete, patient history
+- **Admin Panel**: Stats dashboard, doctor approvals, subscription management, all-doctors management
+- **TV Display**: `/queue-display?doctorId=N` — fullscreen queue display for clinic waiting rooms
+
+## Test Credentials
+
+- Admin: `admin@rxmanager.com` / `admin123`
+- Doctor: `amir@example.com` / `doctor123`
 
 ## User preferences
 
@@ -38,7 +58,10 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- **Regenerate after API spec changes**: Run `pnpm --filter @workspace/api-spec run codegen` after editing `lib/api-spec/openapi.yaml`
+- **SelectItem values**: Never use empty string `""` as SelectItem value — use `"all"` or a sentinel and check against it before sending to API
+- **JSX text**: Avoid raw `>` character in JSX text nodes — use `{">"} ` or rephrase (esbuild strict mode)
+- **DB push**: Run `pnpm --filter @workspace/db run push` after schema changes before restarting API server
 
 ## Pointers
 

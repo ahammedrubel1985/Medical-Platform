@@ -1,22 +1,45 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Doctor Directory + Prescription Manager Pro API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: departments
+    description: Department operations
+  - name: specialties
+    description: Specialty operations
+  - name: locations
+    description: Location operations
+  - name: doctors
+    description: Doctor operations
+  - name: appointments
+    description: Appointment operations
+  - name: queue
+    description: Smart Queue operations
+  - name: prescriptions
+    description: Prescription operations
+  - name: medicines
+    description: Medicine operations
+  - name: subscriptions
+    description: Subscription operations
+  - name: admin
+    description: Admin panel operations
+  - name: banners
+    description: Banner/Advertisement operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +47,936 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ---- AUTH ----
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  # ---- DEPARTMENTS ----
+  /departments:
+    get:
+      operationId: listDepartments
+      tags: [departments]
+      summary: List all departments
+      responses:
+        "200":
+          description: List of departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+    post:
+      operationId: createDepartment
+      tags: [departments]
+      summary: Create department (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+
+  /departments/{id}:
+    patch:
+      operationId: updateDepartment
+      tags: [departments]
+      summary: Update department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+    delete:
+      operationId: deleteDepartment
+      tags: [departments]
+      summary: Delete department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ---- SPECIALTIES ----
+  /specialties:
+    get:
+      operationId: listSpecialties
+      tags: [specialties]
+      summary: List all specialties
+      parameters:
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of specialties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Specialty"
+    post:
+      operationId: createSpecialty
+      tags: [specialties]
+      summary: Create specialty
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialtyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Specialty"
+
+  /specialties/{id}:
+    delete:
+      operationId: deleteSpecialty
+      tags: [specialties]
+      summary: Delete specialty
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ---- LOCATIONS ----
+  /locations:
+    get:
+      operationId: listLocations
+      tags: [locations]
+      summary: List all locations
+      responses:
+        "200":
+          description: List of locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Location"
+    post:
+      operationId: createLocation
+      tags: [locations]
+      summary: Create location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+
+  /locations/{id}:
+    delete:
+      operationId: deleteLocation
+      tags: [locations]
+      summary: Delete location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ---- DOCTORS ----
+  /doctors:
+    get:
+      operationId: listDoctors
+      tags: [doctors]
+      summary: List approved doctors (public)
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: specialtyId
+          in: query
+          schema:
+            type: integer
+        - name: locationId
+          in: query
+          schema:
+            type: integer
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorListResponse"
+    post:
+      operationId: registerDoctor
+      tags: [doctors]
+      summary: Register a new doctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorRegistrationInput"
+      responses:
+        "201":
+          description: Doctor registered (pending approval)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}:
+    get:
+      operationId: getDoctor
+      tags: [doctors]
+      summary: Get doctor profile (public)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Doctor profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDoctor
+      tags: [doctors]
+      summary: Update doctor profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}/approve:
+    post:
+      operationId: approveDoctor
+      tags: [doctors]
+      summary: Approve doctor (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Doctor approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}/reject:
+    post:
+      operationId: rejectDoctor
+      tags: [doctors]
+      summary: Reject doctor (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Doctor rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}/feature:
+    post:
+      operationId: featureDoctor
+      tags: [doctors]
+      summary: Toggle doctor featured status (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeatureToggleInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/me/profile:
+    get:
+      operationId: getDoctorProfile
+      tags: [doctors]
+      summary: Get authenticated doctor profile
+      responses:
+        "200":
+          description: Doctor profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  # ---- APPOINTMENTS ----
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List appointments
+      parameters:
+        - name: doctorId
+          in: query
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppointmentListResponse"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Book an appointment (public, no login required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Appointment booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [appointments]
+      summary: Get appointment details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update appointment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /appointments/track:
+    get:
+      operationId: trackAppointment
+      tags: [appointments]
+      summary: Track appointment by phone number
+      parameters:
+        - name: phone
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: doctorId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointment tracking info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppointmentTrackResponse"
+
+  /appointments/{id}/add-to-queue:
+    post:
+      operationId: addToQueue
+      tags: [appointments]
+      summary: Add appointment to today's queue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Added to queue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+
+  # ---- QUEUE ----
+  /queue:
+    get:
+      operationId: listQueue
+      tags: [queue]
+      summary: Get today's queue for a doctor
+      parameters:
+        - name: doctorId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Queue entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueResponse"
+
+  /queue/{id}/call-next:
+    post:
+      operationId: callNextPatient
+      tags: [queue]
+      summary: Call next patient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Called next
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+
+  /queue/{id}/seen:
+    post:
+      operationId: markPatientSeen
+      tags: [queue]
+      summary: Mark patient as seen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked seen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+
+  /queue/{id}/skip:
+    post:
+      operationId: skipPatient
+      tags: [queue]
+      summary: Skip patient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Skipped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+
+  /queue/{id}/recall:
+    post:
+      operationId: recallPatient
+      tags: [queue]
+      summary: Recall skipped patient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recalled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+
+  /queue/display:
+    get:
+      operationId: getQueueDisplay
+      tags: [queue]
+      summary: Get queue display data (TV/kiosk)
+      parameters:
+        - name: doctorId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Display data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueDisplayData"
+
+  # ---- PRESCRIPTIONS ----
+  /prescriptions:
+    get:
+      operationId: listPrescriptions
+      tags: [prescriptions]
+      summary: List prescriptions
+      parameters:
+        - name: doctorId
+          in: query
+          schema:
+            type: integer
+        - name: patientPhone
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of prescriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prescription"
+    post:
+      operationId: createPrescription
+      tags: [prescriptions]
+      summary: Create a prescription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrescriptionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+
+  /prescriptions/{id}:
+    get:
+      operationId: getPrescription
+      tags: [prescriptions]
+      summary: Get prescription details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Prescription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+
+  # ---- MEDICINES ----
+  /medicines:
+    get:
+      operationId: listMedicines
+      tags: [medicines]
+      summary: List/search medicines (autocomplete)
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Medicine suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medicine"
+    post:
+      operationId: createMedicine
+      tags: [medicines]
+      summary: Add medicine to database (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicineInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicine"
+
+  # ---- SUBSCRIPTIONS ----
+  /subscriptions:
+    get:
+      operationId: listSubscriptions
+      tags: [subscriptions]
+      summary: List subscriptions (admin only)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: doctorId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subscriptions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subscription"
+
+  /subscriptions/{id}:
+    patch:
+      operationId: updateSubscription
+      tags: [subscriptions]
+      summary: Update subscription (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  # ---- BANNERS ----
+  /banners:
+    get:
+      operationId: listBanners
+      tags: [banners]
+      summary: List active banners (public)
+      responses:
+        "200":
+          description: Banner list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Banner"
+    post:
+      operationId: createBanner
+      tags: [banners]
+      summary: Create banner (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BannerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Banner"
+
+  /banners/{id}:
+    patch:
+      operationId: updateBanner
+      tags: [banners]
+      summary: Update banner
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BannerInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Banner"
+    delete:
+      operationId: deleteBanner
+      tags: [banners]
+      summary: Delete banner
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ---- ADMIN STATS ----
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin dashboard statistics
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/doctors:
+    get:
+      operationId: listAllDoctors
+      tags: [admin]
+      summary: List all doctors with any status (admin only)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Doctors list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorListResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +984,680 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    # AUTH
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    User:
+      type: object
+      required: [id, email, role]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [admin, doctor, receptionist, patient]
+        doctorId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    # DEPARTMENTS
+    Department:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        icon:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        doctorCount:
+          type: integer
+
+    DepartmentInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        icon:
+          type: string
+        description:
+          type: string
+
+    # SPECIALTIES
+    Specialty:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        departmentId:
+          type: ["integer", "null"]
+
+    SpecialtyInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        departmentId:
+          type: integer
+
+    # LOCATIONS
+    Location:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        district:
+          type: ["string", "null"]
+
+    LocationInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        district:
+          type: string
+
+    # DOCTORS
+    Doctor:
+      type: object
+      required: [id, name, email, approvalStatus]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+        degree:
+          type: ["string", "null"]
+        departmentId:
+          type: ["integer", "null"]
+        departmentName:
+          type: ["string", "null"]
+        specialtyId:
+          type: ["integer", "null"]
+        specialtyName:
+          type: ["string", "null"]
+        locationId:
+          type: ["integer", "null"]
+        locationName:
+          type: ["string", "null"]
+        experience:
+          type: ["integer", "null"]
+        chamberAddress:
+          type: ["string", "null"]
+        visitingTime:
+          type: ["string", "null"]
+        consultationFee:
+          type: ["integer", "null"]
+        bmdcNumber:
+          type: ["string", "null"]
+        bmdcValidityYears:
+          type: ["integer", "null"]
+        subscriptionFee:
+          type: ["integer", "null"]
+        approvalStatus:
+          type: string
+          enum: [pending, approved, rejected, expired]
+        isFeatured:
+          type: boolean
+        about:
+          type: ["string", "null"]
+        services:
+          type: ["string", "null"]
+        education:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DoctorListResponse:
+      type: object
+      required: [doctors, total, page, limit]
+      properties:
+        doctors:
+          type: array
+          items:
+            $ref: "#/components/schemas/Doctor"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    DoctorRegistrationInput:
+      type: object
+      required: [name, email, password, degree, bmdcNumber, bmdcValidityYears]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        photoUrl:
+          type: string
+        degree:
+          type: string
+        departmentId:
+          type: integer
+        specialtyId:
+          type: integer
+        locationId:
+          type: integer
+        experience:
+          type: integer
+        chamberAddress:
+          type: string
+        visitingTime:
+          type: string
+        consultationFee:
+          type: integer
+        bmdcNumber:
+          type: string
+        bmdcValidityYears:
+          type: integer
+        about:
+          type: string
+        services:
+          type: string
+        education:
+          type: string
+
+    DoctorUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        photoUrl:
+          type: string
+        degree:
+          type: string
+        departmentId:
+          type: integer
+        specialtyId:
+          type: integer
+        locationId:
+          type: integer
+        experience:
+          type: integer
+        chamberAddress:
+          type: string
+        visitingTime:
+          type: string
+        consultationFee:
+          type: integer
+        about:
+          type: string
+        services:
+          type: string
+        education:
+          type: string
+        isFeatured:
+          type: boolean
+        approvalStatus:
+          type: string
+
+    FeatureToggleInput:
+      type: object
+      required: [isFeatured]
+      properties:
+        isFeatured:
+          type: boolean
+
+    # APPOINTMENTS
+    Appointment:
+      type: object
+      required: [id, doctorId, patientName, patientPhone, appointmentDate, serialNo, status]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        doctorName:
+          type: ["string", "null"]
+        patientName:
+          type: string
+        patientPhone:
+          type: string
+        patientAge:
+          type: ["integer", "null"]
+        patientGender:
+          type: ["string", "null"]
+        complaint:
+          type: ["string", "null"]
+        appointmentDate:
+          type: string
+        appointmentTime:
+          type: ["string", "null"]
+        serialNo:
+          type: integer
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        createdAt:
+          type: string
+
+    AppointmentListResponse:
+      type: object
+      required: [appointments, total, page, limit]
+      properties:
+        appointments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Appointment"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    AppointmentInput:
+      type: object
+      required: [doctorId, patientName, patientPhone, appointmentDate]
+      properties:
+        doctorId:
+          type: integer
+        patientName:
+          type: string
+        patientPhone:
+          type: string
+        patientAge:
+          type: integer
+        patientGender:
+          type: string
+        complaint:
+          type: string
+        appointmentDate:
+          type: string
+        appointmentTime:
+          type: string
+
+    AppointmentUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        appointmentDate:
+          type: string
+        appointmentTime:
+          type: string
+
+    AppointmentTrackResponse:
+      type: object
+      required: [appointments]
+      properties:
+        appointments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppointmentTrackItem"
+
+    AppointmentTrackItem:
+      type: object
+      required: [id, serialNo, status, doctorName, appointmentDate]
+      properties:
+        id:
+          type: integer
+        serialNo:
+          type: integer
+        status:
+          type: string
+        doctorName:
+          type: string
+        appointmentDate:
+          type: string
+        currentServingSerial:
+          type: ["integer", "null"]
+        patientsAhead:
+          type: integer
+
+    # QUEUE
+    QueueEntry:
+      type: object
+      required: [id, doctorId, patientName, serialNo, status]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        appointmentId:
+          type: ["integer", "null"]
+        patientName:
+          type: string
+        patientPhone:
+          type: ["string", "null"]
+        serialNo:
+          type: integer
+        status:
+          type: string
+          enum: [waiting, serving, seen, skipped]
+        queueDate:
+          type: string
+        createdAt:
+          type: string
+
+    QueueResponse:
+      type: object
+      required: [waiting, serving, seen, skipped, totalToday]
+      properties:
+        waiting:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueEntry"
+        serving:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueEntry"
+        seen:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueEntry"
+        skipped:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueEntry"
+        totalToday:
+          type: integer
+
+    QueueDisplayData:
+      type: object
+      required: [doctorName, currentSerial, currentPatientName, nextPatients]
+      properties:
+        doctorName:
+          type: string
+        currentSerial:
+          type: ["integer", "null"]
+        currentPatientName:
+          type: ["string", "null"]
+        nextPatients:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueEntry"
+
+    # PRESCRIPTIONS
+    Prescription:
+      type: object
+      required: [id, doctorId, patientName, createdAt]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        doctorName:
+          type: ["string", "null"]
+        appointmentId:
+          type: ["integer", "null"]
+        patientName:
+          type: string
+        patientPhone:
+          type: ["string", "null"]
+        patientAge:
+          type: ["integer", "null"]
+        patientGender:
+          type: ["string", "null"]
+        diagnosis:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrescriptionItem"
+        createdAt:
+          type: string
+
+    PrescriptionItem:
+      type: object
+      required: [id, medicineName]
+      properties:
+        id:
+          type: integer
+        medicineId:
+          type: ["integer", "null"]
+        medicineName:
+          type: string
+        genericName:
+          type: ["string", "null"]
+        strength:
+          type: ["string", "null"]
+        dosageForm:
+          type: ["string", "null"]
+        dose:
+          type: ["string", "null"]
+        duration:
+          type: ["string", "null"]
+        mealTiming:
+          type: ["string", "null"]
+        instruction:
+          type: ["string", "null"]
+
+    PrescriptionInput:
+      type: object
+      required: [doctorId, patientName, items]
+      properties:
+        doctorId:
+          type: integer
+        appointmentId:
+          type: integer
+        patientName:
+          type: string
+        patientPhone:
+          type: string
+        patientAge:
+          type: integer
+        patientGender:
+          type: string
+        diagnosis:
+          type: string
+        notes:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrescriptionItemInput"
+
+    PrescriptionItemInput:
+      type: object
+      required: [medicineName]
+      properties:
+        medicineId:
+          type: integer
+        medicineName:
+          type: string
+        genericName:
+          type: string
+        strength:
+          type: string
+        dosageForm:
+          type: string
+        dose:
+          type: string
+        duration:
+          type: string
+        mealTiming:
+          type: string
+        instruction:
+          type: string
+
+    # MEDICINES
+    Medicine:
+      type: object
+      required: [id, brandName]
+      properties:
+        id:
+          type: integer
+        brandName:
+          type: string
+        genericName:
+          type: ["string", "null"]
+        strength:
+          type: ["string", "null"]
+        dosageForm:
+          type: ["string", "null"]
+        manufacturer:
+          type: ["string", "null"]
+
+    MedicineInput:
+      type: object
+      required: [brandName]
+      properties:
+        brandName:
+          type: string
+        genericName:
+          type: string
+        strength:
+          type: string
+        dosageForm:
+          type: string
+        manufacturer:
+          type: string
+
+    # SUBSCRIPTIONS
+    Subscription:
+      type: object
+      required: [id, doctorId, fee, paymentStatus, status]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        doctorName:
+          type: ["string", "null"]
+        bmdcValidityYears:
+          type: ["integer", "null"]
+        fee:
+          type: integer
+        paymentStatus:
+          type: string
+          enum: [free, paid, unpaid, expired]
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, expired]
+
+    SubscriptionUpdate:
+      type: object
+      properties:
+        paymentStatus:
+          type: string
+        status:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+
+    # BANNERS
+    Banner:
+      type: object
+      required: [id, title, isActive]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        linkUrl:
+          type: ["string", "null"]
+        position:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    BannerInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        imageUrl:
+          type: string
+        linkUrl:
+          type: string
+        position:
+          type: string
+        isActive:
+          type: boolean
+
+    # ADMIN STATS
+    AdminStats:
+      type: object
+      required: [totalDoctors, pendingDoctors, approvedDoctors, totalAppointments, todayAppointments, activeSubscriptions, pendingPayments, totalRevenue, totalPatients]
+      properties:
+        totalDoctors:
+          type: integer
+        pendingDoctors:
+          type: integer
+        approvedDoctors:
+          type: integer
+        totalAppointments:
+          type: integer
+        todayAppointments:
+          type: integer
+        activeSubscriptions:
+          type: integer
+        pendingPayments:
+          type: integer
+        totalRevenue:
+          type: integer
+        totalPatients:
+          type: integer
