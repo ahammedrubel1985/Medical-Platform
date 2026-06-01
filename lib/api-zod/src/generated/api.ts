@@ -180,6 +180,9 @@ export const ListDoctorsQueryParams = zod.object({
   "specialtyId": zod.coerce.number().optional(),
   "locationId": zod.coerce.number().optional(),
   "featured": zod.coerce.boolean().optional(),
+  "onlineOnly": zod.coerce.string().optional(),
+  "countryId": zod.coerce.number().optional(),
+  "cityId": zod.coerce.number().optional(),
   "page": zod.coerce.number().optional(),
   "limit": zod.coerce.number().optional()
 })
@@ -211,6 +214,14 @@ export const ListDoctorsResponse = zod.object({
   "about": zod.string().nullish(),
   "services": zod.string().nullish(),
   "education": zod.string().nullish(),
+  "onlineStatus": zod.union([zod.literal('online'),zod.literal('offline'),zod.literal('busy'),zod.literal('vacation'),zod.literal(null)]).nullish(),
+  "isVerified": zod.boolean().optional(),
+  "onlineConsultationAvailable": zod.boolean().optional(),
+  "emergencyAvailable": zod.boolean().optional(),
+  "countryId": zod.number().nullish(),
+  "countryName": zod.string().nullish(),
+  "cityId": zod.number().nullish(),
+  "cityName": zod.string().nullish(),
   "createdAt": zod.string().optional()
 })),
   "total": zod.number(),
@@ -277,6 +288,14 @@ export const GetDoctorResponse = zod.object({
   "about": zod.string().nullish(),
   "services": zod.string().nullish(),
   "education": zod.string().nullish(),
+  "onlineStatus": zod.union([zod.literal('online'),zod.literal('offline'),zod.literal('busy'),zod.literal('vacation'),zod.literal(null)]).nullish(),
+  "isVerified": zod.boolean().optional(),
+  "onlineConsultationAvailable": zod.boolean().optional(),
+  "emergencyAvailable": zod.boolean().optional(),
+  "countryId": zod.number().nullish(),
+  "countryName": zod.string().nullish(),
+  "cityId": zod.number().nullish(),
+  "cityName": zod.string().nullish(),
   "createdAt": zod.string().optional()
 })
 
@@ -333,6 +352,14 @@ export const UpdateDoctorResponse = zod.object({
   "about": zod.string().nullish(),
   "services": zod.string().nullish(),
   "education": zod.string().nullish(),
+  "onlineStatus": zod.union([zod.literal('online'),zod.literal('offline'),zod.literal('busy'),zod.literal('vacation'),zod.literal(null)]).nullish(),
+  "isVerified": zod.boolean().optional(),
+  "onlineConsultationAvailable": zod.boolean().optional(),
+  "emergencyAvailable": zod.boolean().optional(),
+  "countryId": zod.number().nullish(),
+  "countryName": zod.string().nullish(),
+  "cityId": zod.number().nullish(),
+  "cityName": zod.string().nullish(),
   "createdAt": zod.string().optional()
 })
 
@@ -370,6 +397,14 @@ export const ApproveDoctorResponse = zod.object({
   "about": zod.string().nullish(),
   "services": zod.string().nullish(),
   "education": zod.string().nullish(),
+  "onlineStatus": zod.union([zod.literal('online'),zod.literal('offline'),zod.literal('busy'),zod.literal('vacation'),zod.literal(null)]).nullish(),
+  "isVerified": zod.boolean().optional(),
+  "onlineConsultationAvailable": zod.boolean().optional(),
+  "emergencyAvailable": zod.boolean().optional(),
+  "countryId": zod.number().nullish(),
+  "countryName": zod.string().nullish(),
+  "cityId": zod.number().nullish(),
+  "cityName": zod.string().nullish(),
   "createdAt": zod.string().optional()
 })
 
@@ -407,6 +442,14 @@ export const RejectDoctorResponse = zod.object({
   "about": zod.string().nullish(),
   "services": zod.string().nullish(),
   "education": zod.string().nullish(),
+  "onlineStatus": zod.union([zod.literal('online'),zod.literal('offline'),zod.literal('busy'),zod.literal('vacation'),zod.literal(null)]).nullish(),
+  "isVerified": zod.boolean().optional(),
+  "onlineConsultationAvailable": zod.boolean().optional(),
+  "emergencyAvailable": zod.boolean().optional(),
+  "countryId": zod.number().nullish(),
+  "countryName": zod.string().nullish(),
+  "cityId": zod.number().nullish(),
+  "cityName": zod.string().nullish(),
   "createdAt": zod.string().optional()
 })
 
@@ -448,6 +491,14 @@ export const FeatureDoctorResponse = zod.object({
   "about": zod.string().nullish(),
   "services": zod.string().nullish(),
   "education": zod.string().nullish(),
+  "onlineStatus": zod.union([zod.literal('online'),zod.literal('offline'),zod.literal('busy'),zod.literal('vacation'),zod.literal(null)]).nullish(),
+  "isVerified": zod.boolean().optional(),
+  "onlineConsultationAvailable": zod.boolean().optional(),
+  "emergencyAvailable": zod.boolean().optional(),
+  "countryId": zod.number().nullish(),
+  "countryName": zod.string().nullish(),
+  "cityId": zod.number().nullish(),
+  "cityName": zod.string().nullish(),
   "createdAt": zod.string().optional()
 })
 
@@ -481,6 +532,14 @@ export const GetDoctorProfileResponse = zod.object({
   "about": zod.string().nullish(),
   "services": zod.string().nullish(),
   "education": zod.string().nullish(),
+  "onlineStatus": zod.union([zod.literal('online'),zod.literal('offline'),zod.literal('busy'),zod.literal('vacation'),zod.literal(null)]).nullish(),
+  "isVerified": zod.boolean().optional(),
+  "onlineConsultationAvailable": zod.boolean().optional(),
+  "emergencyAvailable": zod.boolean().optional(),
+  "countryId": zod.number().nullish(),
+  "countryName": zod.string().nullish(),
+  "cityId": zod.number().nullish(),
+  "cityName": zod.string().nullish(),
   "createdAt": zod.string().optional()
 })
 
@@ -528,6 +587,7 @@ export const CreateAppointmentBody = zod.object({
   "patientAge": zod.number().optional(),
   "patientGender": zod.string().optional(),
   "complaint": zod.string().optional(),
+  "patientEmail": zod.string().optional(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().optional()
 })
@@ -1069,11 +1129,564 @@ export const ListAllDoctorsResponse = zod.object({
   "about": zod.string().nullish(),
   "services": zod.string().nullish(),
   "education": zod.string().nullish(),
+  "onlineStatus": zod.union([zod.literal('online'),zod.literal('offline'),zod.literal('busy'),zod.literal('vacation'),zod.literal(null)]).nullish(),
+  "isVerified": zod.boolean().optional(),
+  "onlineConsultationAvailable": zod.boolean().optional(),
+  "emergencyAvailable": zod.boolean().optional(),
+  "countryId": zod.number().nullish(),
+  "countryName": zod.string().nullish(),
+  "cityId": zod.number().nullish(),
+  "cityName": zod.string().nullish(),
   "createdAt": zod.string().optional()
 })),
   "total": zod.number(),
   "page": zod.number(),
   "limit": zod.number()
+})
+
+
+/**
+ * @summary List all countries
+ */
+export const ListCountriesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "code": zod.string(),
+  "dialCode": zod.string().nullish(),
+  "flag": zod.string().nullish()
+})
+export const ListCountriesResponse = zod.array(ListCountriesResponseItem)
+
+
+/**
+ * @summary Create country (admin)
+ */
+export const CreateCountryBody = zod.object({
+  "name": zod.string(),
+  "code": zod.string(),
+  "dialCode": zod.string().optional(),
+  "flag": zod.string().optional()
+})
+
+
+/**
+ * @summary List cities (optionally by countryId)
+ */
+export const ListCitiesQueryParams = zod.object({
+  "countryId": zod.coerce.number().optional()
+})
+
+export const ListCitiesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "countryId": zod.number()
+})
+export const ListCitiesResponse = zod.array(ListCitiesResponseItem)
+
+
+/**
+ * @summary Detect visitor location by IP
+ */
+export const DetectLocationResponse = zod.object({
+  "country": zod.string(),
+  "countryName": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "detected": zod.boolean()
+})
+
+
+/**
+ * @summary Update own online status
+ */
+export const UpdateDoctorStatusBody = zod.object({
+  "status": zod.enum(['online', 'offline', 'busy', 'vacation'])
+})
+
+export const UpdateDoctorStatusResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get active notices for a doctor (public)
+ */
+export const GetDoctorNoticesParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetDoctorNoticesResponseItem = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "type": zod.string(),
+  "fromDate": zod.string().nullish(),
+  "toDate": zod.string().nullish(),
+  "isActive": zod.boolean().optional(),
+  "createdAt": zod.string().optional()
+})
+export const GetDoctorNoticesResponse = zod.array(GetDoctorNoticesResponseItem)
+
+
+/**
+ * @summary Get own notices (authenticated doctor)
+ */
+export const GetMyNoticesResponseItem = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "type": zod.string(),
+  "fromDate": zod.string().nullish(),
+  "toDate": zod.string().nullish(),
+  "isActive": zod.boolean().optional(),
+  "createdAt": zod.string().optional()
+})
+export const GetMyNoticesResponse = zod.array(GetMyNoticesResponseItem)
+
+
+/**
+ * @summary Create a notice
+ */
+export const CreateNoticeBody = zod.object({
+  "title": zod.string(),
+  "message": zod.string(),
+  "type": zod.string().optional(),
+  "fromDate": zod.string().optional(),
+  "toDate": zod.string().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update a notice
+ */
+export const UpdateNoticeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateNoticeBody = zod.object({
+  "title": zod.string(),
+  "message": zod.string(),
+  "type": zod.string().optional(),
+  "fromDate": zod.string().optional(),
+  "toDate": zod.string().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+export const UpdateNoticeResponse = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "type": zod.string(),
+  "fromDate": zod.string().nullish(),
+  "toDate": zod.string().nullish(),
+  "isActive": zod.boolean().optional(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete a notice
+ */
+export const DeleteNoticeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get doctor availability schedule (public)
+ */
+export const GetDoctorAvailabilityParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetDoctorAvailabilityResponseItem = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "dayOfWeek": zod.number(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "breakStart": zod.string().nullish(),
+  "breakEnd": zod.string().nullish(),
+  "maxAppointments": zod.number().nullish(),
+  "isAvailable": zod.boolean().optional()
+})
+export const GetDoctorAvailabilityResponse = zod.array(GetDoctorAvailabilityResponseItem)
+
+
+/**
+ * @summary Get own availability (authenticated doctor)
+ */
+export const GetMyAvailabilityResponseItem = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "dayOfWeek": zod.number(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "breakStart": zod.string().nullish(),
+  "breakEnd": zod.string().nullish(),
+  "maxAppointments": zod.number().nullish(),
+  "isAvailable": zod.boolean().optional()
+})
+export const GetMyAvailabilityResponse = zod.array(GetMyAvailabilityResponseItem)
+
+
+/**
+ * @summary Create or update availability slot
+ */
+export const UpsertAvailabilityBody = zod.object({
+  "dayOfWeek": zod.number(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "breakStart": zod.string().optional(),
+  "breakEnd": zod.string().optional(),
+  "maxAppointments": zod.number().optional(),
+  "isAvailable": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Delete an availability slot
+ */
+export const DeleteAvailabilityParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List accepted doctor friends
+ */
+export const ListFriendsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "degree": zod.string().nullish(),
+  "photoUrl": zod.string().nullish(),
+  "onlineStatus": zod.string().nullish(),
+  "specialtyId": zod.number().nullish()
+})
+export const ListFriendsResponse = zod.array(ListFriendsResponseItem)
+
+
+/**
+ * @summary List pending friend requests
+ */
+export const ListFriendRequestsResponse = zod.object({
+  "received": zod.array(zod.object({
+
+}).passthrough()),
+  "sent": zod.array(zod.object({
+  "id": zod.number(),
+  "requesterDoctorId": zod.number(),
+  "receiverDoctorId": zod.number(),
+  "status": zod.string(),
+  "createdAt": zod.string().optional()
+}))
+})
+
+
+/**
+ * @summary Send friend request to a doctor
+ */
+export const SendFriendRequestParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get connection status with a doctor
+ */
+export const GetConnectionStatusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetConnectionStatusResponse = zod.object({
+  "status": zod.string(),
+  "connectionId": zod.number().nullish()
+})
+
+
+/**
+ * @summary Accept a friend request
+ */
+export const AcceptFriendRequestParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AcceptFriendRequestResponse = zod.object({
+  "id": zod.number(),
+  "requesterDoctorId": zod.number(),
+  "receiverDoctorId": zod.number(),
+  "status": zod.string(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Reject a friend request
+ */
+export const RejectFriendRequestParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const RejectFriendRequestResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary List chat conversations
+ */
+export const ListConversationsResponseItem = zod.object({
+  "id": zod.number(),
+  "doctor1Id": zod.number(),
+  "doctor2Id": zod.number(),
+  "lastMessageAt": zod.string().nullish(),
+  "otherDoctor": zod.object({
+
+}).passthrough().nullish(),
+  "lastMessage": zod.object({
+
+}).passthrough().nullish(),
+  "unreadCount": zod.number().optional(),
+  "createdAt": zod.string().optional()
+})
+export const ListConversationsResponse = zod.array(ListConversationsResponseItem)
+
+
+/**
+ * @summary Start or get a conversation with a friend doctor
+ */
+export const CreateConversationBody = zod.object({
+  "otherDoctorId": zod.number()
+})
+
+
+/**
+ * @summary List messages in a conversation
+ */
+export const ListChatMessagesParams = zod.object({
+  "conversationId": zod.coerce.number()
+})
+
+export const ListChatMessagesQueryParams = zod.object({
+  "page": zod.coerce.number().optional()
+})
+
+export const ListChatMessagesResponseItem = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "senderDoctorId": zod.number(),
+  "message": zod.string().nullish(),
+  "attachmentUrl": zod.string().nullish(),
+  "attachmentType": zod.string().nullish(),
+  "attachmentName": zod.string().nullish(),
+  "attachmentSize": zod.number().nullish(),
+  "isRead": zod.boolean().optional(),
+  "isDeleted": zod.boolean().optional(),
+  "createdAt": zod.string()
+})
+export const ListChatMessagesResponse = zod.array(ListChatMessagesResponseItem)
+
+
+/**
+ * @summary Send a message
+ */
+export const SendMessageParams = zod.object({
+  "conversationId": zod.coerce.number()
+})
+
+export const SendMessageBody = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Delete own message
+ */
+export const DeleteMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteMessageResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary List notifications for current user
+ */
+export const ListNotificationsResponse = zod.object({
+  "notifications": zod.array(zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "type": zod.string(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "isRead": zod.boolean(),
+  "relatedId": zod.number().nullish(),
+  "createdAt": zod.string()
+})),
+  "unreadCount": zod.number()
+})
+
+
+/**
+ * @summary Mark notification as read
+ */
+export const MarkNotificationReadParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const MarkNotificationReadResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Mark all notifications as read
+ */
+export const MarkAllNotificationsReadResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Submit a patient review (public)
+ */
+export const SubmitReviewBody = zod.object({
+  "doctorId": zod.number(),
+  "patientName": zod.string(),
+  "patientPhone": zod.string().optional(),
+  "rating": zod.number(),
+  "reviewText": zod.string().optional(),
+  "appointmentId": zod.number().optional()
+})
+
+
+/**
+ * @summary Get approved reviews for a doctor
+ */
+export const GetDoctorReviewsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetDoctorReviewsResponse = zod.object({
+  "reviews": zod.array(zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "patientName": zod.string(),
+  "patientPhone": zod.string().nullish(),
+  "rating": zod.number(),
+  "reviewText": zod.string().nullish(),
+  "isApproved": zod.boolean().optional(),
+  "appointmentId": zod.number().nullish(),
+  "createdAt": zod.string().optional()
+})),
+  "avgRating": zod.number(),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary List all reviews (admin)
+ */
+export const ListAllReviewsResponseItem = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "patientName": zod.string(),
+  "patientPhone": zod.string().nullish(),
+  "rating": zod.number(),
+  "reviewText": zod.string().nullish(),
+  "isApproved": zod.boolean().optional(),
+  "appointmentId": zod.number().nullish(),
+  "createdAt": zod.string().optional()
+})
+export const ListAllReviewsResponse = zod.array(ListAllReviewsResponseItem)
+
+
+/**
+ * @summary Approve a review
+ */
+export const ApproveReviewParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ApproveReviewResponse = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "patientName": zod.string(),
+  "patientPhone": zod.string().nullish(),
+  "rating": zod.number(),
+  "reviewText": zod.string().nullish(),
+  "isApproved": zod.boolean().optional(),
+  "appointmentId": zod.number().nullish(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Reject/delete a review
+ */
+export const RejectReviewParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const RejectReviewResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary List email notification logs
+ */
+export const ListEmailLogsQueryParams = zod.object({
+  "page": zod.coerce.number().optional()
+})
+
+export const ListEmailLogsResponseItem = zod.object({
+  "id": zod.number(),
+  "recipientEmail": zod.string(),
+  "subject": zod.string(),
+  "body": zod.string().nullish(),
+  "status": zod.string(),
+  "errorMessage": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListEmailLogsResponse = zod.array(ListEmailLogsResponseItem)
+
+
+/**
+ * @summary List SMS notification logs
+ */
+export const ListSmsLogsQueryParams = zod.object({
+  "page": zod.coerce.number().optional()
+})
+
+export const ListSmsLogsResponseItem = zod.object({
+  "id": zod.number(),
+  "phone": zod.string(),
+  "message": zod.string(),
+  "status": zod.string(),
+  "provider": zod.string().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListSmsLogsResponse = zod.array(ListSmsLogsResponseItem)
+
+
+/**
+ * @summary Get SMTP email settings
+ */
+export const GetEmailSettingsResponse = zod.object({
+  "host": zod.string().optional(),
+  "port": zod.number().optional(),
+  "username": zod.string().optional(),
+  "fromEmail": zod.string().optional(),
+  "fromName": zod.string().optional(),
+  "enabled": zod.boolean(),
+  "configured": zod.boolean()
 })
 
 

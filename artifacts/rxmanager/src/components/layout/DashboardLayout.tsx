@@ -1,24 +1,16 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
+import { useListNotifications, useMarkAllNotificationsRead } from "@workspace/api-client-react";
 import { 
-  Stethoscope, 
-  LogOut, 
-  Menu, 
-  LayoutDashboard, 
-  Users, 
-  Calendar, 
-  Settings, 
-  ClipboardPlus,
-  Activity,
-  MapPin,
-  List,
-  Building,
-  CreditCard,
-  Image as ImageIcon
+  Stethoscope, LogOut, Menu, LayoutDashboard, Users, Calendar, Settings, 
+  ClipboardPlus, Activity, MapPin, List, Building, CreditCard, Image as ImageIcon,
+  Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -31,8 +23,11 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const { user, logout, isLoading } = useAuth();
   const [location, setLocation] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
 
-  // Redirect if not authorized
+  const { data: notifData, refetch: refetchNotifs } = useListNotifications({ query: { queryKey: ["notifications"], refetchInterval: 30000, enabled: !!user } });
+  const markAllRead = useMarkAllNotificationsRead();
+
   useEffect(() => {
     if (!isLoading && (!user || user.role !== role)) {
       setLocation("/login");
@@ -48,6 +43,10 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
     { name: "Appointments", href: "/doctor/appointments", icon: Calendar },
     { name: "Live Queue", href: "/doctor/queue", icon: Activity },
     { name: "New Prescription", href: "/doctor/new-prescription", icon: ClipboardPlus },
+    { name: "Notices", href: "/doctor/notices", icon: Bell },
+    { name: "Availability", href: "/doctor/availability", icon: Clock },
+    { name: "Friends", href: "/doctor/friends", icon: UserCheck },
+    { name: "Messages", href: "/doctor/chat", icon: MessageSquare },
     { name: "Patients", href: "/doctor/patients", icon: Users },
     { name: "My Profile", href: "/doctor/profile", icon: Settings },
   ];
@@ -58,6 +57,9 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
     { name: "Pending Approvals", href: "/admin/pending-doctors", icon: ClipboardPlus },
     { name: "Subscriptions", href: "/admin/subscriptions", icon: CreditCard },
     { name: "Appointments", href: "/admin/appointments", icon: Calendar },
+    { name: "Reviews", href: "/admin/reviews", icon: Star },
+    { name: "Email Logs", href: "/admin/email-logs", icon: Mail },
+    { name: "SMS Logs", href: "/admin/sms-logs", icon: FileText },
     { name: "Departments", href: "/admin/departments", icon: Building },
     { name: "Specialties", href: "/admin/specialties", icon: List },
     { name: "Locations", href: "/admin/locations", icon: MapPin },
@@ -66,6 +68,12 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   ];
 
   const navItems = role === "doctor" ? doctorNavItems : adminNavItems;
+  const unreadCount = notifData?.unreadCount ?? 0;
+
+  const handleMarkAllRead = async () => {
+    await markAllRead.mutateAsync();
+    refetchNotifs();
+  };
 
   return (
     <div className="flex min-h-screen bg-muted/40">
@@ -85,8 +93,8 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
                 <Link key={item.name} href={item.href}>
                   <span className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all cursor-pointer",
-                    isActive 
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" 
+                    isActive
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                       : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
                   )}>
                     <item.icon className="h-4 w-4" />
@@ -117,22 +125,62 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
 
       {/* Main Content */}
       <div className="flex flex-col flex-1 md:pl-64">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6 md:hidden">
-          <Button variant="ghost" size="icon" className="-ml-2 md:hidden" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-            <Menu className="h-5 w-5" />
-            <span className="sr-only">Toggle Menu</span>
-          </Button>
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
+          <div className="flex items-center gap-2 md:hidden">
+            <Button variant="ghost" size="icon" className="-ml-2" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+              <Menu className="h-5 w-5" />
+            </Button>
             <Stethoscope className="h-5 w-5 text-primary" />
             <span className="font-semibold">{role === "admin" ? "Admin" : "Doctor"}</span>
           </div>
+          <div className="hidden md:block" />
+          {/* Notification Bell */}
+          <Popover open={showNotifications} onOpenChange={setShowNotifications}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative">
+                <Bell className="h-5 w-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80 p-0" align="end">
+              <div className="flex items-center justify-between px-4 py-3 border-b">
+                <span className="font-semibold text-sm">Notifications</span>
+                {unreadCount > 0 && (
+                  <Button variant="ghost" size="sm" className="h-auto p-0 text-xs text-primary" onClick={handleMarkAllRead}>
+                    Mark all read
+                  </Button>
+                )}
+              </div>
+              <ScrollArea className="h-80">
+                {!notifData?.notifications?.length ? (
+                  <div className="py-8 text-center text-sm text-muted-foreground">No notifications</div>
+                ) : (
+                  notifData.notifications.map(n => (
+                    <div key={n.id} className={cn("px-4 py-3 border-b last:border-0 hover:bg-muted/50 transition-colors", !n.isRead && "bg-primary/5")}>
+                      <div className="flex items-start gap-2">
+                        {!n.isRead && <div className="h-2 w-2 rounded-full bg-primary mt-1.5 shrink-0" />}
+                        <div className={!n.isRead ? "" : "ml-4"}>
+                          <p className="text-sm font-medium leading-none">{n.title}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{n.message}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </ScrollArea>
+            </PopoverContent>
+          </Popover>
         </header>
 
         {/* Mobile menu overlay */}
         {isMobileMenuOpen && (
           <div className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm md:hidden" onClick={() => setIsMobileMenuOpen(false)}>
             <div className="fixed inset-y-0 left-0 w-3/4 max-w-sm border-r bg-background shadow-lg" onClick={e => e.stopPropagation()}>
-               <div className="flex h-14 items-center border-b px-6">
+              <div className="flex h-14 items-center border-b px-6">
                 <span className="font-bold flex items-center gap-2">
                   <Stethoscope className="h-5 w-5 text-primary" />
                   {role === "admin" ? "Admin Panel" : "Doctor Portal"}
@@ -146,8 +194,8 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
                       <Link key={item.name} href={item.href} onClick={() => setIsMobileMenuOpen(false)}>
                         <span className={cn(
                           "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
-                          isActive 
-                            ? "bg-secondary text-secondary-foreground font-medium" 
+                          isActive
+                            ? "bg-secondary text-secondary-foreground font-medium"
                             : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                         )}>
                           <item.icon className="h-4 w-4" />

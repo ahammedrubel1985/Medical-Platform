@@ -15,7 +15,7 @@ export default function TrackQueuePage() {
   const [searched, setSearched] = useState(false);
 
   const { data, isLoading, refetch } = useTrackAppointment({ phone }, {
-    query: { enabled: false }
+    query: { queryKey: ["track", phone], enabled: false }
   });
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -88,7 +88,6 @@ export default function TrackQueuePage() {
                       <div className="flex items-start justify-between mb-3">
                         <div>
                           <h3 className="font-semibold">{appt.doctorName}</h3>
-                          <p className="text-sm text-muted-foreground">{appt.specialty}</p>
                         </div>
                         <div className="text-right">
                           <div className="text-3xl font-bold text-primary">#{appt.serialNo}</div>
@@ -96,16 +95,16 @@ export default function TrackQueuePage() {
                         </div>
                       </div>
                       <div className="space-y-2 text-sm text-muted-foreground">
-                        {appt.chamberAddress && (
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-3.5 w-3.5 shrink-0" />
-                            <span>{appt.chamberAddress}</span>
-                          </div>
-                        )}
                         {appt.appointmentDate && (
                           <div className="flex items-center gap-2">
                             <Clock className="h-3.5 w-3.5 shrink-0" />
                             <span>{appt.appointmentDate}</span>
+                          </div>
+                        )}
+                        {appt.patientsAhead != null && (
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-3.5 w-3.5 shrink-0" />
+                            <span>Patients ahead: {appt.patientsAhead}</span>
                           </div>
                         )}
                       </div>
@@ -113,9 +112,9 @@ export default function TrackQueuePage() {
                         <span className={`text-xs font-medium px-2 py-1 rounded-full border ${statusColor[appt.status || "pending"]}`}>
                           {(appt.status || "pending").charAt(0).toUpperCase() + (appt.status || "pending").slice(1)}
                         </span>
-                        {appt.queuePosition != null && (
+                        {appt.currentServingSerial != null && (
                           <span className="text-sm text-muted-foreground">
-                            Queue position: <strong>{appt.queuePosition}</strong>
+                            Now serving: <strong>#{appt.currentServingSerial}</strong>
                           </span>
                         )}
                       </div>

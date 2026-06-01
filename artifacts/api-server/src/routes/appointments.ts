@@ -1,8 +1,23 @@
 import { Router, type IRouter } from "express";
-import { eq, and, sql } from "drizzle-orm";
-import { db, appointmentsTable, queueEntriesTable, doctorsTable } from "@workspace/db";
+import { eq, and } from "drizzle-orm";
+import { db, appointmentsTable, queueEntriesTable, doctorsTable, emailLogsTable, smsLogsTable } from "@workspace/db";
+import crypto from "crypto";
 
 const router: IRouter = Router();
+
+async function sendAppointmentNotification(appt: typeof appointmentsTable.$inferSelect, doctorName: string, chamberAddress: string | null) {
+  const trackingUrl = `${process.env.APP_URL || "https://rxmanager.replit.app"}/track?phone=${encodeURIComponent(appt.patientPhone)}`;
+  if (appt.patientEmail) {
+    const subject = `Appointment Confirmed — Serial #${appt.serialNo}`;
+    const body = `Dear ${appt.patientName},\n\nYour appointment has been booked successfully.\n\nDoctor: Dr. ${doctorName}\nDate: ${appt.appointmentDate}\nTime: ${appt.appointmentTime || "As scheduled"}\nSerial No: ${appt.serialNo}\nChamber: ${chamberAddress || "N/A"}\n\nTrack your appointment: ${trackingUrl}\n\nThank you for using Doctor Directory Pro.`;
+    await db.insert(emailLogsTable).values({ recipientEmail: appt.patientEmail, subject, body, status: "pending" });
+  }
+  await db.insert(smsLogsTable).values({
+    phone: appt.patientPhone,
+    message: `Appointment confirmed with Dr. ${doctorName} on ${appt.appointmentDate}. Serial: #${appt.serialNo}. Track: ${trackingUrl}`,
+    status: "pending", provider: "unset",
+  });
+}
 
 router.get("/appointments", async (req, res): Promise<void> => {
   const { doctorId, date, status, page = "1", limit = "20" } = req.query as Record<string, string>;
@@ -15,7 +30,6 @@ router.get("/appointments", async (req, res): Promise<void> => {
   if (date) all = all.filter(a => a.appointmentDate === date);
   if (status) all = all.filter(a => a.status === status);
 
-  // Sort by createdAt desc
   all.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
   const enriched = await Promise.all(all.slice(offset, offset + limitNum).map(async (appt) => {
@@ -27,24 +41,23 @@ router.get("/appointments", async (req, res): Promise<void> => {
 });
 
 router.post("/appointments", async (req, res): Promise<void> => {
-  const { doctorId, patientName, patientPhone, patientAge, patientGender, complaint, appointmentDate, appointmentTime } = req.body;
+  const { doctorId, patientName, patientPhone, patientEmail, patientAge, patientGender, complaint, appointmentDate, appointmentTime } = req.body;
   if (!doctorId || !patientName || !patientPhone || !appointmentDate) {
     res.status(400).json({ error: "Required fields missing" });
     return;
   }
 
-  // Generate serial number for this doctor+date
   const existing = await db.select().from(appointmentsTable)
     .where(and(eq(appointmentsTable.doctorId, parseInt(doctorId)), eq(appointmentsTable.appointmentDate, appointmentDate)));
   const serialNo = existing.length + 1;
+  const trackingToken = crypto.randomBytes(8).toString("hex");
 
   const [appt] = await db.insert(appointmentsTable).values({
-    doctorId: parseInt(doctorId), patientName, patientPhone,
+    doctorId: parseInt(doctorId), patientName, patientPhone, patientEmail,
     patientAge: patientAge ? parseInt(patientAge) : null,
-    patientGender, complaint, appointmentDate, appointmentTime, serialNo, status: "pending",
+    patientGender, complaint, appointmentDate, appointmentTime, serialNo, status: "pending", trackingToken,
   }).returning();
 
-  // Auto-add to queue if appointment is today
   const today = new Date().toISOString().split("T")[0];
   if (appointmentDate === today) {
     const queueExisting = await db.select().from(queueEntriesTable)
@@ -56,6 +69,8 @@ router.post("/appointments", async (req, res): Promise<void> => {
   }
 
   const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, parseInt(doctorId)));
+  await sendAppointmentNotification(appt, doc?.name ?? "Doctor", doc?.chamberAddress ?? null);
+
   res.status(201).json({ ...appt, doctorName: doc?.name ?? null, createdAt: appt.createdAt.toISOString() });
 });
 
@@ -75,15 +90,10 @@ router.get("/appointments/track", async (req, res): Promise<void> => {
     const currentSerial = serving[0]?.serialNo ?? null;
     const myQueue = waiting.find(w => w.appointmentId === appt.id);
     const patientsAhead = myQueue ? waiting.filter(w => w.serialNo < myQueue.serialNo).length : 0;
-
     return {
-      id: appt.id,
-      serialNo: appt.serialNo,
-      status: appt.status,
-      doctorName: doc?.name ?? "Unknown",
-      appointmentDate: appt.appointmentDate,
-      currentServingSerial: currentSerial,
-      patientsAhead,
+      id: appt.id, serialNo: appt.serialNo, status: appt.status,
+      doctorName: doc?.name ?? "Unknown", appointmentDate: appt.appointmentDate,
+      currentServingSerial: currentSerial, patientsAhead,
     };
   }));
 
@@ -91,7 +101,7 @@ router.get("/appointments/track", async (req, res): Promise<void> => {
 });
 
 router.get("/appointments/:id", async (req, res): Promise<void> => {
-  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
+  const id = parseInt(req.params.id);
   const [appt] = await db.select().from(appointmentsTable).where(eq(appointmentsTable.id, id));
   if (!appt) { res.status(404).json({ error: "Not found" }); return; }
   const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, appt.doctorId));
@@ -99,7 +109,7 @@ router.get("/appointments/:id", async (req, res): Promise<void> => {
 });
 
 router.patch("/appointments/:id", async (req, res): Promise<void> => {
-  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
+  const id = parseInt(req.params.id);
   const { status, appointmentDate, appointmentTime } = req.body;
   const updates: Record<string, unknown> = {};
   if (status !== undefined) updates.status = status;
@@ -112,16 +122,14 @@ router.patch("/appointments/:id", async (req, res): Promise<void> => {
 });
 
 router.post("/appointments/:id/add-to-queue", async (req, res): Promise<void> => {
-  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
+  const id = parseInt(req.params.id);
   const [appt] = await db.select().from(appointmentsTable).where(eq(appointmentsTable.id, id));
   if (!appt) { res.status(404).json({ error: "Not found" }); return; }
-
   const today = new Date().toISOString().split("T")[0];
   const existing = await db.select().from(queueEntriesTable)
     .where(and(eq(queueEntriesTable.doctorId, appt.doctorId), eq(queueEntriesTable.queueDate, today)));
   const alreadyIn = existing.find(e => e.appointmentId === id);
   if (alreadyIn) { res.status(409).json({ error: "Already in queue" }); return; }
-
   const [entry] = await db.insert(queueEntriesTable).values({
     doctorId: appt.doctorId, appointmentId: id, patientName: appt.patientName,
     patientPhone: appt.patientPhone, serialNo: existing.length + 1, status: "waiting", queueDate: today,

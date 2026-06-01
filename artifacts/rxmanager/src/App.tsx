@@ -17,10 +17,16 @@ import DoctorQueuePage from "@/pages/doctor/DoctorQueuePage";
 import NewPrescriptionPage from "@/pages/doctor/NewPrescriptionPage";
 import DoctorPatientsPage from "@/pages/doctor/DoctorPatientsPage";
 import DoctorProfilePage from "@/pages/doctor/DoctorProfilePage";
+import DoctorNoticesPage from "@/pages/doctor/DoctorNoticesPage";
+import DoctorAvailabilityPage from "@/pages/doctor/DoctorAvailabilityPage";
+import DoctorFriendsPage from "@/pages/doctor/DoctorFriendsPage";
+import DoctorChatPage from "@/pages/doctor/DoctorChatPage";
 import AdminDashboardPage from "@/pages/admin/AdminDashboardPage";
 import AdminDoctorsPage from "@/pages/admin/AdminDoctorsPage";
 import AdminPendingDoctorsPage from "@/pages/admin/AdminPendingDoctorsPage";
 import AdminSubscriptionsPage from "@/pages/admin/AdminSubscriptionsPage";
+import AdminReviewsPage from "@/pages/admin/AdminReviewsPage";
+import AdminEmailLogsPage from "@/pages/admin/AdminEmailLogsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,6 +54,10 @@ function Router() {
       <Route path="/doctor/appointments" component={DoctorAppointmentsPage} />
       <Route path="/doctor/queue" component={DoctorQueuePage} />
       <Route path="/doctor/new-prescription" component={NewPrescriptionPage} />
+      <Route path="/doctor/notices" component={DoctorNoticesPage} />
+      <Route path="/doctor/availability" component={DoctorAvailabilityPage} />
+      <Route path="/doctor/friends" component={DoctorFriendsPage} />
+      <Route path="/doctor/chat" component={DoctorChatPage} />
       <Route path="/doctor/patients" component={DoctorPatientsPage} />
       <Route path="/doctor/profile" component={DoctorProfilePage} />
 
@@ -56,6 +66,9 @@ function Router() {
       <Route path="/admin/doctors" component={AdminDoctorsPage} />
       <Route path="/admin/pending-doctors" component={AdminPendingDoctorsPage} />
       <Route path="/admin/subscriptions" component={AdminSubscriptionsPage} />
+      <Route path="/admin/reviews" component={AdminReviewsPage} />
+      <Route path="/admin/email-logs" component={AdminEmailLogsPage} />
+      <Route path="/admin/sms-logs" component={AdminEmailLogsPage} />
 
       <Route component={NotFound} />
     </Switch>

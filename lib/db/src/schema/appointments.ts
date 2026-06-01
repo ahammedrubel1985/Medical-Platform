@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -7,6 +7,7 @@ export const appointmentsTable = pgTable("appointments", {
   doctorId: integer("doctor_id").notNull(),
   patientName: text("patient_name").notNull(),
   patientPhone: text("patient_phone").notNull(),
+  patientEmail: text("patient_email"),
   patientAge: integer("patient_age"),
   patientGender: text("patient_gender"),
   complaint: text("complaint"),
@@ -14,6 +15,9 @@ export const appointmentsTable = pgTable("appointments", {
   appointmentTime: text("appointment_time"),
   serialNo: integer("serial_no").notNull(),
   status: text("status").notNull().default("pending"),
+  trackingToken: text("tracking_token"),
+  confirmationEmailSent: boolean("confirmation_email_sent").default(false),
+  confirmationSmsStatus: text("confirmation_sms_status").default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

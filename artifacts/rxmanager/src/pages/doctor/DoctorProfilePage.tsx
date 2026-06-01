@@ -13,15 +13,13 @@ import { Edit2, Save } from "lucide-react";
 
 export default function DoctorProfilePage() {
   const { toast } = useToast();
-  const { data, refetch } = useGetDoctorProfile();
+  const { data: doctor, refetch } = useGetDoctorProfile();
   const updateDoctor = useUpdateDoctor();
   const { data: departments } = useListDepartments();
   const { data: specialties } = useListSpecialties({ departmentId: undefined });
   const { data: locations } = useListLocations();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
-
-  const doctor = data?.doctor;
 
   useEffect(() => {
     if (doctor) {
@@ -128,7 +126,7 @@ export default function DoctorProfilePage() {
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>{departments?.map(d => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}</SelectContent>
                   </Select>
-                ) : <p className="text-sm font-medium pt-1">{doctor.department?.name || "—"}</p>}
+                ) : <p className="text-sm font-medium pt-1">{doctor.departmentName || "—"}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Specialty</Label>
@@ -137,7 +135,7 @@ export default function DoctorProfilePage() {
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>{specialties?.filter(s => !form.departmentId || s.departmentId === Number(form.departmentId)).map(s => <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>)}</SelectContent>
                   </Select>
-                ) : <p className="text-sm font-medium pt-1">{doctor.specialty?.name || "—"}</p>}
+                ) : <p className="text-sm font-medium pt-1">{doctor.specialtyName || "—"}</p>}
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -148,7 +146,7 @@ export default function DoctorProfilePage() {
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>{locations?.map(l => <SelectItem key={l.id} value={String(l.id)}>{l.name}</SelectItem>)}</SelectContent>
                   </Select>
-                ) : <p className="text-sm font-medium pt-1">{doctor.location?.name || "—"}</p>}
+                ) : <p className="text-sm font-medium pt-1">{doctor.locationName || "—"}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Consultation Fee (৳)</Label>

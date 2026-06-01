@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { useGetDoctor, useCreateAppointment } from "@workspace/api-client-react";
+import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,20 +12,53 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Stethoscope, MapPin, Clock, Star, GraduationCap, Phone, Calendar, CheckCircle2 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Stethoscope, MapPin, Clock, Star, GraduationCap, Phone, Calendar, CheckCircle2, AlertTriangle, Globe, Wifi, ShieldCheck, Video, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
+function OnlineStatusDot({ status }: { status: string | null }) {
+  if (!status || status === "offline") return <span className="h-3 w-3 rounded-full bg-gray-400 border-2 border-white inline-block" title="Offline" />;
+  if (status === "online") return <span className="h-3 w-3 rounded-full bg-green-500 border-2 border-white inline-block animate-pulse" title="Online" />;
+  if (status === "busy") return <span className="h-3 w-3 rounded-full bg-yellow-500 border-2 border-white inline-block" title="Busy" />;
+  if (status === "vacation") return <span className="h-3 w-3 rounded-full bg-orange-400 border-2 border-white inline-block" title="On Vacation" />;
+  return <span className="h-3 w-3 rounded-full bg-gray-400 border-2 border-white inline-block" />;
+}
+
+function StarRating({ rating }: { rating: number }) {
+  return (
+    <div className="flex gap-0.5">
+      {[1,2,3,4,5].map(i => (
+        <Star key={i} className={`h-4 w-4 ${i <= rating ? "fill-amber-400 text-amber-400" : "text-gray-300"}`} />
+      ))}
+    </div>
+  );
+}
 
 export default function DoctorDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
   const { data: doctor, isLoading } = useGetDoctor(Number(id));
+  const { data: notices } = useGetDoctorNotices(Number(id));
+  const { data: reviewData } = useGetDoctorReviews(Number(id));
   const createAppt = useCreateAppointment();
 
   const [showForm, setShowForm] = useState(false);
   const [successData, setSuccessData] = useState<{ serialNo: number; appointmentDate: string } | null>(null);
   const [form, setForm] = useState({
-    patientName: "", patientPhone: "", patientAge: "", patientGender: "Male", complaint: "", appointmentDate: new Date().toISOString().split("T")[0]
+    patientName: "", patientPhone: "", patientEmail: "", patientAge: "", patientGender: "Male",
+    complaint: "", appointmentDate: new Date().toISOString().split("T")[0]
   });
+
+  const today = new Date().toISOString().split("T")[0];
+  const activeNotices = (notices ?? []).filter(n => {
+    if (!n.isActive) return false;
+    if (n.fromDate && n.toDate) {
+      return today >= n.fromDate && today <= n.toDate;
+    }
+    return true;
+  });
+
+  const isOnVacation = activeNotices.some(n => n.type === "vacation" || n.type === "emergency_unavailable");
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +68,8 @@ export default function DoctorDetailPage() {
           doctorId: Number(id),
           patientName: form.patientName,
           patientPhone: form.patientPhone,
-          patientAge: Number(form.patientAge),
+          patientEmail: form.patientEmail || undefined,
+          patientAge: form.patientAge ? Number(form.patientAge) : undefined,
           patientGender: form.patientGender,
           complaint: form.complaint,
           appointmentDate: form.appointmentDate,
@@ -63,28 +97,63 @@ export default function DoctorDetailPage() {
   return (
     <PublicLayout>
       <div className="container mx-auto px-4 py-8 max-w-4xl">
+        {/* Active Notice Banner */}
+        {activeNotices.length > 0 && (
+          <div className="mb-4 space-y-2">
+            {activeNotices.map(notice => (
+              <Alert key={notice.id} className={notice.type === "vacation" || notice.type === "emergency_unavailable" ? "border-orange-300 bg-orange-50" : "border-blue-300 bg-blue-50"}>
+                <AlertTriangle className="h-4 w-4 text-orange-500" />
+                <AlertDescription className="text-sm">
+                  <strong>{notice.title}:</strong> {notice.message}
+                  {notice.fromDate && notice.toDate && (
+                    <span className="text-muted-foreground ml-1">({notice.fromDate} to {notice.toDate})</span>
+                  )}
+                </AlertDescription>
+              </Alert>
+            ))}
+          </div>
+        )}
+
         {/* Header */}
         <Card className="mb-6">
           <CardContent className="p-6 md:p-8">
             <div className="flex flex-col sm:flex-row gap-6">
-              <div className="flex-shrink-0">
+              <div className="flex-shrink-0 relative">
                 <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center">
                   <Stethoscope className="h-12 w-12 text-primary" />
+                </div>
+                <div className="absolute bottom-1 right-1">
+                  <OnlineStatusDot status={doctor.onlineStatus ?? null} />
                 </div>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h1 className="text-2xl font-bold">{doctor.name}</h1>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h1 className="text-2xl font-bold">{doctor.name}</h1>
+                      {doctor.isVerified && (
+                        <Badge className="bg-blue-100 text-blue-700 border-blue-200 gap-1">
+                          <ShieldCheck className="h-3 w-3" />Verified
+                        </Badge>
+                      )}
+                    </div>
                     <p className="text-muted-foreground mt-1">{doctor.degree}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
-                      {doctor.department && <Badge>{doctor.department.name}</Badge>}
-                      {doctor.specialty && <Badge variant="outline">{doctor.specialty.name}</Badge>}
+                      {doctor.departmentName && <Badge>{doctor.departmentName}</Badge>}
+                      {doctor.specialtyName && <Badge variant="outline">{doctor.specialtyName}</Badge>}
+                      {doctor.onlineConsultationAvailable && <Badge className="bg-green-50 text-green-700 border-green-200 gap-1"><Video className="h-3 w-3" />Online Consultation</Badge>}
+                      {doctor.emergencyAvailable && <Badge className="bg-red-50 text-red-700 border-red-200 gap-1"><Zap className="h-3 w-3" />Emergency</Badge>}
                     </div>
+                    {reviewData && reviewData.total > 0 && (
+                      <div className="flex items-center gap-2 mt-2">
+                        <StarRating rating={Math.round(reviewData.avgRating)} />
+                        <span className="text-sm text-muted-foreground">{reviewData.avgRating} ({reviewData.total} reviews)</span>
+                      </div>
+                    )}
                   </div>
-                  <Button size="lg" onClick={() => setShowForm(true)} className="shrink-0">
+                  <Button size="lg" onClick={() => setShowForm(true)} disabled={isOnVacation} className="shrink-0">
                     <Calendar className="mr-2 h-4 w-4" />
-                    Book Appointment
+                    {isOnVacation ? "Unavailable" : "Book Appointment"}
                   </Button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm text-muted-foreground">
@@ -110,6 +179,12 @@ export default function DoctorDetailPage() {
                     <div className="flex items-center gap-2">
                       <Star className="h-4 w-4 shrink-0 text-amber-500 fill-amber-500" />
                       <span>{doctor.experience} years experience</span>
+                    </div>
+                  )}
+                  {(doctor.countryName || doctor.cityName) && (
+                    <div className="flex items-center gap-2">
+                      <Globe className="h-4 w-4 shrink-0 text-primary" />
+                      <span>{[doctor.cityName, doctor.countryName].filter(Boolean).join(", ")}</span>
                     </div>
                   )}
                 </div>
@@ -140,6 +215,30 @@ export default function DoctorDetailPage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Reviews */}
+            {reviewData && reviewData.reviews.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Star className="h-5 w-5 text-amber-500" />
+                    Patient Reviews
+                    <Badge variant="secondary">{reviewData.total}</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {reviewData.reviews.slice(0, 5).map(review => (
+                    <div key={review.id} className="border-b last:border-0 pb-4 last:pb-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-medium text-sm">{review.patientName}</span>
+                        <StarRating rating={review.rating} />
+                      </div>
+                      {review.reviewText && <p className="text-sm text-muted-foreground">{review.reviewText}</p>}
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           {/* Sidebar */}
@@ -150,10 +249,14 @@ export default function DoctorDetailPage() {
                   <div className="text-3xl font-bold text-primary">৳{doctor.consultationFee}</div>
                   <div className="text-sm text-muted-foreground mt-1">Consultation fee</div>
                 </div>
+                <div className="flex items-center justify-center gap-2 mb-3 text-sm">
+                  <OnlineStatusDot status={doctor.onlineStatus ?? null} />
+                  <span className="text-muted-foreground capitalize">{doctor.onlineStatus === "online" ? "Online now" : doctor.onlineStatus === "busy" ? "In consultation" : doctor.onlineStatus === "vacation" ? "On vacation" : "Offline"}</span>
+                </div>
                 <Separator className="my-4" />
-                <Button className="w-full" size="lg" onClick={() => setShowForm(true)}>
+                <Button className="w-full" size="lg" onClick={() => setShowForm(true)} disabled={isOnVacation}>
                   <Calendar className="mr-2 h-4 w-4" />
-                  Book Appointment
+                  {isOnVacation ? "Unavailable" : "Book Appointment"}
                 </Button>
                 <Button variant="outline" className="w-full mt-2" asChild>
                   <a href={`/queue-display?doctorId=${doctor.id}`} target="_blank" rel="noreferrer">
@@ -165,10 +268,16 @@ export default function DoctorDetailPage() {
             {doctor.bmdcNumber && (
               <Card>
                 <CardContent className="p-4 text-sm space-y-2">
-                  <div className="flex justify-between">
+                  <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">BMDC No.</span>
                     <span className="font-medium">{doctor.bmdcNumber}</span>
                   </div>
+                  {doctor.isVerified && (
+                    <div className="flex items-center gap-1.5 text-blue-600 text-xs">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      BMDC Verified Doctor
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             )}
@@ -191,6 +300,11 @@ export default function DoctorDetailPage() {
               <Label htmlFor="patientPhone">Phone Number *</Label>
               <Input id="patientPhone" required value={form.patientPhone} onChange={e => setForm(f => ({ ...f, patientPhone: e.target.value }))} placeholder="01711111111" />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="patientEmail">Email (optional — for confirmation)</Label>
+              <Input id="patientEmail" type="email" value={form.patientEmail} onChange={e => setForm(f => ({ ...f, patientEmail: e.target.value }))} placeholder="patient@example.com" />
+              <p className="text-xs text-muted-foreground">We'll save your appointment confirmation details</p>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="patientAge">Age</Label>
@@ -209,8 +323,8 @@ export default function DoctorDetailPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="appointmentDate">Date *</Label>
-              <Input id="appointmentDate" type="date" required value={form.appointmentDate} min={new Date().toISOString().split("T")[0]} onChange={e => setForm(f => ({ ...f, appointmentDate: e.target.value }))} />
+              <Label htmlFor="appointmentDate">Preferred Date *</Label>
+              <Input id="appointmentDate" type="date" required value={form.appointmentDate} min={today} onChange={e => setForm(f => ({ ...f, appointmentDate: e.target.value }))} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="complaint">Chief Complaint</Label>
@@ -237,6 +351,7 @@ export default function DoctorDetailPage() {
             <p className="text-muted-foreground">Your serial number</p>
             <p className="mt-2 text-sm">Appointment Date: <strong>{successData?.appointmentDate}</strong></p>
             <p className="mt-1 text-sm text-muted-foreground">Please arrive on time and show this serial number.</p>
+            {form.patientEmail && <p className="mt-2 text-xs text-green-600">Confirmation details saved for {form.patientEmail}</p>}
           </div>
           <Button onClick={() => setSuccessData(null)} className="w-full">Done</Button>
         </DialogContent>

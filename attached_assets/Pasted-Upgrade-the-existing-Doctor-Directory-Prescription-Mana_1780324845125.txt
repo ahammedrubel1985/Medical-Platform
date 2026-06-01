@@ -1,0 +1,617 @@
+Upgrade the existing “Doctor Directory + Prescription Manager Pro” platform with the following advanced international, communication, and doctor networking features.
+
+Important:
+Do not remove or break any existing features.
+Keep all previous modules working:
+
+- Doctor directory
+- Appointment system
+- BMDC subscription system
+- Master admin panel
+- Prescription manager
+- Queue system
+- Medicine autocomplete
+- Live display
+- WordPress/public website integration
+
+====================================
+
+1. INTERNATIONAL LOCATION AUTO-DETECTION
+   ====================================
+
+The website will be used internationally.
+
+Add automatic user location detection based on:
+
+- IP address
+- Browser geolocation permission if available
+- Fallback manual location selector
+
+When a visitor opens the website:
+
+- Detect country automatically
+- Show doctors from that country first
+- Show location filter based on detected country
+- Allow user to manually change country, city, location
+- Save selected location in browser local storage
+- Make doctor search user-friendly by country and city
+
+Homepage search filters must include:
+
+- Country
+- City
+- Location/Area
+- Department
+- Specialty/Subject
+- Doctor name
+
+Doctor profiles should support:
+
+- Country
+- City
+- Chamber location
+- Time zone
+- Online consultation availability
+
+If location cannot be detected:
+
+- Show “Select Your Country / Location” dropdown
+- Then filter doctors accordingly
+
+====================================
+2. DOCTOR ONLINE / OFFLINE STATUS
+
+Add Facebook-style online/offline indicator beside doctor profile image.
+
+Doctor card and doctor profile page must show:
+
+- Green dot = Online
+- Gray dot = Offline
+- Yellow dot = Busy / In consultation
+
+Doctor online status logic:
+
+- If doctor is logged in and active within last 5 minutes, show online
+- If inactive, show offline
+- Doctor can manually set status:
+  - Online
+  - Offline
+  - Busy
+  - On vacation
+
+Add field:
+
+- online_status
+- last_active_at
+
+Show status in:
+
+- Homepage doctor cards
+- Doctor profile page
+- Admin doctor list
+- Doctor friend/chat list
+
+====================================
+3. DOCTOR VACATION / NOTICE SYSTEM
+
+Add notice option inside doctor dashboard.
+
+Doctor can create notice:
+
+- Notice title
+- Notice message
+- From date
+- To date
+- Notice type:
+  - Vacation
+  - Chamber closed
+  - Emergency unavailable
+  - Special schedule
+  - General notice
+
+Doctor profile page must show notice beautifully when active.
+
+Example:
+“Dr. Ahmed is on vacation from 10 June 2026 to 15 June 2026. Appointment will resume after 16 June.”
+
+Appointment form behavior:
+
+- If selected date falls inside vacation period, disable booking
+- Show notice message
+- Suggest next available date
+
+Admin can:
+
+- View doctor notices
+- Edit/delete notices if needed
+- Approve or hide notices if platform requires moderation
+
+====================================
+4. DOCTOR-TO-DOCTOR FRIEND NETWORK
+
+Add Facebook-style doctor networking system.
+
+Doctors can:
+
+- Search other doctors
+- Send friend request
+- Accept friend request
+- Reject friend request
+- Remove friend
+- View friend list
+
+Friend request notification:
+
+- Show in notification menu
+- Show count badge
+- Real-time or auto-refresh notification
+
+Friendship status:
+
+- none
+- pending_sent
+- pending_received
+- accepted
+- rejected
+- blocked
+
+Only approved doctors can use doctor networking.
+
+Database tables:
+
+- doctor_connections
+- notifications
+
+doctor_connections fields:
+
+- id
+- requester_doctor_id
+- receiver_doctor_id
+- status
+- created_at
+- updated_at
+
+notifications fields:
+
+- id
+- user_id
+- type
+- title
+- message
+- is_read
+- related_id
+- created_at
+
+====================================
+5. DOCTOR CHAT SYSTEM
+
+After two doctors become friends, they can chat.
+
+Add doctor-to-doctor private chat.
+
+Features:
+
+- Friend-only chat
+- Text message
+- File/image attachment up to 5MB
+- Message timestamp
+- Read/unread status
+- Chat notification
+- Search conversation
+- Delete own message
+- Download attachment
+
+Allowed attachment:
+
+- JPG
+- PNG
+- WEBP
+- PDF
+- DOC
+- DOCX
+- TXT
+
+Max file size:
+
+- 5MB
+
+Use:
+
+- Local storage/server storage or free storage provider
+- No paid API required
+
+Chat purpose:
+
+- Professional communication
+- Case discussion
+- Treatment decision support
+- Referral discussion
+
+Important safety note:
+Add a reminder inside chat UI:
+“Do not share patient-identifying information without consent. Follow medical privacy rules.”
+
+Database tables:
+
+- chat_conversations
+- chat_messages
+- chat_attachments
+
+chat_messages fields:
+
+- id
+- conversation_id
+- sender_doctor_id
+- message
+- attachment_url
+- attachment_type
+- attachment_size
+- is_read
+- created_at
+
+====================================
+6. EMAIL CONFIRMATION FOR APPOINTMENT
+
+Appointment booking form should include optional email field.
+
+Patient does not need account registration.
+
+Appointment form fields:
+
+- Patient name
+- Phone
+- Email optional
+- Age
+- Gender
+- Complaint
+- Preferred date
+- Preferred time
+
+If patient provides email:
+
+- Send appointment confirmation email
+- Include doctor name
+- Appointment date
+- Appointment time
+- Serial number
+- Chamber address
+- Tracking link
+
+Use free/simple email system first:
+
+- Configure SMTP later from admin settings
+- Add email template settings
+- If SMTP is not configured, save email notification as pending log
+
+Admin settings should include:
+
+- SMTP host
+- SMTP port
+- SMTP username
+- SMTP password
+- From email
+- From name
+- Enable/disable email notification
+
+Create email_logs table:
+
+- id
+- recipient_email
+- subject
+- body
+- status
+- error_message
+- created_at
+
+====================================
+7. SMS CONFIRMATION OPTION FOR FUTURE API
+
+Add SMS confirmation architecture but do not connect paid API now.
+
+Appointment form should save phone number.
+
+Admin settings:
+
+- Enable SMS confirmation
+- SMS provider name
+- API key field
+- Sender ID field
+- SMS template field
+
+For now:
+
+- Keep SMS disabled by default
+- Save SMS notification log as pending
+- Create clean service file so future SMS API can be connected easily
+
+Create sms_logs table:
+
+- id
+- phone
+- message
+- status
+- provider
+- error_message
+- created_at
+
+Appointment booking should call notification service:
+
+- If email exists and email enabled, send/save email
+- If SMS enabled, send/save SMS log
+
+====================================
+8. BETTER SERVICE FEATURES TO ADD
+
+Add these extra professional features:
+
+A. Doctor Availability Calendar
+
+- Doctor can set weekly available days
+- Start time/end time
+- Break time
+- Max appointment per day
+- Auto slot generation
+
+B. Online Consultation Flag
+
+- Doctor can enable online consultation
+- Profile card shows “Online Consultation Available”
+
+C. Verified Doctor Badge
+
+- After admin approves BMDC, show “Verified Doctor” badge
+- Badge visible on doctor card and profile
+
+D. Featured Doctor System
+
+- Admin can feature doctors on homepage
+- Featured doctors appear higher in search results
+
+E. Patient Review System
+
+- Patient can leave review after appointment
+- Admin moderation required before public display
+- Rating 1-5 stars
+- Review text
+
+F. Favorite Doctor
+
+- Visitor can save favorite doctors in browser local storage without account
+
+G. Emergency Availability Tag
+
+- Doctor can mark emergency availability
+- Profile shows “Emergency Available” tag
+
+H. Referral Note
+
+- Doctor can create referral note to another friend doctor
+- Only between connected doctors
+- Referral note can be attached in chat
+
+====================================
+9. HOMEPAGE UI UPGRADE
+
+Upgrade homepage to support international doctor directory.
+
+Homepage layout:
+
+1. Top navbar
+2. Hero section with country-aware search
+3. Auto-detected country notice:
+   “Showing doctors near Bangladesh” or selected country
+4. Search filters:
+   - Country
+   - City
+   - Location
+   - Department
+   - Specialty
+   - Doctor name
+5. Featured doctors carousel/grid
+6. Department category section
+7. Verified doctors section
+8. Online doctors now section
+9. Advertisement/banner spaces
+10. How it works section
+11. Patient benefits section
+12. Doctor registration CTA
+13. Footer
+
+Doctor card must include:
+
+- Photo
+- Online/offline dot
+- Verified badge
+- Name
+- Degree
+- Department
+- Specialty
+- Country/city
+- Chamber
+- Consultation fee
+- Rating
+- Online consultation tag
+- Vacation notice indicator if active
+- View profile button
+- Book appointment button
+
+====================================
+10. MASTER ADMIN PANEL UPGRADE
+
+Admin panel must add controls for:
+
+- Countries
+- Cities
+- Locations
+- Doctor notices
+- Doctor online/offline status logs
+- Doctor friend network moderation
+- Chat abuse reports
+- Email settings
+- SMS future settings
+- Email logs
+- SMS logs
+- Patient reviews
+- Featured doctors
+- Verified doctor badges
+- Advertisement placement
+- Homepage sections
+
+Admin dashboard cards:
+
+- Total countries
+- Total doctors
+- Online doctors
+- Doctors on vacation
+- Pending friend reports
+- Pending reviews
+- Email sent
+- SMS pending
+- Today appointments
+- Revenue
+
+====================================
+11. DATABASE UPDATE
+
+Add these tables:
+
+- countries
+- cities
+- doctor_availability
+- doctor_notices
+- doctor_connections
+- notifications
+- chat_conversations
+- chat_messages
+- chat_attachments
+- email_logs
+- sms_logs
+- patient_reviews
+- favorite_doctors
+- referral_notes
+- doctor_status_logs
+
+Update doctors table:
+
+- country_id
+- city_id
+- timezone
+- online_status
+- last_active_at
+- is_verified
+- is_featured
+- online_consultation_available
+- emergency_available
+
+Update appointments table:
+
+- patient_email
+- tracking_token
+- confirmation_email_sent
+- confirmation_sms_status
+
+====================================
+12. IMPORTANT API ENDPOINTS
+
+Location:
+
+- GET /api/locations/detect
+- GET /api/countries
+- GET /api/cities?country_id=
+- GET /api/doctors/search?country=&city=&department=&specialty=&q=
+
+Doctor status:
+
+- POST /api/doctors/status
+- GET /api/doctors/online
+
+Notices:
+
+- POST /api/doctor/notices
+- GET /api/doctors/:id/notices
+- PUT /api/doctor/notices/:id
+- DELETE /api/doctor/notices/:id
+
+Friend system:
+
+- POST /api/doctors/:id/friend-request
+- POST /api/friends/:id/accept
+- POST /api/friends/:id/reject
+- GET /api/friends
+- GET /api/friend-requests
+
+Chat:
+
+- GET /api/chat/conversations
+- POST /api/chat/conversations
+- GET /api/chat/:conversationId/messages
+- POST /api/chat/:conversationId/messages
+- POST /api/chat/:conversationId/attachment
+
+Notifications:
+
+- GET /api/notifications
+- POST /api/notifications/:id/read
+
+Appointment notification:
+
+- POST /api/appointments
+- POST /api/notifications/email/send
+- GET /api/admin/email-logs
+- GET /api/admin/sms-logs
+
+Reviews:
+
+- POST /api/reviews
+- GET /api/doctors/:id/reviews
+- POST /api/admin/reviews/:id/approve
+- POST /api/admin/reviews/:id/reject
+
+====================================
+13. IMPLEMENTATION PRIORITY
+
+Build in this order:
+
+Phase 1:
+
+- International location filters
+- Doctor online/offline status
+- Doctor vacation notice
+- Homepage UI upgrade
+
+Phase 2:
+
+- Appointment email field
+- Email log
+- SMS future-ready architecture
+- Admin notification settings
+
+Phase 3:
+
+- Doctor friend request system
+- Notifications
+- Friend list
+
+Phase 4:
+
+- Doctor chat
+- Attachment upload up to 5MB
+- Referral note
+
+Phase 5:
+
+- Reviews
+- Favorite doctor
+- Advanced availability calendar
+- Admin moderation tools
+
+====================================
+FINAL INSTRUCTION
+
+Implement these features cleanly and professionally.
+Do not use paid APIs.
+Make the UI beautiful and mobile responsive.
+Keep the system scalable for international use.
+Make sure public users can easily find doctors, book appointments, and track appointments.
+Make sure doctors can manage profile, notices, appointments, prescription, queue, friends, and chat.
+Make sure master admin has full control over everything.

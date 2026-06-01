@@ -94,6 +94,19 @@ export const DoctorApprovalStatus = {
   expired: 'expired',
 } as const;
 
+/**
+ * @nullable
+ */
+export type DoctorOnlineStatus = typeof DoctorOnlineStatus[keyof typeof DoctorOnlineStatus] | null;
+
+
+export const DoctorOnlineStatus = {
+  online: 'online',
+  offline: 'offline',
+  busy: 'busy',
+  vacation: 'vacation',
+} as const;
+
 export interface Doctor {
   id: number;
   /** @nullable */
@@ -140,6 +153,19 @@ export interface Doctor {
   services?: string | null;
   /** @nullable */
   education?: string | null;
+  /** @nullable */
+  onlineStatus?: DoctorOnlineStatus;
+  isVerified?: boolean;
+  onlineConsultationAvailable?: boolean;
+  emergencyAvailable?: boolean;
+  /** @nullable */
+  countryId?: number | null;
+  /** @nullable */
+  countryName?: string | null;
+  /** @nullable */
+  cityId?: number | null;
+  /** @nullable */
+  cityName?: string | null;
   createdAt?: string;
 }
 
@@ -239,6 +265,7 @@ export interface AppointmentInput {
   patientAge?: number;
   patientGender?: string;
   complaint?: string;
+  patientEmail?: string;
   appointmentDate: string;
   appointmentTime?: string;
 }
@@ -468,6 +495,258 @@ export interface AdminStats {
   totalPatients: number;
 }
 
+export interface Country {
+  id: number;
+  name: string;
+  code: string;
+  /** @nullable */
+  dialCode?: string | null;
+  /** @nullable */
+  flag?: string | null;
+}
+
+export interface CountryInput {
+  name: string;
+  code: string;
+  dialCode?: string;
+  flag?: string;
+}
+
+export interface City {
+  id: number;
+  name: string;
+  countryId: number;
+}
+
+export interface LocationDetect {
+  country: string;
+  /** @nullable */
+  countryName?: string | null;
+  /** @nullable */
+  city?: string | null;
+  detected: boolean;
+}
+
+export interface DoctorNotice {
+  id: number;
+  doctorId: number;
+  title: string;
+  message: string;
+  type: string;
+  /** @nullable */
+  fromDate?: string | null;
+  /** @nullable */
+  toDate?: string | null;
+  isActive?: boolean;
+  createdAt?: string;
+}
+
+export interface DoctorNoticeInput {
+  title: string;
+  message: string;
+  type?: string;
+  fromDate?: string;
+  toDate?: string;
+  isActive?: boolean;
+}
+
+export interface DoctorAvailability {
+  id: number;
+  doctorId: number;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  /** @nullable */
+  breakStart?: string | null;
+  /** @nullable */
+  breakEnd?: string | null;
+  /** @nullable */
+  maxAppointments?: number | null;
+  isAvailable?: boolean;
+}
+
+export interface DoctorAvailabilityInput {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  breakStart?: string;
+  breakEnd?: string;
+  maxAppointments?: number;
+  isAvailable?: boolean;
+}
+
+export type DoctorStatusInputStatus = typeof DoctorStatusInputStatus[keyof typeof DoctorStatusInputStatus];
+
+
+export const DoctorStatusInputStatus = {
+  online: 'online',
+  offline: 'offline',
+  busy: 'busy',
+  vacation: 'vacation',
+} as const;
+
+export interface DoctorStatusInput {
+  status: DoctorStatusInputStatus;
+}
+
+export interface DoctorSummary {
+  id: number;
+  name: string;
+  /** @nullable */
+  degree?: string | null;
+  /** @nullable */
+  photoUrl?: string | null;
+  /** @nullable */
+  onlineStatus?: string | null;
+  /** @nullable */
+  specialtyId?: number | null;
+}
+
+export interface DoctorConnection {
+  id: number;
+  requesterDoctorId: number;
+  receiverDoctorId: number;
+  status: string;
+  createdAt?: string;
+}
+
+export type FriendRequestsResponseReceivedItem = { [key: string]: unknown };
+
+export interface FriendRequestsResponse {
+  received: FriendRequestsResponseReceivedItem[];
+  sent: DoctorConnection[];
+}
+
+export interface ConnectionStatus {
+  status: string;
+  /** @nullable */
+  connectionId?: number | null;
+}
+
+export type ChatConversationOtherDoctor = { [key: string]: unknown } | null;
+
+export type ChatConversationLastMessage = { [key: string]: unknown } | null;
+
+export interface ChatConversation {
+  id: number;
+  doctor1Id: number;
+  doctor2Id: number;
+  /** @nullable */
+  lastMessageAt?: string | null;
+  otherDoctor?: ChatConversationOtherDoctor;
+  lastMessage?: ChatConversationLastMessage;
+  unreadCount?: number;
+  createdAt?: string;
+}
+
+export interface ChatMessage {
+  id: number;
+  conversationId: number;
+  senderDoctorId: number;
+  /** @nullable */
+  message?: string | null;
+  /** @nullable */
+  attachmentUrl?: string | null;
+  /** @nullable */
+  attachmentType?: string | null;
+  /** @nullable */
+  attachmentName?: string | null;
+  /** @nullable */
+  attachmentSize?: number | null;
+  isRead?: boolean;
+  isDeleted?: boolean;
+  createdAt: string;
+}
+
+export interface CreateConversationInput {
+  otherDoctorId: number;
+}
+
+export interface SendMessageInput {
+  message: string;
+}
+
+export interface Notification {
+  id: number;
+  userId: number;
+  type: string;
+  title: string;
+  message: string;
+  isRead: boolean;
+  /** @nullable */
+  relatedId?: number | null;
+  createdAt: string;
+}
+
+export interface NotificationsResponse {
+  notifications: Notification[];
+  unreadCount: number;
+}
+
+export interface PatientReview {
+  id: number;
+  doctorId: number;
+  patientName: string;
+  /** @nullable */
+  patientPhone?: string | null;
+  rating: number;
+  /** @nullable */
+  reviewText?: string | null;
+  isApproved?: boolean;
+  /** @nullable */
+  appointmentId?: number | null;
+  createdAt?: string;
+}
+
+export interface ReviewInput {
+  doctorId: number;
+  patientName: string;
+  patientPhone?: string;
+  rating: number;
+  reviewText?: string;
+  appointmentId?: number;
+}
+
+export interface ReviewsResponse {
+  reviews: PatientReview[];
+  avgRating: number;
+  total: number;
+}
+
+export interface EmailLog {
+  id: number;
+  recipientEmail: string;
+  subject: string;
+  /** @nullable */
+  body?: string | null;
+  status: string;
+  /** @nullable */
+  errorMessage?: string | null;
+  createdAt: string;
+}
+
+export interface SmsLog {
+  id: number;
+  phone: string;
+  message: string;
+  status: string;
+  /** @nullable */
+  provider?: string | null;
+  /** @nullable */
+  errorMessage?: string | null;
+  createdAt: string;
+}
+
+export interface EmailSettings {
+  host?: string;
+  port?: number;
+  username?: string;
+  fromEmail?: string;
+  fromName?: string;
+  enabled: boolean;
+  configured: boolean;
+}
+
 export type ListSpecialtiesParams = {
 departmentId?: number;
 };
@@ -478,6 +757,9 @@ departmentId?: number;
 specialtyId?: number;
 locationId?: number;
 featured?: boolean;
+onlineOnly?: string;
+countryId?: number;
+cityId?: number;
 page?: number;
 limit?: number;
 };
@@ -525,5 +807,21 @@ export type ListAllDoctorsParams = {
 status?: string;
 page?: number;
 limit?: number;
+};
+
+export type ListCitiesParams = {
+countryId?: number;
+};
+
+export type ListChatMessagesParams = {
+page?: number;
+};
+
+export type ListEmailLogsParams = {
+page?: number;
+};
+
+export type ListSmsLogsParams = {
+page?: number;
 };
 

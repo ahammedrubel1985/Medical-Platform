@@ -10,6 +10,14 @@ import medicinesRouter from "./medicines";
 import subscriptionsRouter from "./subscriptions";
 import bannersRouter from "./banners";
 import adminRouter from "./admin";
+import countriesRouter from "./countries";
+import noticesRouter from "./notices";
+import friendsRouter from "./friends";
+import chatRouter from "./chat";
+import notificationsRouter from "./notifications";
+import reviewsRouter from "./reviews";
+import emailSettingsRouter from "./email-settings";
+import availabilityRouter from "./availability";
 
 const router: IRouter = Router();
 
@@ -24,5 +32,13 @@ router.use(medicinesRouter);
 router.use(subscriptionsRouter);
 router.use(bannersRouter);
 router.use(adminRouter);
+router.use(countriesRouter);
+router.use(noticesRouter);
+router.use(friendsRouter);
+router.use(chatRouter);
+router.use(notificationsRouter);
+router.use(reviewsRouter);
+router.use(emailSettingsRouter);
+router.use(availabilityRouter);
 
 export default router;

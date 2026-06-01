@@ -1,27 +1,51 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { useListDepartments, useListDoctors } from "@workspace/api-client-react";
+import { useListDepartments, useListDoctors, useListCountries, useDetectLocation } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Search, MapPin, Star, Stethoscope, Clock, ChevronRight, Users, Award, Building2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Search, MapPin, Star, Stethoscope, Clock, ChevronRight, Users, Award, Building2, Globe, ShieldCheck, Video, Zap, Wifi } from "lucide-react";
+
+function OnlineStatusDot({ status }: { status?: string | null }) {
+  if (!status || status === "offline") return <span className="h-2.5 w-2.5 rounded-full bg-gray-400 border border-white" />;
+  if (status === "online") return <span className="h-2.5 w-2.5 rounded-full bg-green-500 border border-white animate-pulse" />;
+  if (status === "busy") return <span className="h-2.5 w-2.5 rounded-full bg-yellow-500 border border-white" />;
+  return <span className="h-2.5 w-2.5 rounded-full bg-orange-400 border border-white" />;
+}
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
+  const [countryFilter, setCountryFilter] = useState("");
   const [, setLocation] = useLocation();
 
   const { data: departments } = useListDepartments();
   const { data: featuredData } = useListDoctors({ featured: true, limit: 6 });
+  const { data: onlineDoctors } = useListDoctors({ onlineOnly: "true", limit: 4 });
+  const { data: countries } = useListCountries();
+  const { data: geoData } = useDetectLocation();
+
+  useEffect(() => {
+    if (geoData && !countryFilter) {
+      const savedCountry = localStorage.getItem("selected_country");
+      if (savedCountry) setCountryFilter(savedCountry);
+    }
+  }, [geoData]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (search.trim()) {
-      setLocation(`/doctors?search=${encodeURIComponent(search.trim())}`);
-    } else {
-      setLocation("/doctors");
-    }
+    const params = new URLSearchParams();
+    if (search.trim()) params.set("search", search.trim());
+    if (countryFilter && countryFilter !== "all") params.set("countryId", countryFilter);
+    setLocation(`/doctors?${params.toString()}`);
+  };
+
+  const handleCountryChange = (v: string) => {
+    setCountryFilter(v);
+    if (v && v !== "all") localStorage.setItem("selected_country", v);
+    else localStorage.removeItem("selected_country");
   };
 
   const deptIcons: Record<string, string> = {
@@ -30,38 +54,108 @@ export default function HomePage() {
     Eye: "👁️", Dental: "🦷", Surgery: "⚕️", Psychiatry: "💭",
   };
 
+  const detectedCountryName = geoData?.detected ? geoData.countryName : null;
+
   return (
     <PublicLayout>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-20 md:py-32">
-        <div className="container mx-auto px-4 text-center">
-          <Badge className="mb-4" variant="secondary">Bangladesh's Trusted Doctor Directory</Badge>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
-            Find the Right Doctor,<br />
-            <span className="text-primary">Book Instantly</span>
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-            Search thousands of verified doctors across Bangladesh. Check availability, book appointments, and track your queue — all in one place.
-          </p>
-          <form onSubmit={handleSearch} className="flex gap-2 max-w-lg mx-auto">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by doctor name, specialty..."
-                className="pl-10 h-12 text-base"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-              />
+      <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-16 md:py-28">
+        <div className="container mx-auto px-4">
+          {detectedCountryName && (
+            <div className="flex items-center justify-center mb-6">
+              <Badge variant="secondary" className="text-sm px-4 py-1.5 gap-2">
+                <Globe className="h-3.5 w-3.5 text-primary" />
+                Showing doctors near <strong>{detectedCountryName}</strong>
+              </Badge>
             </div>
-            <Button type="submit" size="lg" className="h-12 px-6">Search</Button>
+          )}
+          <div className="text-center mb-8">
+            <Badge className="mb-4" variant="secondary">International Doctor Directory</Badge>
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
+              Find the Right Doctor,<br />
+              <span className="text-primary">Book Instantly</span>
+            </h1>
+            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+              Search verified doctors across the world. Check availability, book appointments, and track your queue — all in one place.
+            </p>
+          </div>
+
+          {/* Search */}
+          <form onSubmit={handleSearch} className="max-w-3xl mx-auto">
+            <div className="flex flex-col sm:flex-row gap-2 mb-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Doctor name, specialty, department..."
+                  className="pl-10 h-12 text-base"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+              </div>
+              <Button type="submit" size="lg" className="h-12 px-6 shrink-0">Search</Button>
+            </div>
+            <div className="flex flex-wrap gap-2 justify-center">
+              <Select value={countryFilter} onValueChange={handleCountryChange}>
+                <SelectTrigger className="w-44 h-9 text-sm">
+                  <Globe className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+                  <SelectValue placeholder="Select Country" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Countries</SelectItem>
+                  {countries?.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.flag} {c.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => setLocation("/doctors")}>
+                Browse All Doctors <ChevronRight className="h-3.5 w-3.5 ml-1" />
+              </Button>
+            </div>
           </form>
+
           <div className="flex items-center justify-center gap-8 mt-10 text-sm text-muted-foreground">
             <div className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /><span>500+ Doctors</span></div>
             <div className="flex items-center gap-2"><Building2 className="h-4 w-4 text-primary" /><span>12 Departments</span></div>
             <div className="flex items-center gap-2"><Award className="h-4 w-4 text-primary" /><span>BMDC Verified</span></div>
+            <div className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary" /><span>International</span></div>
           </div>
         </div>
       </section>
+
+      {/* Online Doctors Now */}
+      {onlineDoctors && onlineDoctors.doctors.length > 0 && (
+        <section className="py-12 bg-green-50/50">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse" />
+                <h2 className="text-xl font-bold">Doctors Online Now</h2>
+              </div>
+              <Link href="/doctors?onlineOnly=true">
+                <Button variant="outline" size="sm">View All <ChevronRight className="h-4 w-4 ml-1" /></Button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {onlineDoctors.doctors.map(doc => (
+                <Link key={doc.id} href={`/doctors/${doc.id}`}>
+                  <Card className="hover:shadow-md transition-shadow cursor-pointer group">
+                    <CardContent className="p-4 text-center">
+                      <div className="relative inline-block mb-2">
+                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                          <span className="text-lg text-primary font-bold">{doc.name.charAt(0)}</span>
+                        </div>
+                        <div className="absolute -bottom-0.5 -right-0.5 border-2 border-white rounded-full">
+                          <OnlineStatusDot status={doc.onlineStatus} />
+                        </div>
+                      </div>
+                      <p className="font-medium text-sm group-hover:text-primary truncate">{doc.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">{doc.specialtyName || doc.departmentName}</p>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Departments Grid */}
       <section className="py-16 container mx-auto px-4">
@@ -85,99 +179,98 @@ export default function HomePage() {
 
       {/* Featured Doctors */}
       {featuredData && featuredData.doctors.length > 0 && (
-        <section className="py-16 bg-muted/30">
+        <section className="py-16 bg-muted/50">
           <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-10">
+            <div className="flex items-center justify-between mb-8">
               <div>
-                <h2 className="text-3xl font-bold mb-2">Featured Doctors</h2>
-                <p className="text-muted-foreground">Top-rated doctors recommended by our platform</p>
+                <h2 className="text-3xl font-bold">Featured Doctors</h2>
+                <p className="text-muted-foreground mt-1">Our most recommended specialists</p>
               </div>
-              <Button variant="outline" asChild>
-                <Link href="/doctors">
-                  View All <ChevronRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
+              <Link href="/doctors?featured=true">
+                <Button variant="outline">View All <ChevronRight className="h-4 w-4 ml-1" /></Button>
+              </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {featuredData.doctors.map(doc => (
-                <Link key={doc.id} href={`/doctors/${doc.id}`}>
-                  <Card className="hover:shadow-lg transition-all cursor-pointer group h-full">
-                    <CardContent className="p-6">
-                      <div className="flex items-start gap-4 mb-4">
-                        <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                          <Stethoscope className="h-7 w-7 text-primary" />
+                <Card key={doc.id} className="hover:shadow-lg transition-shadow group">
+                  <CardContent className="p-5">
+                    <div className="flex gap-4 mb-4">
+                      <div className="relative shrink-0">
+                        <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                          <span className="text-2xl text-primary font-bold">{doc.name.charAt(0)}</span>
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-semibold text-lg group-hover:text-primary transition-colors truncate">{doc.name}</h3>
-                          <p className="text-sm text-muted-foreground truncate">{doc.degree}</p>
-                          <Badge variant="secondary" className="mt-1 text-xs">{doc.department?.name}</Badge>
+                        <div className="absolute -bottom-0.5 -right-0.5 border-2 border-white rounded-full">
+                          <OnlineStatusDot status={doc.onlineStatus} />
                         </div>
                       </div>
-                      <div className="space-y-2 text-sm text-muted-foreground">
-                        {doc.location && (
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-3.5 w-3.5 shrink-0" />
-                            <span className="truncate">{doc.location.name}</span>
-                          </div>
-                        )}
-                        {doc.visitingTime && (
-                          <div className="flex items-center gap-2">
-                            <Clock className="h-3.5 w-3.5 shrink-0" />
-                            <span className="truncate">{doc.visitingTime}</span>
-                          </div>
-                        )}
-                        <div className="flex items-center gap-2">
-                          <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
-                          <span>{doc.experience} years experience</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <h3 className="font-bold group-hover:text-primary transition-colors truncate">{doc.name}</h3>
+                          {doc.isVerified && <ShieldCheck className="h-4 w-4 text-blue-500 shrink-0" />}
+                        </div>
+                        <p className="text-sm text-muted-foreground truncate">{doc.degree}</p>
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {doc.departmentName && <Badge variant="secondary" className="text-xs">{doc.departmentName}</Badge>}
+                          {doc.onlineConsultationAvailable && <Badge className="bg-green-50 text-green-700 border-green-200 text-xs gap-1"><Video className="h-2.5 w-2.5" />Online</Badge>}
                         </div>
                       </div>
-                      <div className="mt-4 pt-4 border-t flex items-center justify-between">
-                        <span className="font-semibold text-primary">৳{doc.consultationFee}</span>
-                        <Button size="sm" variant="outline" className="group-hover:bg-primary group-hover:text-white transition-colors">
-                          Book Appointment
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
+                    </div>
+                    <div className="space-y-1.5 text-xs text-muted-foreground mb-4">
+                      {doc.chamberAddress && <div className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-primary shrink-0" /><span className="truncate">{doc.chamberAddress}</span></div>}
+                      {doc.visitingTime && <div className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /><span>{doc.visitingTime}</span></div>}
+                      {doc.experience != null && <div className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" /><span>{doc.experience} yrs experience</span></div>}
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-primary font-bold text-lg">৳{doc.consultationFee}</span>
+                      <Link href={`/doctors/${doc.id}`}>
+                        <Button size="sm">Book Now</Button>
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* How it Works */}
+      {/* How It Works */}
       <section className="py-16 container mx-auto px-4">
-        <div className="text-center mb-12">
+        <div className="text-center mb-10">
           <h2 className="text-3xl font-bold mb-3">How It Works</h2>
           <p className="text-muted-foreground">Simple steps to get medical help</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-3xl mx-auto">
           {[
-            { step: "1", title: "Search & Find", desc: "Search for doctors by name, specialty, or department. Filter by location.", icon: "🔍" },
-            { step: "2", title: "Book Appointment", desc: "Fill in your details and book an appointment — no login required.", icon: "📅" },
-            { step: "3", title: "Track Your Queue", desc: "Get a serial number and track your position in the queue in real-time.", icon: "📊" },
+            { step: "1", title: "Search Doctor", desc: "Find doctors by specialty, department, location or country", icon: "🔍" },
+            { step: "2", title: "Book Appointment", desc: "Book instantly without creating an account", icon: "📅" },
+            { step: "3", title: "Track Your Queue", desc: "Monitor your live queue position in real-time", icon: "📊" },
           ].map(item => (
             <div key={item.step} className="text-center">
-              <div className="text-4xl mb-4">{item.icon}</div>
-              <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold mb-3">{item.step}</div>
-              <h3 className="font-semibold text-xl mb-2">{item.title}</h3>
-              <p className="text-muted-foreground">{item.desc}</p>
+              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4 text-2xl">{item.icon}</div>
+              <h3 className="font-semibold mb-2">{item.title}</h3>
+              <p className="text-muted-foreground text-sm">{item.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* CTA for doctors */}
+      {/* Doctor Registration CTA */}
       <section className="py-16 bg-primary text-primary-foreground">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">Are You a Doctor?</h2>
-          <p className="text-primary-foreground/80 mb-8 max-w-xl mx-auto">
-            Join our platform to reach thousands of patients. Register with your BMDC number and start managing your practice digitally.
+          <Stethoscope className="h-12 w-12 mx-auto mb-4 opacity-80" />
+          <h2 className="text-3xl font-bold mb-4">Are you a Doctor?</h2>
+          <p className="text-primary-foreground/80 mb-8 max-w-lg mx-auto">
+            Join our platform to reach patients internationally. Manage appointments, prescriptions, and your live queue — all in one place.
           </p>
-          <Button size="lg" variant="secondary" asChild>
-            <Link href="/doctor-register">Register Now — Free for BMDC ≤3 Years</Link>
-          </Button>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link href="/doctor-register">
+              <Button size="lg" variant="secondary">Register as Doctor</Button>
+            </Link>
+            <Link href="/login">
+              <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">Doctor Login</Button>
+            </Link>
+          </div>
         </div>
       </section>
     </PublicLayout>

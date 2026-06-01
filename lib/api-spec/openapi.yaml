@@ -297,6 +297,18 @@ paths:
           in: query
           schema:
             type: boolean
+        - name: onlineOnly
+          in: query
+          schema:
+            type: string
+        - name: countryId
+          in: query
+          schema:
+            type: integer
+        - name: cityId
+          in: query
+          schema:
+            type: integer
         - name: page
           in: query
           schema:
@@ -977,6 +989,651 @@ paths:
               schema:
                 $ref: "#/components/schemas/DoctorListResponse"
 
+
+  # ---- COUNTRIES ----
+  /countries:
+    get:
+      operationId: listCountries
+      tags: [locations]
+      summary: List all countries
+      responses:
+        "200":
+          description: List of countries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Country"
+    post:
+      operationId: createCountry
+      tags: [locations]
+      summary: Create country (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CountryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Country"
+
+  /cities:
+    get:
+      operationId: listCities
+      tags: [locations]
+      summary: List cities (optionally by countryId)
+      parameters:
+        - name: countryId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of cities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/City"
+
+  /locations/detect:
+    get:
+      operationId: detectLocation
+      tags: [locations]
+      summary: Detect visitor location by IP
+      responses:
+        "200":
+          description: Detected location
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationDetect"
+
+  # ---- DOCTOR STATUS ----
+  /doctor/status:
+    post:
+      operationId: updateDoctorStatus
+      tags: [doctors]
+      summary: Update own online status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorStatusInput"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ---- DOCTOR NOTICES ----
+  /doctors/{id}/notices:
+    get:
+      operationId: getDoctorNotices
+      tags: [doctors]
+      summary: Get active notices for a doctor (public)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Active notices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorNotice"
+
+  /doctor/notices:
+    get:
+      operationId: getMyNotices
+      tags: [doctors]
+      summary: Get own notices (authenticated doctor)
+      responses:
+        "200":
+          description: My notices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorNotice"
+    post:
+      operationId: createNotice
+      tags: [doctors]
+      summary: Create a notice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorNoticeInput"
+      responses:
+        "201":
+          description: Notice created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorNotice"
+
+  /doctor/notices/{id}:
+    put:
+      operationId: updateNotice
+      tags: [doctors]
+      summary: Update a notice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorNoticeInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorNotice"
+    delete:
+      operationId: deleteNotice
+      tags: [doctors]
+      summary: Delete a notice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ---- DOCTOR AVAILABILITY ----
+  /doctors/{id}/availability:
+    get:
+      operationId: getDoctorAvailability
+      tags: [doctors]
+      summary: Get doctor availability schedule (public)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Availability slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorAvailability"
+
+  /doctor/availability:
+    get:
+      operationId: getMyAvailability
+      tags: [doctors]
+      summary: Get own availability (authenticated doctor)
+      responses:
+        "200":
+          description: Slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorAvailability"
+    post:
+      operationId: upsertAvailability
+      tags: [doctors]
+      summary: Create or update availability slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorAvailabilityInput"
+      responses:
+        "201":
+          description: Slot saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorAvailability"
+
+  /doctor/availability/{id}:
+    delete:
+      operationId: deleteAvailability
+      tags: [doctors]
+      summary: Delete an availability slot
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ---- FRIENDS ----
+  /friends:
+    get:
+      operationId: listFriends
+      tags: [friends]
+      summary: List accepted doctor friends
+      responses:
+        "200":
+          description: Friends list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorSummary"
+
+  /friend-requests:
+    get:
+      operationId: listFriendRequests
+      tags: [friends]
+      summary: List pending friend requests
+      responses:
+        "200":
+          description: Pending requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendRequestsResponse"
+
+  /doctors/{id}/friend-request:
+    post:
+      operationId: sendFriendRequest
+      tags: [friends]
+      summary: Send friend request to a doctor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Request sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorConnection"
+
+  /doctors/{id}/connection-status:
+    get:
+      operationId: getConnectionStatus
+      tags: [friends]
+      summary: Get connection status with a doctor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Connection status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionStatus"
+
+  /friends/{id}/accept:
+    post:
+      operationId: acceptFriendRequest
+      tags: [friends]
+      summary: Accept a friend request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorConnection"
+
+  /friends/{id}/reject:
+    post:
+      operationId: rejectFriendRequest
+      tags: [friends]
+      summary: Reject a friend request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ---- CHAT ----
+  /chat/conversations:
+    get:
+      operationId: listConversations
+      tags: [chat]
+      summary: List chat conversations
+      responses:
+        "200":
+          description: Conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatConversation"
+    post:
+      operationId: createConversation
+      tags: [chat]
+      summary: Start or get a conversation with a friend doctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationInput"
+      responses:
+        "201":
+          description: Conversation created/found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatConversation"
+
+  /chat/{conversationId}/messages:
+    get:
+      operationId: listChatMessages
+      tags: [chat]
+      summary: List messages in a conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: sendMessage
+      tags: [chat]
+      summary: Send a message
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /chat/messages/{id}:
+    delete:
+      operationId: deleteMessage
+      tags: [chat]
+      summary: Delete own message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ---- NOTIFICATIONS ----
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications for current user
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationsResponse"
+
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: All read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ---- REVIEWS ----
+  /reviews:
+    post:
+      operationId: submitReview
+      tags: [reviews]
+      summary: Submit a patient review (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review submitted (pending approval)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientReview"
+
+  /doctors/{id}/reviews:
+    get:
+      operationId: getDoctorReviews
+      tags: [reviews]
+      summary: Get approved reviews for a doctor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewsResponse"
+
+  /admin/reviews:
+    get:
+      operationId: listAllReviews
+      tags: [admin]
+      summary: List all reviews (admin)
+      responses:
+        "200":
+          description: All reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PatientReview"
+
+  /admin/reviews/{id}/approve:
+    post:
+      operationId: approveReview
+      tags: [admin]
+      summary: Approve a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientReview"
+
+  /admin/reviews/{id}/reject:
+    post:
+      operationId: rejectReview
+      tags: [admin]
+      summary: Reject/delete a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ---- EMAIL/SMS LOGS ----
+  /admin/email-logs:
+    get:
+      operationId: listEmailLogs
+      tags: [admin]
+      summary: List email notification logs
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Email logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmailLog"
+
+  /admin/sms-logs:
+    get:
+      operationId: listSmsLogs
+      tags: [admin]
+      summary: List SMS notification logs
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SMS logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SmsLog"
+
+  /admin/email-settings:
+    get:
+      operationId: getEmailSettings
+      tags: [admin]
+      summary: Get SMTP email settings
+      responses:
+        "200":
+          description: Email settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailSettings"
+
 components:
   schemas:
     HealthStatus:
@@ -1155,6 +1812,23 @@ components:
           type: ["string", "null"]
         education:
           type: ["string", "null"]
+        onlineStatus:
+          type: ["string", "null"]
+          enum: [online, offline, busy, vacation, null]
+        isVerified:
+          type: boolean
+        onlineConsultationAvailable:
+          type: boolean
+        emergencyAvailable:
+          type: boolean
+        countryId:
+          type: ["integer", "null"]
+        countryName:
+          type: ["string", "null"]
+        cityId:
+          type: ["integer", "null"]
+        cityName:
+          type: ["string", "null"]
         createdAt:
           type: string
 
@@ -1320,6 +1994,8 @@ components:
         patientGender:
           type: string
         complaint:
+          type: string
+        patientEmail:
           type: string
         appointmentDate:
           type: string
@@ -1661,3 +2337,414 @@ components:
           type: integer
         totalPatients:
           type: integer
+
+    # COUNTRIES / CITIES
+    Country:
+      type: object
+      required: [id, name, code]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        dialCode:
+          type: ["string", "null"]
+        flag:
+          type: ["string", "null"]
+
+    CountryInput:
+      type: object
+      required: [name, code]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        dialCode:
+          type: string
+        flag:
+          type: string
+
+    City:
+      type: object
+      required: [id, name, countryId]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        countryId:
+          type: integer
+
+    LocationDetect:
+      type: object
+      required: [country, detected]
+      properties:
+        country:
+          type: string
+        countryName:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        detected:
+          type: boolean
+
+    # DOCTOR NOTICES
+    DoctorNotice:
+      type: object
+      required: [id, doctorId, title, message, type]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+        fromDate:
+          type: ["string", "null"]
+        toDate:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    DoctorNoticeInput:
+      type: object
+      required: [title, message]
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+        fromDate:
+          type: string
+        toDate:
+          type: string
+        isActive:
+          type: boolean
+
+    # DOCTOR AVAILABILITY
+    DoctorAvailability:
+      type: object
+      required: [id, doctorId, dayOfWeek, startTime, endTime]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        dayOfWeek:
+          type: integer
+        startTime:
+          type: string
+        endTime:
+          type: string
+        breakStart:
+          type: ["string", "null"]
+        breakEnd:
+          type: ["string", "null"]
+        maxAppointments:
+          type: ["integer", "null"]
+        isAvailable:
+          type: boolean
+
+    DoctorAvailabilityInput:
+      type: object
+      required: [dayOfWeek, startTime, endTime]
+      properties:
+        dayOfWeek:
+          type: integer
+        startTime:
+          type: string
+        endTime:
+          type: string
+        breakStart:
+          type: string
+        breakEnd:
+          type: string
+        maxAppointments:
+          type: integer
+        isAvailable:
+          type: boolean
+
+    # DOCTOR STATUS
+    DoctorStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [online, offline, busy, vacation]
+
+    DoctorSummary:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        degree:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        onlineStatus:
+          type: ["string", "null"]
+        specialtyId:
+          type: ["integer", "null"]
+
+    # FRIENDS / CONNECTIONS
+    DoctorConnection:
+      type: object
+      required: [id, requesterDoctorId, receiverDoctorId, status]
+      properties:
+        id:
+          type: integer
+        requesterDoctorId:
+          type: integer
+        receiverDoctorId:
+          type: integer
+        status:
+          type: string
+        createdAt:
+          type: string
+
+    FriendRequestsResponse:
+      type: object
+      required: [received, sent]
+      properties:
+        received:
+          type: array
+          items:
+            type: object
+        sent:
+          type: array
+          items:
+            $ref: "#/components/schemas/DoctorConnection"
+
+    ConnectionStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        connectionId:
+          type: ["integer", "null"]
+
+    # CHAT
+    ChatConversation:
+      type: object
+      required: [id, doctor1Id, doctor2Id]
+      properties:
+        id:
+          type: integer
+        doctor1Id:
+          type: integer
+        doctor2Id:
+          type: integer
+        lastMessageAt:
+          type: ["string", "null"]
+        otherDoctor:
+          type: object
+          nullable: true
+        lastMessage:
+          type: object
+          nullable: true
+        unreadCount:
+          type: integer
+        createdAt:
+          type: string
+
+    ChatMessage:
+      type: object
+      required: [id, conversationId, senderDoctorId, createdAt]
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        senderDoctorId:
+          type: integer
+        message:
+          type: ["string", "null"]
+        attachmentUrl:
+          type: ["string", "null"]
+        attachmentType:
+          type: ["string", "null"]
+        attachmentName:
+          type: ["string", "null"]
+        attachmentSize:
+          type: ["integer", "null"]
+        isRead:
+          type: boolean
+        isDeleted:
+          type: boolean
+        createdAt:
+          type: string
+
+    CreateConversationInput:
+      type: object
+      required: [otherDoctorId]
+      properties:
+        otherDoctorId:
+          type: integer
+
+    SendMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    # NOTIFICATIONS
+    NotificationsResponse:
+      type: object
+      required: [notifications, unreadCount]
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        unreadCount:
+          type: integer
+
+    Notification:
+      type: object
+      required: [id, userId, type, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        isRead:
+          type: boolean
+        relatedId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    # REVIEWS
+    PatientReview:
+      type: object
+      required: [id, doctorId, patientName, rating]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        patientName:
+          type: string
+        patientPhone:
+          type: ["string", "null"]
+        rating:
+          type: integer
+        reviewText:
+          type: ["string", "null"]
+        isApproved:
+          type: boolean
+        appointmentId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [doctorId, patientName, rating]
+      properties:
+        doctorId:
+          type: integer
+        patientName:
+          type: string
+        patientPhone:
+          type: string
+        rating:
+          type: integer
+        reviewText:
+          type: string
+        appointmentId:
+          type: integer
+
+    ReviewsResponse:
+      type: object
+      required: [reviews, avgRating, total]
+      properties:
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/PatientReview"
+        avgRating:
+          type: number
+        total:
+          type: integer
+
+    # EMAIL / SMS LOGS
+    EmailLog:
+      type: object
+      required: [id, recipientEmail, subject, status, createdAt]
+      properties:
+        id:
+          type: integer
+        recipientEmail:
+          type: string
+        subject:
+          type: string
+        body:
+          type: ["string", "null"]
+        status:
+          type: string
+        errorMessage:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    SmsLog:
+      type: object
+      required: [id, phone, message, status, createdAt]
+      properties:
+        id:
+          type: integer
+        phone:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+        provider:
+          type: ["string", "null"]
+        errorMessage:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    EmailSettings:
+      type: object
+      required: [enabled, configured]
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        fromEmail:
+          type: string
+        fromName:
+          type: string
+        enabled:
+          type: boolean
+        configured:
+          type: boolean

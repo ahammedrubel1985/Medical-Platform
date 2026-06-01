@@ -79,9 +79,9 @@ export default function AdminPendingDoctorsPage() {
                         )}
                       </div>
                       <div className="flex flex-wrap gap-2 mt-3">
-                        {doc.department && <Badge variant="outline">{doc.department.name}</Badge>}
-                        {doc.specialty && <Badge variant="outline">{doc.specialty.name}</Badge>}
-                        {doc.location && <Badge variant="outline"><MapPin className="h-3 w-3 mr-1" />{doc.location.name}</Badge>}
+                        {doc.departmentName && <Badge variant="outline">{doc.departmentName}</Badge>}
+                        {doc.specialtyName && <Badge variant="outline">{doc.specialtyName}</Badge>}
+                        {doc.locationName && <Badge variant="outline"><MapPin className="h-3 w-3 mr-1" />{doc.locationName}</Badge>}
                         {doc.bmdcNumber && <Badge variant="outline">BMDC: {doc.bmdcNumber}</Badge>}
                       </div>
                     </div>

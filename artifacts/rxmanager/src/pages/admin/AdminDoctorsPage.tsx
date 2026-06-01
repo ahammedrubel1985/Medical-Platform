@@ -22,7 +22,7 @@ export default function AdminDoctorsPage() {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
 
-  const { data, refetch } = useListAllDoctors({ search: search || undefined, status: status && status !== "all" ? status : undefined, page, limit: 20 });
+  const { data, refetch } = useListAllDoctors({ status: status && status !== "all" ? status : undefined, page, limit: 20 });
   const approve = useApproveDoctor();
   const reject = useRejectDoctor();
   const feature = useFeatureDoctor();
@@ -37,10 +37,14 @@ export default function AdminDoctorsPage() {
     catch { toast({ title: "Error", variant: "destructive" }); }
   };
 
-  const handleFeature = async (id: number, featured: boolean) => {
-    try { await feature.mutateAsync({ id, data: { featured: !featured } }); toast({ title: !featured ? "Featured" : "Unfeatured" }); refetch(); }
+  const handleFeature = async (id: number, isFeatured: boolean) => {
+    try { await feature.mutateAsync({ id, data: { isFeatured: !isFeatured } }); toast({ title: !isFeatured ? "Featured" : "Unfeatured" }); refetch(); }
     catch { toast({ title: "Error", variant: "destructive" }); }
   };
+
+  const doctors = (data?.doctors || []).filter(doc =>
+    !search || doc.name.toLowerCase().includes(search.toLowerCase()) || (doc.email || "").toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <DashboardLayout role="admin">
@@ -53,7 +57,7 @@ export default function AdminDoctorsPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search by name, email, BMDC..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
+            <Input className="pl-9" placeholder="Filter by name, email..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <Select value={status} onValueChange={v => { setStatus(v); setPage(1); }}>
             <SelectTrigger className="w-40"><SelectValue placeholder="All Status" /></SelectTrigger>
@@ -83,7 +87,7 @@ export default function AdminDoctorsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(data?.doctors || []).map(doc => (
+                {doctors.map(doc => (
                   <TableRow key={doc.id}>
                     <TableCell>
                       <div className="flex items-center gap-2">
@@ -92,7 +96,7 @@ export default function AdminDoctorsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">{doc.email}</TableCell>
-                    <TableCell className="text-sm">{doc.department?.name || "—"}</TableCell>
+                    <TableCell className="text-sm">{doc.departmentName || "—"}</TableCell>
                     <TableCell className="text-sm font-mono">{doc.bmdcNumber || "—"}</TableCell>
                     <TableCell className="text-sm">৳{doc.consultationFee || 0}</TableCell>
                     <TableCell className="text-sm">

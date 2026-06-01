@@ -1,3 +1,2 @@
-- [SelectItem empty values](selectitem-empty-values.md) — Never use `""` as SelectItem value; use `"all"` sentinel and filter before sending to API.
-- [JSX strict chars](jsx-strict-chars.md) — Raw `>` in JSX text nodes fails esbuild; rephrase or use `{">"}.
-- [Auth token setup](auth-token-setup.md) — Web apps use `setAuthTokenGetter` in main.tsx; do NOT use it for cookie-based setups.
+- [Generated type shapes](generated-type-shapes.md) — critical data shape facts for hooks in this project; check before writing new pages
+- [Query options pattern](query-options-pattern.md) — TanStack Query v5 with orval requires queryKey in every query option object

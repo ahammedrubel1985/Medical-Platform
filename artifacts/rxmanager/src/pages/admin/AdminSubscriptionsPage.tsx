@@ -25,7 +25,7 @@ export default function AdminSubscriptionsPage() {
     }
   };
 
-  const subscriptions = data?.subscriptions || [];
+  const subscriptions = data || [];
 
   return (
     <DashboardLayout role="admin">
@@ -64,7 +64,7 @@ export default function AdminSubscriptionsPage() {
               <TableBody>
                 {subscriptions.map(sub => (
                   <TableRow key={sub.id}>
-                    <TableCell className="font-medium text-sm">{(sub as any).doctorName || `Doctor #${sub.doctorId}`}</TableCell>
+                    <TableCell className="font-medium text-sm">{sub.doctorName || `Doctor #${sub.doctorId}`}</TableCell>
                     <TableCell>{sub.bmdcValidityYears} yrs</TableCell>
                     <TableCell>
                       <span className={sub.fee === 0 ? "text-green-600 font-medium" : "font-medium"}>
@@ -84,8 +84,8 @@ export default function AdminSubscriptionsPage() {
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">{sub.endDate || "—"}</TableCell>
                     <TableCell>
-                      {sub.paymentStatus === "unpaid" && sub.fee! > 0 && (
-                        <Button size="sm" variant="outline" className="text-green-600 border-green-300 hover:bg-green-50" onClick={() => handleMarkPaid(sub.id!)}>
+                      {sub.paymentStatus === "unpaid" && sub.fee > 0 && (
+                        <Button size="sm" variant="outline" className="text-green-600 border-green-300 hover:bg-green-50" onClick={() => handleMarkPaid(sub.id)}>
                           <CheckCircle className="mr-1 h-3.5 w-3.5" />Mark Paid
                         </Button>
                       )}

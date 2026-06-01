@@ -14,9 +14,10 @@ export default function QueueDisplayPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const { data, refetch } = useGetQueueDisplay({ doctorId: doctorId || undefined, date: new Date().toISOString().split("T")[0] }, {
-    query: { enabled: true, refetchInterval: 10000 }
-  });
+  const { data, refetch } = useGetQueueDisplay(
+    { doctorId: doctorId ?? 0 },
+    { query: { queryKey: ["queueDisplay", doctorId], enabled: !!doctorId, refetchInterval: 10000 } }
+  );
 
   useEffect(() => {
     const interval = setInterval(() => refetch(), 10000);
@@ -28,7 +29,6 @@ export default function QueueDisplayPage() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-white flex flex-col">
-      {/* Header */}
       <header className="bg-slate-800 border-b border-slate-700 px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Activity className="h-8 w-8 text-teal-400" />
@@ -56,18 +56,17 @@ export default function QueueDisplayPage() {
           {/* Now Serving */}
           <div className="lg:col-span-2 flex flex-col items-center justify-center p-8 bg-gradient-to-br from-teal-900/40 to-slate-900">
             <p className="text-slate-400 uppercase tracking-widest text-sm mb-4">Now Serving</p>
-            {data.nowServing ? (
+            {data.currentSerial != null ? (
               <>
                 <div className="text-[12rem] font-black leading-none text-teal-400 drop-shadow-lg">
-                  {data.nowServing.serialNo}
+                  {data.currentSerial}
                 </div>
                 <div className="mt-6 text-center">
-                  <p className="text-3xl font-bold">{data.nowServing.patientName}</p>
-                  <p className="text-slate-400 text-xl mt-2">{data.nowServing.patientPhone}</p>
+                  <p className="text-3xl font-bold">{data.currentPatientName}</p>
                 </div>
                 {data.doctorName && (
                   <div className="mt-8 px-6 py-3 bg-slate-800 rounded-full text-sm text-slate-300">
-                    {data.doctorName} · {data.specialty || "Doctor"}
+                    {data.doctorName}
                   </div>
                 )}
               </>
@@ -83,15 +82,15 @@ export default function QueueDisplayPage() {
           <div className="bg-slate-800 border-l border-slate-700 flex flex-col">
             <div className="p-6 border-b border-slate-700">
               <h2 className="text-lg font-semibold text-slate-300 uppercase tracking-wider">Waiting Queue</h2>
-              <p className="text-slate-500 text-sm mt-1">{data.waitingCount ?? 0} patient(s) waiting</p>
+              <p className="text-slate-500 text-sm mt-1">{data.nextPatients?.length ?? 0} patient(s) waiting</p>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {(!data.waitingList || data.waitingList.length === 0) ? (
+              {(!data.nextPatients || data.nextPatients.length === 0) ? (
                 <div className="text-center text-slate-600 py-8">
                   <p>No patients waiting</p>
                 </div>
               ) : (
-                data.waitingList.map((entry, idx) => (
+                data.nextPatients.map((entry, idx) => (
                   <div key={entry.serialNo} className={`flex items-center gap-4 p-4 rounded-xl ${idx === 0 ? "bg-teal-900/40 border border-teal-700/50" : "bg-slate-700/50"}`}>
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold shrink-0 ${
                       idx === 0 ? "bg-teal-500 text-slate-900" : "bg-slate-600 text-slate-300"

@@ -3,7 +3,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Users, UserCheck, Calendar, CreditCard, Clock, ChevronRight, Building2, Activity } from "lucide-react";
+import { Users, UserCheck, Calendar, CreditCard, Clock, ChevronRight, Activity, UserCog } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const { data: stats } = useGetAdminStats();
@@ -11,11 +11,11 @@ export default function AdminDashboardPage() {
   const statCards = [
     { title: "Total Doctors", value: stats?.totalDoctors ?? 0, icon: Users, color: "text-blue-600", bg: "bg-blue-50", href: "/admin/doctors" },
     { title: "Approved Doctors", value: stats?.approvedDoctors ?? 0, icon: UserCheck, color: "text-green-600", bg: "bg-green-50", href: "/admin/doctors" },
-    { title: "Pending Approvals", value: stats?.pendingApprovals ?? 0, icon: Clock, color: "text-orange-600", bg: "bg-orange-50", href: "/admin/pending-doctors" },
+    { title: "Pending Approvals", value: stats?.pendingDoctors ?? 0, icon: Clock, color: "text-orange-600", bg: "bg-orange-50", href: "/admin/pending-doctors" },
     { title: "Total Appointments", value: stats?.totalAppointments ?? 0, icon: Calendar, color: "text-purple-600", bg: "bg-purple-50", href: "/admin/appointments" },
     { title: "Today's Appointments", value: stats?.todayAppointments ?? 0, icon: Activity, color: "text-teal-600", bg: "bg-teal-50", href: "/admin/appointments" },
     { title: "Active Subscriptions", value: stats?.activeSubscriptions ?? 0, icon: CreditCard, color: "text-pink-600", bg: "bg-pink-50", href: "/admin/subscriptions" },
-    { title: "Total Departments", value: stats?.totalDepartments ?? 0, icon: Building2, color: "text-indigo-600", bg: "bg-indigo-50", href: "/admin/departments" },
+    { title: "Total Patients", value: stats?.totalPatients ?? 0, icon: UserCog, color: "text-indigo-600", bg: "bg-indigo-50", href: "/admin/doctors" },
     { title: "Total Revenue", value: stats?.totalRevenue ? `৳${stats.totalRevenue}` : "৳0", icon: CreditCard, color: "text-emerald-600", bg: "bg-emerald-50", href: "/admin/subscriptions" },
   ];
 
@@ -52,10 +52,9 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               {[
-                { label: "Review Pending Doctors", href: "/admin/pending-doctors", count: stats?.pendingApprovals ?? 0, urgent: (stats?.pendingApprovals ?? 0) > 0 },
+                { label: "Review Pending Doctors", href: "/admin/pending-doctors", count: stats?.pendingDoctors ?? 0, urgent: (stats?.pendingDoctors ?? 0) > 0 },
                 { label: "Manage All Doctors", href: "/admin/doctors", count: stats?.totalDoctors ?? 0 },
                 { label: "View Subscriptions", href: "/admin/subscriptions", count: stats?.activeSubscriptions ?? 0 },
-                { label: "Manage Departments", href: "/admin/departments", count: stats?.totalDepartments ?? 0 },
                 { label: "Manage Banners", href: "/admin/banners" },
               ].map(action => (
                 <Button key={action.href} variant="outline" className="w-full justify-between" asChild>
@@ -88,7 +87,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex justify-between py-2 border-b">
                 <span className="text-muted-foreground">Pending</span>
-                <span className="font-medium text-orange-600">{stats?.pendingApprovals ?? 0}</span>
+                <span className="font-medium text-orange-600">{stats?.pendingDoctors ?? 0}</span>
               </div>
               <div className="flex justify-between py-2 border-b">
                 <span className="text-muted-foreground">Total Appointments</span>

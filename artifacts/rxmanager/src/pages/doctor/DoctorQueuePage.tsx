@@ -1,41 +1,38 @@
-import { useEffect } from "react";
-import { useListQueue, useCallNextPatient, useMarkPatientSeen, useSkipPatient, useRecallPatient, useAddToQueue } from "@workspace/api-client-react";
+import { useEffect, useState } from "react";
+import { useListQueue, useCallNextPatient, useMarkPatientSeen, useSkipPatient, useRecallPatient, useGetDoctorProfile } from "@workspace/api-client-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useState } from "react";
-import { Activity, ChevronRight, SkipForward, CheckCircle, RotateCcw, Plus, Tv } from "lucide-react";
+import { Activity, ChevronRight, SkipForward, CheckCircle, RotateCcw, Tv } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function DoctorQueuePage() {
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
-  const { data, isLoading, refetch } = useListQueue({ date: today });
+  const { data: profileData } = useGetDoctorProfile();
+  const { data, isLoading, refetch } = useListQueue({ doctorId: profileData?.id ?? 0, date: today });
   const callNext = useCallNextPatient();
   const markSeen = useMarkPatientSeen();
   const skip = useSkipPatient();
   const recall = useRecallPatient();
-  const addToQueue = useAddToQueue();
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [addForm, setAddForm] = useState({ patientName: "", patientPhone: "" });
 
   useEffect(() => {
     const interval = setInterval(() => refetch(), 15000);
     return () => clearInterval(interval);
   }, [refetch]);
 
-  const entries = data?.entries || [];
-  const serving = entries.find(e => e.status === "serving");
-  const waiting = entries.filter(e => e.status === "waiting");
-  const done = entries.filter(e => e.status === "done" || e.status === "skipped");
+  const waiting = data?.waiting || [];
+  const serving = data?.serving?.[0];
+  const seen = data?.seen || [];
+  const skipped = data?.skipped || [];
+  const done = [...seen, ...skipped];
+
+  const doctorId = profileData?.id ?? 0;
 
   const handleCallNext = async () => {
     try {
-      await callNext.mutateAsync();
+      await callNext.mutateAsync({ id: doctorId });
       toast({ title: "Next patient called" });
       refetch();
     } catch {
@@ -73,19 +70,6 @@ export default function DoctorQueuePage() {
     }
   };
 
-  const handleAddToQueue = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await addToQueue.mutateAsync({ data: { patientName: addForm.patientName, patientPhone: addForm.patientPhone, queueDate: today } });
-      toast({ title: "Added to queue" });
-      setShowAddForm(false);
-      setAddForm({ patientName: "", patientPhone: "" });
-      refetch();
-    } catch {
-      toast({ title: "Error adding to queue", variant: "destructive" });
-    }
-  };
-
   return (
     <DashboardLayout role="doctor">
       <div className="space-y-6">
@@ -94,16 +78,11 @@ export default function DoctorQueuePage() {
             <h1 className="text-2xl font-bold">Live Queue</h1>
             <p className="text-muted-foreground mt-1">Manage today's patient queue — {today}</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <a href={`/queue-display`} target="_blank" rel="noreferrer">
-                <Tv className="mr-2 h-4 w-4" />TV Display
-              </a>
-            </Button>
-            <Button size="sm" onClick={() => setShowAddForm(true)}>
-              <Plus className="mr-2 h-4 w-4" />Add Patient
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" asChild>
+            <a href={`/queue-display?doctorId=${doctorId}`} target="_blank" rel="noreferrer">
+              <Tv className="mr-2 h-4 w-4" />TV Display
+            </a>
+          </Button>
         </div>
 
         {/* Currently Serving */}
@@ -127,10 +106,10 @@ export default function DoctorQueuePage() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button onClick={() => handleMarkSeen(serving.id!)} variant="default" className="bg-green-600 hover:bg-green-700">
+                  <Button onClick={() => handleMarkSeen(serving.id)} variant="default" className="bg-green-600 hover:bg-green-700">
                     <CheckCircle className="mr-2 h-4 w-4" />Done
                   </Button>
-                  <Button onClick={() => handleSkip(serving.id!)} variant="outline">
+                  <Button onClick={() => handleSkip(serving.id)} variant="outline">
                     <SkipForward className="mr-2 h-4 w-4" />Skip
                   </Button>
                 </div>
@@ -179,7 +158,7 @@ export default function DoctorQueuePage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-muted-foreground">Position {idx + 1}</span>
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleSkip(entry.id!)}>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleSkip(entry.id)}>
                         <SkipForward className="h-3.5 w-3.5" />
                       </Button>
                     </div>
@@ -210,9 +189,9 @@ export default function DoctorQueuePage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge variant={entry.status === "done" ? "outline" : "secondary"}>{entry.status}</Badge>
+                      <Badge variant={entry.status === "seen" ? "outline" : "secondary"}>{entry.status}</Badge>
                       {entry.status === "skipped" && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleRecall(entry.id!)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleRecall(entry.id)}>
                           <RotateCcw className="h-3.5 w-3.5" />
                         </Button>
                       )}
@@ -224,25 +203,6 @@ export default function DoctorQueuePage() {
           </Card>
         )}
       </div>
-
-      <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>Add Patient to Queue</DialogTitle></DialogHeader>
-          <form onSubmit={handleAddToQueue} className="space-y-4 mt-2">
-            <div className="space-y-2">
-              <Label>Patient Name *</Label>
-              <Input required value={addForm.patientName} onChange={e => setAddForm(f => ({ ...f, patientName: e.target.value }))} placeholder="Mohammad Rafiq" />
-            </div>
-            <div className="space-y-2">
-              <Label>Phone Number *</Label>
-              <Input required value={addForm.patientPhone} onChange={e => setAddForm(f => ({ ...f, patientPhone: e.target.value }))} placeholder="01711XXXXXX" />
-            </div>
-            <Button type="submit" className="w-full" disabled={addToQueue.isPending}>
-              {addToQueue.isPending ? "Adding..." : "Add to Queue"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
     </DashboardLayout>
   );
 }

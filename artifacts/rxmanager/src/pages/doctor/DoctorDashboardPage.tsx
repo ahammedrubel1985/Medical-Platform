@@ -8,19 +8,23 @@ import { Button } from "@/components/ui/button";
 
 export default function DoctorDashboardPage() {
   const today = new Date().toISOString().split("T")[0];
-  const { data: profileData } = useGetDoctorProfile();
+  const { data: doctor } = useGetDoctorProfile();
   const { data: apptData } = useListAppointments({ date: today, limit: 5 });
-  const { data: queueData } = useListQueue({ date: today });
+  const { data: queueData } = useListQueue({ doctorId: doctor?.id ?? 0, date: today });
 
-  const doctor = profileData?.doctor;
   const todayAppointments = apptData?.appointments || [];
-  const queueEntries = queueData?.entries || [];
-  const serving = queueEntries.find(q => q.status === "serving");
-  const waiting = queueEntries.filter(q => q.status === "waiting").length;
+  const waiting = queueData?.waiting || [];
+  const serving = queueData?.serving?.[0];
+  const allQueueEntries = [
+    ...(queueData?.serving || []),
+    ...(queueData?.waiting || []),
+    ...(queueData?.seen || []),
+    ...(queueData?.skipped || []),
+  ];
 
   const stats = [
     { title: "Today's Appointments", value: apptData?.total ?? 0, icon: Calendar, color: "text-blue-600", bg: "bg-blue-50" },
-    { title: "Waiting in Queue", value: waiting, icon: Users, color: "text-orange-600", bg: "bg-orange-50" },
+    { title: "Waiting in Queue", value: waiting.length, icon: Users, color: "text-orange-600", bg: "bg-orange-50" },
     { title: "Currently Serving", value: serving ? `#${serving.serialNo}` : "—", icon: Activity, color: "text-green-600", bg: "bg-green-50" },
     { title: "Consultation Fee", value: doctor?.consultationFee ? `৳${doctor.consultationFee}` : "—", icon: Clock, color: "text-purple-600", bg: "bg-purple-50" },
   ];
@@ -86,11 +90,11 @@ export default function DoctorDashboardPage() {
               </Button>
             </CardHeader>
             <CardContent>
-              {queueEntries.length === 0 ? (
+              {allQueueEntries.length === 0 ? (
                 <p className="text-center text-muted-foreground py-6 text-sm">Queue is empty today</p>
               ) : (
                 <div className="space-y-2">
-                  {queueEntries.slice(0, 5).map(entry => (
+                  {allQueueEntries.slice(0, 5).map(entry => (
                     <div key={entry.id} className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
                       <div className="flex items-center gap-3">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
@@ -119,7 +123,7 @@ export default function DoctorDashboardPage() {
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                 <div><p className="text-muted-foreground">BMDC No.</p><p className="font-medium">{doctor.bmdcNumber || "—"}</p></div>
-                <div><p className="text-muted-foreground">Department</p><p className="font-medium">{doctor.department?.name || "—"}</p></div>
+                <div><p className="text-muted-foreground">Department</p><p className="font-medium">{doctor.departmentName || "—"}</p></div>
                 <div><p className="text-muted-foreground">Chamber</p><p className="font-medium truncate">{doctor.chamberAddress || "—"}</p></div>
                 <div><p className="text-muted-foreground">Visiting Hours</p><p className="font-medium">{doctor.visitingTime || "—"}</p></div>
               </div>

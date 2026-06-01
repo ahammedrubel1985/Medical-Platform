@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Plus, Trash2, Search, Printer, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -18,13 +17,13 @@ interface MedicineRow {
   genericName: string;
   strength: string;
   dosageForm: string;
-  dosage: string;
-  frequency: string;
+  dose: string;
+  mealTiming: string;
   duration: string;
-  instructions: string;
+  instruction: string;
 }
 
-const FREQUENCIES = ["Once daily", "Twice daily", "Three times daily", "Four times daily", "Every 8 hours", "Every 12 hours", "As needed", "Before meals", "After meals", "At bedtime"];
+const MEAL_TIMINGS = ["Once daily", "Twice daily", "Three times daily", "Four times daily", "Every 8 hours", "Every 12 hours", "As needed", "Before meals", "After meals", "At bedtime"];
 const DURATIONS = ["3 days", "5 days", "7 days", "10 days", "14 days", "1 month", "2 months", "3 months", "Ongoing", "Until finished"];
 
 export default function NewPrescriptionPage() {
@@ -32,12 +31,12 @@ export default function NewPrescriptionPage() {
   const createPrescription = useCreatePrescription();
 
   const [patient, setPatient] = useState({
-    name: "", age: "", gender: "Male", phone: "", diagnosis: "", notes: "", followUpDate: "",
+    name: "", age: "", gender: "Male", phone: "", diagnosis: "", notes: "",
   });
 
   const [medicines, setMedicines] = useState<MedicineRow[]>([{
     id: crypto.randomUUID(), brandName: "", genericName: "", strength: "", dosageForm: "",
-    dosage: "", frequency: "Twice daily", duration: "7 days", instructions: "",
+    dose: "", mealTiming: "Twice daily", duration: "7 days", instruction: "",
   }]);
 
   const [success, setSuccess] = useState(false);
@@ -46,7 +45,7 @@ export default function NewPrescriptionPage() {
   const addMedicine = () => {
     setMedicines(m => [...m, {
       id: crypto.randomUUID(), brandName: "", genericName: "", strength: "", dosageForm: "",
-      dosage: "", frequency: "Twice daily", duration: "7 days", instructions: "",
+      dose: "", mealTiming: "Twice daily", duration: "7 days", instruction: "",
     }]);
   };
 
@@ -63,22 +62,22 @@ export default function NewPrescriptionPage() {
     try {
       const result = await createPrescription.mutateAsync({
         data: {
+          doctorId: 0,
           patientName: patient.name,
           patientAge: patient.age ? Number(patient.age) : undefined,
           patientGender: patient.gender,
           patientPhone: patient.phone,
           diagnosis: patient.diagnosis,
-          notes: patient.notes,
-          followUpDate: patient.followUpDate || undefined,
-          medicines: medicines.filter(m => m.brandName || m.genericName).map(m => ({
-            brandName: m.brandName,
-            genericName: m.genericName,
-            strength: m.strength,
-            dosageForm: m.dosageForm,
-            dosage: m.dosage,
-            frequency: m.frequency,
-            duration: m.duration,
-            instructions: m.instructions,
+          notes: patient.notes || undefined,
+          items: medicines.filter(m => m.brandName || m.genericName).map(m => ({
+            medicineName: m.brandName || m.genericName,
+            genericName: m.genericName || undefined,
+            strength: m.strength || undefined,
+            dosageForm: m.dosageForm || undefined,
+            dose: m.dose || undefined,
+            mealTiming: m.mealTiming || undefined,
+            duration: m.duration || undefined,
+            instruction: m.instruction || undefined,
           })),
         }
       });
@@ -100,7 +99,11 @@ export default function NewPrescriptionPage() {
             <Button variant="outline" onClick={() => window.print()}>
               <Printer className="mr-2 h-4 w-4" />Print
             </Button>
-            <Button onClick={() => { setSuccess(false); setPatient({ name: "", age: "", gender: "Male", phone: "", diagnosis: "", notes: "", followUpDate: "" }); setMedicines([{ id: crypto.randomUUID(), brandName: "", genericName: "", strength: "", dosageForm: "", dosage: "", frequency: "Twice daily", duration: "7 days", instructions: "" }]); }}>
+            <Button onClick={() => {
+              setSuccess(false);
+              setPatient({ name: "", age: "", gender: "Male", phone: "", diagnosis: "", notes: "" });
+              setMedicines([{ id: crypto.randomUUID(), brandName: "", genericName: "", strength: "", dosageForm: "", dose: "", mealTiming: "Twice daily", duration: "7 days", instruction: "" }]);
+            }}>
               <Plus className="mr-2 h-4 w-4" />New Prescription
             </Button>
           </div>
@@ -117,7 +120,6 @@ export default function NewPrescriptionPage() {
           <p className="text-muted-foreground mt-1">Write a prescription for your patient</p>
         </div>
 
-        {/* Patient Info */}
         <Card>
           <CardHeader><CardTitle className="text-base">Patient Information</CardTitle></CardHeader>
           <CardContent className="space-y-4">
@@ -131,7 +133,7 @@ export default function NewPrescriptionPage() {
                 <Input value={patient.phone} onChange={e => setPatient(p => ({ ...p, phone: e.target.value }))} placeholder="01711XXXXXX" />
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Age</Label>
                 <Input type="number" min="1" max="120" value={patient.age} onChange={e => setPatient(p => ({ ...p, age: e.target.value }))} placeholder="35" />
@@ -147,10 +149,6 @@ export default function NewPrescriptionPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label>Follow-up Date</Label>
-                <Input type="date" value={patient.followUpDate} onChange={e => setPatient(p => ({ ...p, followUpDate: e.target.value }))} />
-              </div>
             </div>
             <div className="space-y-2">
               <Label>Diagnosis *</Label>
@@ -163,7 +161,6 @@ export default function NewPrescriptionPage() {
           </CardContent>
         </Card>
 
-        {/* Medicines */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-base">Medicines (Rx)</CardTitle>
@@ -206,17 +203,17 @@ export default function NewPrescriptionPage() {
                     <Input className="h-8 text-sm" value={med.dosageForm} onChange={e => updateMedicine(med.id, "dosageForm", e.target.value)} placeholder="Tablet" />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Dosage</Label>
-                    <Input className="h-8 text-sm" value={med.dosage} onChange={e => updateMedicine(med.id, "dosage", e.target.value)} placeholder="1 tablet" />
+                    <Label className="text-xs">Dose</Label>
+                    <Input className="h-8 text-sm" value={med.dose} onChange={e => updateMedicine(med.id, "dose", e.target.value)} placeholder="1 tablet" />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs">Frequency</Label>
-                    <Select value={med.frequency} onValueChange={v => updateMedicine(med.id, "frequency", v)}>
+                    <Label className="text-xs">Timing</Label>
+                    <Select value={med.mealTiming} onValueChange={v => updateMedicine(med.id, "mealTiming", v)}>
                       <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        {FREQUENCIES.map(f => <SelectItem key={f} value={f} className="text-sm">{f}</SelectItem>)}
+                        {MEAL_TIMINGS.map(f => <SelectItem key={f} value={f} className="text-sm">{f}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -231,7 +228,7 @@ export default function NewPrescriptionPage() {
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Instructions</Label>
-                    <Input className="h-8 text-sm" value={med.instructions} onChange={e => updateMedicine(med.id, "instructions", e.target.value)} placeholder="After meals" />
+                    <Input className="h-8 text-sm" value={med.instruction} onChange={e => updateMedicine(med.id, "instruction", e.target.value)} placeholder="After meals" />
                   </div>
                 </div>
               </div>
@@ -243,7 +240,7 @@ export default function NewPrescriptionPage() {
           <Button type="submit" size="lg" disabled={createPrescription.isPending}>
             {createPrescription.isPending ? "Saving..." : "Save Prescription"}
           </Button>
-          <Button type="button" variant="outline" size="lg">
+          <Button type="button" variant="outline" size="lg" onClick={() => window.print()}>
             <Printer className="mr-2 h-4 w-4" />Preview & Print
           </Button>
         </div>
@@ -259,8 +256,8 @@ function MedicineAutocomplete({ value, onChange, onSelect }: {
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const { data } = useListMedicines({ search: value || undefined, limit: 8 }, {
-    query: { enabled: value.length >= 2 }
+  const { data } = useListMedicines({ q: value || undefined, limit: 8 }, {
+    query: { queryKey: ["medicines", value], enabled: value.length >= 2 }
   });
 
   useEffect(() => {
@@ -284,9 +281,9 @@ function MedicineAutocomplete({ value, onChange, onSelect }: {
           onFocus={() => value.length >= 2 && setOpen(true)}
         />
       </div>
-      {open && data && data.medicines.length > 0 && (
+      {open && data && data.length > 0 && (
         <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-background border rounded-lg shadow-lg overflow-hidden">
-          {data.medicines.map(med => (
+          {data.map(med => (
             <button
               key={med.id}
               type="button"
