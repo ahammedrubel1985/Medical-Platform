@@ -3,14 +3,20 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/HomePage";
 import DoctorsPage from "@/pages/DoctorsPage";
 import DoctorDetailPage from "@/pages/DoctorDetailPage";
 import LoginPage from "@/pages/LoginPage";
+import RegisterPage from "@/pages/RegisterPage";
 import DoctorRegisterPage from "@/pages/DoctorRegisterPage";
 import TrackQueuePage from "@/pages/TrackQueuePage";
 import QueueDisplayPage from "@/pages/QueueDisplayPage";
+import ShopPage from "@/pages/ShopPage";
+import ProductDetailPage from "@/pages/ProductDetailPage";
+import CartPage from "@/pages/CartPage";
+import MyOrdersPage from "@/pages/MyOrdersPage";
 import DoctorDashboardPage from "@/pages/doctor/DoctorDashboardPage";
 import DoctorAppointmentsPage from "@/pages/doctor/DoctorAppointmentsPage";
 import DoctorQueuePage from "@/pages/doctor/DoctorQueuePage";
@@ -45,9 +51,16 @@ function Router() {
       <Route path="/doctors" component={DoctorsPage} />
       <Route path="/doctors/:id" component={DoctorDetailPage} />
       <Route path="/login" component={LoginPage} />
+      <Route path="/register" component={RegisterPage} />
       <Route path="/doctor-register" component={DoctorRegisterPage} />
       <Route path="/track" component={TrackQueuePage} />
       <Route path="/queue-display" component={QueueDisplayPage} />
+
+      {/* Shop */}
+      <Route path="/shop" component={ShopPage} />
+      <Route path="/shop/cart" component={CartPage} />
+      <Route path="/shop/orders" component={MyOrdersPage} />
+      <Route path="/shop/:id" component={ProductDetailPage} />
 
       {/* Doctor Dashboard */}
       <Route path="/doctor/dashboard" component={DoctorDashboardPage} />
@@ -78,14 +91,16 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <AuthProvider>
-            <Router />
-          </AuthProvider>
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
+      <ThemeProvider>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <AuthProvider>
+              <Router />
+            </AuthProvider>
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

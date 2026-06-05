@@ -1,7 +1,8 @@
 import { ReactNode } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
-import { Stethoscope, User, LogOut, Menu } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
+import { Stethoscope, User, LogOut, Menu, ShoppingCart, Sun, Moon, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,11 +16,13 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const NavLinks = () => (
     <>
       <Link href="/" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Home</Link>
       <Link href="/doctors" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Find a Doctor</Link>
+      <Link href="/shop" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Shop</Link>
       <Link href="/track" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Track Queue</Link>
       <Link href="/doctor-register" className="text-sm font-medium text-foreground hover:text-primary transition-colors">For Doctors</Link>
     </>
@@ -40,6 +43,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <SheetContent side="left" className="w-[240px] sm:w-[300px]">
                 <nav className="flex flex-col gap-4 mt-6">
                   <NavLinks />
+                  {!user && (
+                    <div className="flex flex-col gap-2 mt-2 pt-2 border-t">
+                      <Link href="/login" className="text-sm font-medium text-foreground hover:text-primary">Login</Link>
+                      <Link href="/register" className="text-sm font-medium text-primary hover:text-primary/80">Create Account</Link>
+                    </div>
+                  )}
                 </nav>
               </SheetContent>
             </Sheet>
@@ -53,7 +62,19 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <NavLinks />
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            {/* Theme toggle */}
+            <Button variant="ghost" size="icon" onClick={toggleTheme} className="shrink-0" aria-label="Toggle theme">
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </Button>
+
+            {/* Cart icon — always visible */}
+            <Button variant="ghost" size="icon" asChild className="shrink-0">
+              <Link href="/shop/cart" aria-label="Cart">
+                <ShoppingCart className="h-4 w-4" />
+              </Link>
+            </Button>
+
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -80,6 +101,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                       <Link href="/doctor/dashboard" className="cursor-pointer">Doctor Dashboard</Link>
                     </DropdownMenuItem>
                   )}
+                  <DropdownMenuItem asChild>
+                    <Link href="/shop/orders" className="cursor-pointer">My Orders</Link>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive" onClick={() => logout()}>
                     <LogOut className="mr-2 h-4 w-4" />
@@ -88,9 +112,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild variant="default">
-                <Link href="/login">Login</Link>
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button asChild variant="ghost" size="sm" className="hidden sm:flex">
+                  <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild size="sm" className="gap-1.5">
+                  <Link href="/register">
+                    <UserPlus className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Register</span>
+                  </Link>
+                </Button>
+              </div>
             )}
           </div>
         </div>
@@ -99,17 +131,28 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <footer className="border-t bg-card py-8 md:py-12 mt-12">
-        <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-2">
-            <Stethoscope className="h-6 w-6 text-primary" />
-            <span className="font-bold text-lg">Doctor Directory Pro</span>
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-6">
+            <div className="flex items-center gap-2">
+              <Stethoscope className="h-6 w-6 text-primary" />
+              <span className="font-bold text-lg">Doctor Directory Pro</span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              © {new Date().getFullYear()} Doctor Directory Pro. All rights reserved.
+            </p>
+            <div className="flex flex-wrap gap-4 justify-center">
+              <Link href="/doctors" className="text-sm text-muted-foreground hover:text-foreground">Find a Doctor</Link>
+              <Link href="/shop" className="text-sm text-muted-foreground hover:text-foreground">Shop</Link>
+              <Link href="/doctor-register" className="text-sm text-muted-foreground hover:text-foreground">For Doctors</Link>
+              <Link href="/track" className="text-sm text-muted-foreground hover:text-foreground">Track Queue</Link>
+            </div>
           </div>
-          <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Doctor Directory Pro. All rights reserved.
-          </p>
-          <div className="flex gap-4">
-            <Link href="/doctors" className="text-sm text-muted-foreground hover:text-foreground">Find a Doctor</Link>
-            <Link href="/doctor-register" className="text-sm text-muted-foreground hover:text-foreground">For Doctors</Link>
+          {/* Theme toggle in footer */}
+          <div className="flex justify-center pt-4 border-t">
+            <Button variant="outline" size="sm" onClick={toggleTheme} className="gap-2 text-xs">
+              {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              Switch to {theme === "dark" ? "Light" : "Dark"} Mode
+            </Button>
           </div>
         </div>
       </footer>

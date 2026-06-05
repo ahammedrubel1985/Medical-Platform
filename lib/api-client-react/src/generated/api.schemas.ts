@@ -18,6 +18,102 @@ export interface LoginInput {
   password: string;
 }
 
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+}
+
+export interface ShopProduct {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  price: string;
+  /** @nullable */
+  originalPrice?: string | null;
+  category: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  stockQty: number;
+  isActive: boolean;
+  isFeatured?: boolean;
+  /** @nullable */
+  rating?: string | null;
+  reviewCount?: number;
+  /** @nullable */
+  tags?: string | null;
+  /** @nullable */
+  createdAt?: string | null;
+}
+
+export interface ShopProductInput {
+  name: string;
+  description?: string;
+  price: string;
+  originalPrice?: string;
+  category: string;
+  imageUrl?: string;
+  stockQty?: number;
+  isActive?: boolean;
+  isFeatured?: boolean;
+  tags?: string;
+}
+
+export interface ShopProductsResponse {
+  products: ShopProduct[];
+  total: number;
+}
+
+export interface CartItem {
+  id: number;
+  productId: number;
+  quantity: number;
+  product: ShopProduct;
+}
+
+export interface CartInput {
+  productId: number;
+  quantity: number;
+}
+
+export interface ShopOrderItem {
+  id: number;
+  productId: number;
+  quantity: number;
+  priceAtPurchase: string;
+  product?: ShopProduct;
+}
+
+export interface ShopOrder {
+  id: number;
+  userId: number;
+  status: string;
+  totalAmount: string;
+  /** @nullable */
+  shippingName?: string | null;
+  /** @nullable */
+  shippingPhone?: string | null;
+  /** @nullable */
+  shippingAddress?: string | null;
+  /** @nullable */
+  shippingCity?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  items?: ShopOrderItem[];
+  /** @nullable */
+  createdAt: string | null;
+}
+
+export interface PlaceOrderInput {
+  shippingName: string;
+  shippingPhone: string;
+  shippingAddress: string;
+  shippingCity: string;
+  notes?: string;
+}
+
 export type UserRole = typeof UserRole[keyof typeof UserRole];
 
 
@@ -746,6 +842,18 @@ export interface EmailSettings {
   enabled: boolean;
   configured: boolean;
 }
+
+export type ListShopProductsParams = {
+category?: string;
+search?: string;
+featured?: string;
+limit?: number;
+page?: number;
+};
+
+export type UpdateOrderStatusBody = {
+  status: string;
+};
 
 export type ListSpecialtiesParams = {
 departmentId?: number;

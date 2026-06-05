@@ -14,3 +14,4 @@ export * from "./chat";
 export * from "./logs";
 export * from "./reviews";
 export * from "./availability";
+export * from "./shop";

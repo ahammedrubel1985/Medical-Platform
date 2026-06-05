@@ -18,6 +18,7 @@ import notificationsRouter from "./notifications";
 import reviewsRouter from "./reviews";
 import emailSettingsRouter from "./email-settings";
 import availabilityRouter from "./availability";
+import shopRouter from "./shop";
 
 const router: IRouter = Router();
 
@@ -40,5 +41,6 @@ router.use(notificationsRouter);
 router.use(reviewsRouter);
 router.use(emailSettingsRouter);
 router.use(availabilityRouter);
+router.use(shopRouter);
 
 export default router;

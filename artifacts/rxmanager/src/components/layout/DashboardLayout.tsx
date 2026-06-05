@@ -5,14 +5,24 @@ import { useListNotifications, useMarkAllNotificationsRead } from "@workspace/ap
 import { 
   Stethoscope, LogOut, Menu, LayoutDashboard, Users, Calendar, Settings, 
   ClipboardPlus, Activity, MapPin, List, Building, CreditCard, Image as ImageIcon,
-  Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText
+  Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon
 } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+function ThemeToggleButton() {
+  const { theme, toggleTheme } = useTheme();
+  return (
+    <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
+      {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </Button>
+  );
+}
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -134,6 +144,8 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
             <span className="font-semibold">{role === "admin" ? "Admin" : "Doctor"}</span>
           </div>
           <div className="hidden md:block" />
+          {/* Theme Toggle */}
+          <ThemeToggleButton />
           {/* Notification Bell */}
           <Popover open={showNotifications} onOpenChange={setShowNotifications}>
             <PopoverTrigger asChild>

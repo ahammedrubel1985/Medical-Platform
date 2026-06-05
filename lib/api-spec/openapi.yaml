@@ -98,6 +98,322 @@ paths:
         "401":
           description: Not authenticated
 
+  /auth/register:
+    post:
+      operationId: registerPatient
+      tags: [auth]
+      summary: Register a new patient/visitor account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+        "409":
+          description: Email already in use
+
+  # ---- SHOP ----
+  /shop/products:
+    get:
+      operationId: listShopProducts
+      tags: [shop]
+      summary: List shop products
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: featured
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopProductsResponse"
+    post:
+      operationId: createShopProduct
+      tags: [shop]
+      summary: Create a product (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopProduct"
+
+  /shop/products/{id}:
+    get:
+      operationId: getShopProduct
+      tags: [shop]
+      summary: Get a single product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopProduct"
+    put:
+      operationId: updateShopProduct
+      tags: [shop]
+      summary: Update a product (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopProductInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopProduct"
+    delete:
+      operationId: deleteShopProduct
+      tags: [shop]
+      summary: Delete a product (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /shop/cart:
+    get:
+      operationId: getMyCart
+      tags: [shop]
+      summary: Get current user cart
+      responses:
+        "200":
+          description: Cart items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CartItem"
+    post:
+      operationId: addToCart
+      tags: [shop]
+      summary: Add item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartItem"
+
+  /shop/cart/{id}:
+    put:
+      operationId: updateCartItem
+      tags: [shop]
+      summary: Update cart item quantity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartItem"
+    delete:
+      operationId: removeFromCart
+      tags: [shop]
+      summary: Remove item from cart
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /shop/cart/clear:
+    delete:
+      operationId: clearCart
+      tags: [shop]
+      summary: Clear entire cart
+      responses:
+        "200":
+          description: Cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /shop/orders:
+    get:
+      operationId: listMyOrders
+      tags: [shop]
+      summary: List my orders
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShopOrder"
+    post:
+      operationId: placeOrder
+      tags: [shop]
+      summary: Place an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceOrderInput"
+      responses:
+        "201":
+          description: Order placed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopOrder"
+
+  /shop/orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [shop]
+      summary: Get a single order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopOrder"
+
+  /admin/shop/orders:
+    get:
+      operationId: listAllOrders
+      tags: [shop]
+      summary: List all orders (admin)
+      responses:
+        "200":
+          description: All orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShopOrder"
+
+  /admin/shop/orders/{id}/status:
+    put:
+      operationId: updateOrderStatus
+      tags: [shop]
+      summary: Update order status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopOrder"
+
   # ---- DEPARTMENTS ----
   /departments:
     get:
@@ -1658,6 +1974,169 @@ components:
         email:
           type: string
         password:
+          type: string
+
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        phone:
+          type: string
+
+    ShopProduct:
+      type: object
+      required: [id, name, price, category, stockQty, isActive]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: string
+        originalPrice:
+          type: ["string", "null"]
+        category:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        stockQty:
+          type: integer
+        isActive:
+          type: boolean
+        isFeatured:
+          type: boolean
+        rating:
+          type: ["string", "null"]
+        reviewCount:
+          type: integer
+        tags:
+          type: ["string", "null"]
+        createdAt:
+          type: ["string", "null"]
+
+    ShopProductInput:
+      type: object
+      required: [name, price, category]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: string
+        originalPrice:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: string
+        stockQty:
+          type: integer
+        isActive:
+          type: boolean
+        isFeatured:
+          type: boolean
+        tags:
+          type: string
+
+    ShopProductsResponse:
+      type: object
+      required: [products, total]
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopProduct"
+        total:
+          type: integer
+
+    CartItem:
+      type: object
+      required: [id, productId, quantity, product]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        quantity:
+          type: integer
+        product:
+          $ref: "#/components/schemas/ShopProduct"
+
+    CartInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: integer
+
+    ShopOrderItem:
+      type: object
+      required: [id, productId, quantity, priceAtPurchase]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        quantity:
+          type: integer
+        priceAtPurchase:
+          type: string
+        product:
+          $ref: "#/components/schemas/ShopProduct"
+
+    ShopOrder:
+      type: object
+      required: [id, userId, status, totalAmount, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        status:
+          type: string
+        totalAmount:
+          type: string
+        shippingName:
+          type: ["string", "null"]
+        shippingPhone:
+          type: ["string", "null"]
+        shippingAddress:
+          type: ["string", "null"]
+        shippingCity:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopOrderItem"
+        createdAt:
+          type: ["string", "null"]
+
+    PlaceOrderInput:
+      type: object
+      required: [shippingName, shippingPhone, shippingAddress, shippingCity]
+      properties:
+        shippingName:
+          type: string
+        shippingPhone:
+          type: string
+        shippingAddress:
+          type: string
+        shippingCity:
+          type: string
+        notes:
           type: string
 
     AuthResponse:
