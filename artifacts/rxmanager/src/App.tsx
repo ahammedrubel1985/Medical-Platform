@@ -33,6 +33,11 @@ import AdminPendingDoctorsPage from "@/pages/admin/AdminPendingDoctorsPage";
 import AdminSubscriptionsPage from "@/pages/admin/AdminSubscriptionsPage";
 import AdminReviewsPage from "@/pages/admin/AdminReviewsPage";
 import AdminEmailLogsPage from "@/pages/admin/AdminEmailLogsPage";
+import AdminAppointmentsPage from "@/pages/admin/AdminAppointmentsPage";
+import AdminDepartmentsPage from "@/pages/admin/AdminDepartmentsPage";
+import AdminCountriesPage from "@/pages/admin/AdminCountriesPage";
+import AdminBannersPage from "@/pages/admin/AdminBannersPage";
+import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -82,6 +87,12 @@ function Router() {
       <Route path="/admin/reviews" component={AdminReviewsPage} />
       <Route path="/admin/email-logs" component={AdminEmailLogsPage} />
       <Route path="/admin/sms-logs" component={AdminEmailLogsPage} />
+      <Route path="/admin/appointments" component={AdminAppointmentsPage} />
+      <Route path="/admin/departments" component={AdminDepartmentsPage} />
+      <Route path="/admin/specialties" component={AdminDepartmentsPage} />
+      <Route path="/admin/locations" component={AdminCountriesPage} />
+      <Route path="/admin/banners" component={AdminBannersPage} />
+      <Route path="/admin/settings" component={AdminSettingsPage} />
 
       <Route component={NotFound} />
     </Switch>

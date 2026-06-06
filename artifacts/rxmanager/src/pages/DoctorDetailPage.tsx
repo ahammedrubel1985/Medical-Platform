@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews } from "@workspace/api-client-react";
+import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews, useSubmitReview } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,8 +41,12 @@ export default function DoctorDetailPage() {
   const { data: notices } = useGetDoctorNotices(Number(id));
   const { data: reviewData } = useGetDoctorReviews(Number(id));
   const createAppt = useCreateAppointment();
+  const submitReview = useSubmitReview();
 
   const [showForm, setShowForm] = useState(false);
+  const [reviewForm, setReviewForm] = useState({ patientName: "", patientPhone: "", rating: 0, reviewText: "" });
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
+  const [reviewHover, setReviewHover] = useState(0);
   const [successData, setSuccessData] = useState<{ serialNo: number; appointmentDate: string } | null>(null);
   const [form, setForm] = useState({
     patientName: "", patientPhone: "", patientEmail: "", patientAge: "", patientGender: "Male",
@@ -59,6 +63,29 @@ export default function DoctorDetailPage() {
   });
 
   const isOnVacation = activeNotices.some(n => n.type === "vacation" || n.type === "emergency_unavailable");
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (reviewForm.rating === 0) {
+      toast({ title: "Please select a star rating", variant: "destructive" });
+      return;
+    }
+    try {
+      await submitReview.mutateAsync({
+        data: {
+          doctorId: Number(id),
+          patientName: reviewForm.patientName,
+          patientPhone: reviewForm.patientPhone || undefined,
+          rating: reviewForm.rating,
+          reviewText: reviewForm.reviewText || undefined,
+        }
+      });
+      setReviewSubmitted(true);
+      toast({ title: "Review submitted — thank you!", description: "It will appear after admin approval." });
+    } catch {
+      toast({ title: "Failed to submit review", variant: "destructive" });
+    }
+  };
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -239,6 +266,77 @@ export default function DoctorDetailPage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Write a Review */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Star className="h-4 w-4 text-amber-500" />
+                  Write a Review
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {reviewSubmitted ? (
+                  <div className="text-center py-4">
+                    <div className="text-3xl mb-2">🎉</div>
+                    <p className="font-medium">Thank you for your review!</p>
+                    <p className="text-sm text-muted-foreground mt-1">Your review will appear after approval.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleReviewSubmit} className="space-y-4">
+                    <div className="space-y-1.5">
+                      <Label>Your Rating *</Label>
+                      <div className="flex gap-1">
+                        {[1, 2, 3, 4, 5].map(star => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setReviewForm(f => ({ ...f, rating: star }))}
+                            onMouseEnter={() => setReviewHover(star)}
+                            onMouseLeave={() => setReviewHover(0)}
+                            className="p-0.5"
+                          >
+                            <Star className={`h-7 w-7 transition-colors ${
+                              star <= (reviewHover || reviewForm.rating)
+                                ? "fill-amber-400 text-amber-400"
+                                : "text-gray-300"
+                            }`} />
+                          </button>
+                        ))}
+                        {reviewForm.rating > 0 && (
+                          <span className="ml-2 text-sm text-muted-foreground self-center">
+                            {["", "Poor", "Fair", "Good", "Very Good", "Excellent"][reviewForm.rating]}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="reviewName">Your Name *</Label>
+                        <Input id="reviewName" required placeholder="Mohammad Rafiq"
+                          value={reviewForm.patientName}
+                          onChange={e => setReviewForm(f => ({ ...f, patientName: e.target.value }))} />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="reviewPhone">Phone (optional)</Label>
+                        <Input id="reviewPhone" placeholder="01XXXXXXXXX"
+                          value={reviewForm.patientPhone}
+                          onChange={e => setReviewForm(f => ({ ...f, patientPhone: e.target.value }))} />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="reviewText">Your Experience</Label>
+                      <Textarea id="reviewText" rows={3} placeholder="Share your experience with this doctor..."
+                        value={reviewForm.reviewText}
+                        onChange={e => setReviewForm(f => ({ ...f, reviewText: e.target.value }))} />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={submitReview.isPending}>
+                      {submitReview.isPending ? "Submitting..." : "Submit Review"}
+                    </Button>
+                  </form>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
           {/* Sidebar */}

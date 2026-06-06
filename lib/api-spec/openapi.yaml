@@ -2603,7 +2603,23 @@ components:
           type: ["integer", "null"]
         patientGender:
           type: ["string", "null"]
+        patientWeight:
+          type: ["string", "null"]
+        patientHeight:
+          type: ["string", "null"]
+        chiefComplaint:
+          type: ["string", "null"]
+        vitals:
+          type: ["string", "null"]
+        examination:
+          type: ["string", "null"]
         diagnosis:
+          type: ["string", "null"]
+        investigations:
+          type: ["string", "null"]
+        advice:
+          type: ["string", "null"]
+        followUpDate:
           type: ["string", "null"]
         notes:
           type: ["string", "null"]
@@ -2655,7 +2671,23 @@ components:
           type: integer
         patientGender:
           type: string
+        patientWeight:
+          type: string
+        patientHeight:
+          type: string
+        chiefComplaint:
+          type: string
+        vitals:
+          type: string
+        examination:
+          type: string
         diagnosis:
+          type: string
+        investigations:
+          type: string
+        advice:
+          type: string
+        followUpDate:
           type: string
         notes:
           type: string

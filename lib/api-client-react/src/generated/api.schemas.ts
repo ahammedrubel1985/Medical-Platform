@@ -464,7 +464,23 @@ export interface Prescription {
   /** @nullable */
   patientGender?: string | null;
   /** @nullable */
+  patientWeight?: string | null;
+  /** @nullable */
+  patientHeight?: string | null;
+  /** @nullable */
+  chiefComplaint?: string | null;
+  /** @nullable */
+  vitals?: string | null;
+  /** @nullable */
+  examination?: string | null;
+  /** @nullable */
   diagnosis?: string | null;
+  /** @nullable */
+  investigations?: string | null;
+  /** @nullable */
+  advice?: string | null;
+  /** @nullable */
+  followUpDate?: string | null;
   /** @nullable */
   notes?: string | null;
   items?: PrescriptionItem[];
@@ -490,7 +506,15 @@ export interface PrescriptionInput {
   patientPhone?: string;
   patientAge?: number;
   patientGender?: string;
+  patientWeight?: string;
+  patientHeight?: string;
+  chiefComplaint?: string;
+  vitals?: string;
+  examination?: string;
   diagnosis?: string;
+  investigations?: string;
+  advice?: string;
+  followUpDate?: string;
   notes?: string;
   items: PrescriptionItemInput[];
 }

@@ -1,16 +1,43 @@
-import { useListAppointments, useListQueue, useGetDoctorProfile } from "@workspace/api-client-react";
+import { useState } from "react";
+import { useListAppointments, useListQueue, useGetDoctorProfile, useUpdateDoctorStatus } from "@workspace/api-client-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Activity, Clock, ChevronRight } from "lucide-react";
+import { Calendar, Users, Activity, Clock, ChevronRight, Wifi, WifiOff, Coffee, Palmtree } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+
+const STATUS_OPTIONS = [
+  { value: "online", label: "Online", icon: Wifi, color: "bg-green-500", text: "text-green-700", bg: "bg-green-50 border-green-200 hover:bg-green-100" },
+  { value: "busy", label: "Busy", icon: Coffee, color: "bg-amber-500", text: "text-amber-700", bg: "bg-amber-50 border-amber-200 hover:bg-amber-100" },
+  { value: "vacation", label: "Vacation", icon: Palmtree, color: "bg-blue-500", text: "text-blue-700", bg: "bg-blue-50 border-blue-200 hover:bg-blue-100" },
+  { value: "offline", label: "Offline", icon: WifiOff, color: "bg-gray-400", text: "text-gray-700", bg: "bg-gray-50 border-gray-200 hover:bg-gray-100" },
+] as const;
 
 export default function DoctorDashboardPage() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const today = new Date().toISOString().split("T")[0];
   const { data: doctor } = useGetDoctorProfile();
   const { data: apptData } = useListAppointments({ date: today, limit: 5 });
   const { data: queueData } = useListQueue({ doctorId: doctor?.id ?? 0, date: today });
+  const updateStatus = useUpdateDoctorStatus();
+  const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
+
+  const handleStatusChange = async (status: string) => {
+    setUpdatingStatus(status);
+    try {
+      await updateStatus.mutateAsync({ data: { status: status as "online" | "offline" | "busy" | "vacation" } });
+      await queryClient.invalidateQueries({ queryKey: ["doctor", "profile"] });
+      toast({ title: `Status set to ${status}` });
+    } catch {
+      toast({ title: "Failed to update status", variant: "destructive" });
+    } finally {
+      setUpdatingStatus(null);
+    }
+  };
 
   const todayAppointments = apptData?.appointments || [];
   const waiting = queueData?.waiting || [];
@@ -32,9 +59,38 @@ export default function DoctorDashboardPage() {
   return (
     <DashboardLayout role="doctor">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">Welcome, {doctor?.name || "Doctor"}</h1>
-          <p className="text-muted-foreground mt-1">Here's your practice overview for today</p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">Welcome, {doctor?.name || "Doctor"}</h1>
+            <p className="text-muted-foreground mt-1">Here's your practice overview for today</p>
+          </div>
+          {/* Online Status Toggle */}
+          <Card className="shrink-0">
+            <CardContent className="p-3">
+              <p className="text-xs text-muted-foreground mb-2 font-medium">Your Status</p>
+              <div className="flex gap-2 flex-wrap">
+                {STATUS_OPTIONS.map(opt => {
+                  const Icon = opt.icon;
+                  const isCurrent = doctor?.onlineStatus === opt.value;
+                  const isLoading = updatingStatus === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      onClick={() => handleStatusChange(opt.value)}
+                      disabled={isLoading || isCurrent}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all
+                        ${isCurrent ? `${opt.bg} ${opt.text} border-2` : "bg-white border-gray-200 text-gray-500 hover:border-gray-300"}
+                        disabled:opacity-60`}
+                    >
+                      <span className={`h-2 w-2 rounded-full ${isCurrent ? opt.color : "bg-gray-300"}`} />
+                      <Icon className="h-3 w-3" />
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

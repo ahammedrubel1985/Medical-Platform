@@ -29,10 +29,14 @@ router.post("/prescriptions", async (req, res): Promise<void> => {
   const { doctorId, appointmentId, patientName, patientPhone, patientAge, patientGender, diagnosis, notes, items } = req.body;
   if (!doctorId || !patientName) { res.status(400).json({ error: "Required fields missing" }); return; }
 
+  const { patientWeight, patientHeight, chiefComplaint, vitals, examination, investigations, advice, followUpDate } = req.body;
   const [presc] = await db.insert(prescriptionsTable).values({
     doctorId: parseInt(doctorId), appointmentId: appointmentId ? parseInt(appointmentId) : null,
     patientName, patientPhone, patientAge: patientAge ? parseInt(patientAge) : null,
-    patientGender, diagnosis, notes,
+    patientGender, patientWeight: patientWeight ?? null, patientHeight: patientHeight ?? null,
+    chiefComplaint: chiefComplaint ?? null, vitals: vitals ?? null, examination: examination ?? null,
+    diagnosis, investigations: investigations ?? null, advice: advice ?? null,
+    followUpDate: followUpDate ?? null, notes,
   }).returning();
 
   const insertedItems = [];
