@@ -5,7 +5,8 @@ import { useListNotifications, useMarkAllNotificationsRead } from "@workspace/ap
 import { 
   Stethoscope, LogOut, Menu, LayoutDashboard, Users, Calendar, Settings, 
   ClipboardPlus, Activity, MapPin, List, Building, CreditCard, Image as ImageIcon,
-  Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon, Languages
+  Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon, Languages,
+  ArrowLeft
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -39,9 +40,10 @@ function LanguageToggleButton() {
 interface DashboardLayoutProps {
   children: ReactNode;
   role: "doctor" | "admin";
+  hideSidebar?: boolean;
 }
 
-export function DashboardLayout({ children, role }: DashboardLayoutProps) {
+export function DashboardLayout({ children, role, hideSidebar = false }: DashboardLayoutProps) {
   const { user, logout, isLoading } = useAuth();
   const [location, setLocation] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -58,6 +60,38 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
 
   if (isLoading || !user) {
     return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
+
+  if (hideSidebar) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6 print:hidden">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/doctor/dashboard">
+              <Button variant="ghost" size="sm" className="gap-1.5 shrink-0 h-8 px-3 text-sm">
+                <ArrowLeft className="h-4 w-4" />
+                Dashboard
+              </Button>
+            </Link>
+            <div className="h-5 w-px bg-border hidden sm:block" />
+            <div className="hidden sm:flex items-center gap-2 min-w-0">
+              <Stethoscope className="h-4 w-4 text-primary shrink-0" />
+              <span className="font-semibold text-sm truncate">{user.name}</span>
+              <span className="text-xs text-muted-foreground hidden md:inline shrink-0">
+                · {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <LanguageToggleButton />
+            <ThemeToggleButton />
+          </div>
+        </header>
+        <main className="p-4 sm:p-6 md:p-8">
+          {children}
+        </main>
+      </div>
+    );
   }
 
   const doctorNavItems = [

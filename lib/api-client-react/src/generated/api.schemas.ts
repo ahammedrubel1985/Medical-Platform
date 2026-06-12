@@ -422,6 +422,10 @@ export interface QueueResponse {
 export interface QueueDisplayData {
   doctorName: string;
   /** @nullable */
+  doctorStatus?: string | null;
+  /** @nullable */
+  breakUntil?: string | null;
+  /** @nullable */
   currentSerial: number | null;
   /** @nullable */
   currentPatientName: string | null;
@@ -707,6 +711,8 @@ export const DoctorStatusInputStatus = {
 
 export interface DoctorStatusInput {
   status: DoctorStatusInputStatus;
+  /** @nullable */
+  breakUntil?: string | null;
 }
 
 export interface DoctorSummary {

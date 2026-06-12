@@ -1014,6 +1014,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/QueueEntry"
 
+  /queue/{id}/serve:
+    post:
+      operationId: serveQueueEntry
+      tags: [queue]
+      summary: Mark a specific queue entry as now serving
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Patient marked as serving
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+
   /queue/display:
     get:
       operationId: getQueueDisplay
@@ -2573,6 +2592,10 @@ components:
       properties:
         doctorName:
           type: string
+        doctorStatus:
+          type: ["string", "null"]
+        breakUntil:
+          type: ["string", "null"]
         currentSerial:
           type: ["integer", "null"]
         currentPatientName:
@@ -2994,6 +3017,8 @@ components:
         status:
           type: string
           enum: [online, offline, busy, vacation]
+        breakUntil:
+          type: ["string", "null"]
 
     DoctorSummary:
       type: object

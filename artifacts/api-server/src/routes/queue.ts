@@ -35,8 +35,13 @@ router.get("/queue/display", async (req, res): Promise<void> => {
   const serving = entries.find(e => e.status === "serving");
   const waiting = entries.filter(e => e.status === "waiting").sort((a, b) => a.serialNo - b.serialNo);
 
+  const breakUntilDate = doc?.breakUntil ? new Date(doc.breakUntil) : null;
+  const isOnBreak = doc?.onlineStatus === "busy" && breakUntilDate && breakUntilDate > new Date();
+
   res.json({
     doctorName: doc?.name ?? "Doctor",
+    doctorStatus: doc?.onlineStatus ?? "offline",
+    breakUntil: isOnBreak ? breakUntilDate!.toISOString() : null,
     currentSerial: serving?.serialNo ?? null,
     currentPatientName: serving?.patientName ?? null,
     nextPatients: waiting.slice(0, 3).map(e => ({ ...e, createdAt: e.createdAt.toISOString() })),
@@ -60,6 +65,21 @@ router.post("/queue/:id/call-next", async (req, res): Promise<void> => {
   const next = waiting[0];
   if (!next) { res.status(404).json({ error: "No waiting patients" }); return; }
   const [updated] = await db.update(queueEntriesTable).set({ status: "serving" }).where(eq(queueEntriesTable.id, next.id)).returning();
+  res.json({ ...updated, createdAt: updated.createdAt.toISOString() });
+});
+
+router.post("/queue/:id/serve", async (req, res): Promise<void> => {
+  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
+  const [entry] = await db.select().from(queueEntriesTable).where(eq(queueEntriesTable.id, id));
+  if (!entry) { res.status(404).json({ error: "Not found" }); return; }
+
+  // Move any current serving back to waiting (not seen, since we're interrupting)
+  await db.update(queueEntriesTable)
+    .set({ status: "waiting" })
+    .where(and(eq(queueEntriesTable.doctorId, entry.doctorId), eq(queueEntriesTable.status, "serving")));
+
+  // Mark selected patient as serving
+  const [updated] = await db.update(queueEntriesTable).set({ status: "serving" }).where(eq(queueEntriesTable.id, id)).returning();
   res.json({ ...updated, createdAt: updated.createdAt.toISOString() });
 });
 

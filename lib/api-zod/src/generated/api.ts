@@ -1222,6 +1222,26 @@ export const RecallPatientResponse = zod.object({
 
 
 /**
+ * @summary Mark a specific queue entry as now serving
+ */
+export const ServeQueueEntryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ServeQueueEntryResponse = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "appointmentId": zod.number().nullish(),
+  "patientName": zod.string(),
+  "patientPhone": zod.string().nullish(),
+  "serialNo": zod.number(),
+  "status": zod.enum(['waiting', 'serving', 'seen', 'skipped']),
+  "queueDate": zod.string().optional(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
  * @summary Get queue display data (TV/kiosk)
  */
 export const GetQueueDisplayQueryParams = zod.object({
@@ -1230,6 +1250,8 @@ export const GetQueueDisplayQueryParams = zod.object({
 
 export const GetQueueDisplayResponse = zod.object({
   "doctorName": zod.string(),
+  "doctorStatus": zod.string().nullish(),
+  "breakUntil": zod.string().nullish(),
   "currentSerial": zod.number().nullable(),
   "currentPatientName": zod.string().nullable(),
   "nextPatients": zod.array(zod.object({
@@ -1631,7 +1653,8 @@ export const DetectLocationResponse = zod.object({
  * @summary Update own online status
  */
 export const UpdateDoctorStatusBody = zod.object({
-  "status": zod.enum(['online', 'offline', 'busy', 'vacation'])
+  "status": zod.enum(['online', 'offline', 'busy', 'vacation']),
+  "breakUntil": zod.string().nullish()
 })
 
 export const UpdateDoctorStatusResponse = zod.object({

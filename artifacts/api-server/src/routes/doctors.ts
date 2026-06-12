@@ -144,9 +144,13 @@ router.post("/doctor/status", async (req, res): Promise<void> => {
     const [userId] = decoded.split(":");
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
     if (!user?.doctorId) { res.status(404).json({ error: "Doctor not found" }); return; }
-    const { status } = req.body;
+    const { status, breakUntil } = req.body;
     if (!["online","offline","busy","vacation"].includes(status)) { res.status(400).json({ error: "Invalid status" }); return; }
-    await db.update(doctorsTable).set({ onlineStatus: status, lastActiveAt: new Date() }).where(eq(doctorsTable.id, user.doctorId));
+    await db.update(doctorsTable).set({
+      onlineStatus: status,
+      lastActiveAt: new Date(),
+      breakUntil: (status === "busy" && breakUntil) ? new Date(breakUntil as string) : null,
+    }).where(eq(doctorsTable.id, user.doctorId));
     res.json({ status, message: "Status updated" });
   } catch { res.status(401).json({ error: "Invalid token" }); }
 });

@@ -3737,6 +3737,76 @@ export const useRecallPatient = <TError = ErrorType<unknown>,
       return useMutation(getRecallPatientMutationOptions(options));
     }
 
+export const getServeQueueEntryUrl = (id: number,) => {
+
+
+
+
+  return `/api/queue/${id}/serve`
+}
+
+/**
+ * @summary Mark a specific queue entry as now serving
+ */
+export const serveQueueEntry = async (id: number, options?: RequestInit): Promise<QueueEntry> => {
+
+  return customFetch<QueueEntry>(getServeQueueEntryUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getServeQueueEntryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof serveQueueEntry>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof serveQueueEntry>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['serveQueueEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof serveQueueEntry>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  serveQueueEntry(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ServeQueueEntryMutationResult = NonNullable<Awaited<ReturnType<typeof serveQueueEntry>>>
+
+    export type ServeQueueEntryMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Mark a specific queue entry as now serving
+ */
+export const useServeQueueEntry = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof serveQueueEntry>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof serveQueueEntry>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getServeQueueEntryMutationOptions(options));
+    }
+
 export const getGetQueueDisplayUrl = (params: GetQueueDisplayParams,) => {
   const normalizedParams = new URLSearchParams();
 

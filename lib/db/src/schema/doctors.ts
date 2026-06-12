@@ -30,6 +30,7 @@ export const doctorsTable = pgTable("doctors", {
   onlineConsultationAvailable: boolean("online_consultation_available").default(false),
   emergencyAvailable: boolean("emergency_available").default(false),
   onlineStatus: text("online_status").default("offline"),
+  breakUntil: timestamp("break_until", { withTimezone: true }),
   lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
   about: text("about"),
   services: text("services"),

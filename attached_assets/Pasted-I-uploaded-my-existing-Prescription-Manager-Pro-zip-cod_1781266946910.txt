@@ -1,0 +1,150 @@
+I uploaded my existing “Prescription Manager Pro” zip/codebase in this Replit project.
+
+IMPORTANT:
+Do not rebuild the whole website.
+Do not change the public website, doctor directory, appointment system, admin panel, subscription system, profile system, or queue system unless required for integration.
+
+Your task is ONLY to replace and integrate the Prescription Management Software module using my uploaded existing Prescription Manager Pro code.
+
+First:
+1. Inspect the uploaded Prescription Manager Pro zip/codebase.
+2. Inspect the current project structure.
+3. Identify the current New Prescription page/module.
+4. Replace only the prescription software interface and logic with the uploaded Prescription Manager Pro version.
+5. Keep all existing working features safe.
+
+Main requirements:
+
+1. NEW PRESCRIPTION PAGE UI
+When doctor opens “New Prescription”, hide the left sidebar menu.
+Only show a clean prescription software interface.
+At the top, show a small “Dashboard” button/link so doctor can return to dashboard.
+Do not show the full left menu on the prescription writing screen.
+
+2. KEEP TOP HEADER SIMPLE
+New Prescription page should show:
+- Dashboard button
+- Doctor name
+- Date
+- Language switch if already available
+- Dark/light mode if already available
+
+3. LOAD PATIENT FROM QUEUE / APPOINTMENTS
+The existing “Load Patient from Queue / Appointments” section must work properly.
+
+It should:
+- Show today queue patients
+- Show today appointments
+- Allow search by serial number, patient name, phone
+- Click patient → auto-fill patient information in prescription form
+- When patient is loaded, set that patient as “Now Serving” in queue
+
+4. REALTIME MEDICINE SUGGESTION
+Fix medicine autocomplete properly.
+
+When doctor types 1 or 2 letters, show medicine suggestions instantly.
+
+Suggestion must show:
+- Brand name
+- Generic name
+- Strength / mg
+- Dosage form
+
+Example:
+Typing “pa” should show:
+- Napa 500mg - Paracetamol
+- Panadol 500mg - Paracetamol
+- Pantoprazole 40mg - Tablet
+
+Medicine search must work from real medicine database/table, not only hardcoded demo data.
+If medicine table does not exist, create it and seed sample Bangladeshi medicines.
+
+5. PRESCRIPTION SAVE
+Add working Save Prescription button.
+
+Save prescription must store:
+- Patient information
+- Chief complaint
+- Diagnosis
+- Medicines
+- Dose
+- Duration
+- Meal time
+- Advice
+- Follow-up date
+- Doctor ID
+- Created date
+
+Saved prescription must appear in:
+- Patient history
+- All prescriptions
+- Doctor dashboard recent prescriptions
+
+6. QUEUE SMALL DASHBOARD INSIDE PRESCRIPTION
+Add a small queue control panel inside prescription interface.
+
+It should show:
+- Current serving patient
+- Next patient
+- Waiting count
+
+Buttons:
+- Next Patient
+- Seen
+- Skip
+- Recall
+
+After prescription is saved/completed, doctor can click Next Patient and next queue patient should auto-load into the prescription form.
+
+7. QUEUE STATUS INTEGRATION
+When a patient is loaded into prescription:
+- status becomes serving
+
+When doctor clicks Seen:
+- status becomes seen
+- next waiting patient becomes serving
+
+Queue display must update accordingly.
+
+8. BANGLA DEFAULT TEMPLATE
+Dose, duration, meal time, advice should support Bangla default options.
+
+Examples:
+- সকালে
+- দুপুরে
+- রাতে
+- খাওয়ার আগে
+- খাওয়ার পরে
+- ৩ দিন
+- ৫ দিন
+- ৭ দিন
+- পর্যাপ্ত পানি পান করবেন
+- বিশ্রাম নিন
+
+Doctor can also create custom templates.
+
+9. DO NOT BREAK EXISTING SYSTEM
+Do not break:
+- Doctor login
+- Dashboard
+- Appointments
+- Live Queue
+- Notices
+- Availability
+- Friends
+- Messages
+- Public website
+- Admin panel
+
+10. FINAL TEST
+After implementation, test:
+- New Prescription opens without left sidebar
+- Dashboard button returns to dashboard
+- Load Patient from Queue / Appointments works
+- Medicine autocomplete works
+- Prescription saves successfully
+- Saved prescription appears in patient history
+- Queue serving/seen/next works
+- No existing route is broken
+
+Make the prescription software professional, clean, fast, and production-ready.

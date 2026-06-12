@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import {
   useCreatePrescription, useListMedicines, useGetDoctorProfile,
   useListAppointments, useListQueue, useCallNextPatient, useSkipPatient,
-  useMarkPatientSeen, useRecallPatient
+  useMarkPatientSeen, useRecallPatient, useServeQueueEntry
 } from "@workspace/api-client-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Plus, Trash2, Search, Printer, CheckCircle2, User, Stethoscope,
   Activity, FlaskConical, ClipboardList, Calendar, FileText, ChevronDown, ChevronUp,
-  Users, X, ChevronRight, SkipForward, RotateCcw, UserCheck, LayoutList
+  Users, X, ChevronRight, SkipForward, RotateCcw, UserCheck, LayoutList, Camera, ImagePlus
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -131,6 +131,10 @@ export default function NewPrescriptionPage() {
   const [showVitals, setShowVitals] = useState(true);
   const [showPatientSearch, setShowPatientSearch] = useState(false);
   const [showQueueFloat, setShowQueueFloat] = useState(false);
+  const [patientImageUrl, setPatientImageUrl] = useState<string | null>(null);
+  const [patientSearch, setPatientSearch] = useState("");
+  const patientImageRef = useRef<HTMLInputElement>(null);
+  const serveMut = useServeQueueEntry();
   const { isBn } = useLanguage();
   const today = new Date().toISOString().split("T")[0];
   const { data: queueData, refetch: refetchQueue } = useListQueue(
@@ -158,17 +162,53 @@ export default function NewPrescriptionPage() {
   const queueAll = [...(queueData?.serving ?? []), ...(queueData?.waiting ?? [])];
   const todayAppts = apptData?.appointments ?? [];
 
-  const loadFromQueueEntry = (entry: (typeof queueAll)[0]) => {
+  const handlePatientImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPatientImageUrl(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const loadFromQueueEntry = async (entry: (typeof queueAll)[0]) => {
     setPatient(p => ({ ...p, name: entry.patientName || p.name, phone: entry.patientPhone || p.phone }));
     setShowPatientSearch(false);
-    toast({ title: `Loaded: ${entry.patientName}` });
+    setPatientSearch("");
+    let servedMsg = "";
+    if (entry.status === "waiting") {
+      try {
+        await serveMut.mutateAsync({ id: entry.id });
+        refetchQueue();
+        servedMsg = " — set as Now Serving";
+      } catch { /* silent */ }
+    }
+    toast({ title: `Loaded: ${entry.patientName}${servedMsg}` });
   };
 
   const loadFromAppt = (appt: (typeof todayAppts)[0]) => {
     setPatient(p => ({ ...p, name: appt.patientName || p.name, phone: appt.patientPhone || p.phone }));
     setShowPatientSearch(false);
+    setPatientSearch("");
     toast({ title: `Loaded: ${appt.patientName}` });
   };
+
+  const filteredQueue = patientSearch.trim()
+    ? queueAll.filter(e => {
+        const q = patientSearch.toLowerCase();
+        return (e.patientName ?? "").toLowerCase().includes(q) ||
+               (e.patientPhone ?? "").includes(q) ||
+               String(e.serialNo).includes(q);
+      })
+    : queueAll;
+
+  const filteredAppts = patientSearch.trim()
+    ? todayAppts.filter(a => {
+        const q = patientSearch.toLowerCase();
+        return (a.patientName ?? "").toLowerCase().includes(q) ||
+               (a.patientPhone ?? "").includes(q) ||
+               String(a.serialNo ?? "").includes(q);
+      })
+    : todayAppts;
 
   const handleQueueAction = async (action: "next" | "skip" | "seen" | "recall", entryId?: number) => {
     try {
@@ -287,7 +327,7 @@ export default function NewPrescriptionPage() {
 
   if (success && savedPrescription) {
     return (
-      <DashboardLayout role="doctor">
+      <DashboardLayout role="doctor" hideSidebar>
         {/* Print styles */}
         <style>{`
           @media print {
@@ -344,11 +384,16 @@ export default function NewPrescriptionPage() {
 
             <div className="p-6 print:p-4 space-y-5">
               {/* Patient info */}
-              <div className="grid grid-cols-2 gap-x-8 gap-y-1 p-3 bg-gray-50 rounded-lg border text-sm">
-                <div><span className="font-medium text-gray-600">Name:</span> <span className="font-semibold">{savedPrescription.patientName}</span></div>
-                <div><span className="font-medium text-gray-600">Phone:</span> {savedPrescription.patientPhone || "—"}</div>
-                <div><span className="font-medium text-gray-600">Age/Sex:</span> {savedPrescription.patientAge ? `${savedPrescription.patientAge} yrs` : "—"} / {savedPrescription.patientGender || "—"}</div>
-                {savedPrescription.patientWeight && <div><span className="font-medium text-gray-600">Weight:</span> {savedPrescription.patientWeight} kg {savedPrescription.patientHeight ? `· ${savedPrescription.patientHeight} cm` : ""}</div>}
+              <div className="flex gap-4 p-3 bg-gray-50 rounded-lg border">
+                {patientImageUrl && (
+                  <img src={patientImageUrl} alt="Patient" className="h-20 w-20 rounded-lg object-cover border border-gray-200 shrink-0" />
+                )}
+                <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm flex-1">
+                  <div><span className="font-medium text-gray-600">Name:</span> <span className="font-semibold">{savedPrescription.patientName}</span></div>
+                  <div><span className="font-medium text-gray-600">Phone:</span> {savedPrescription.patientPhone || "—"}</div>
+                  <div><span className="font-medium text-gray-600">Age/Sex:</span> {savedPrescription.patientAge ? `${savedPrescription.patientAge} yrs` : "—"} / {savedPrescription.patientGender || "—"}</div>
+                  {savedPrescription.patientWeight && <div><span className="font-medium text-gray-600">Weight:</span> {savedPrescription.patientWeight} kg {savedPrescription.patientHeight ? `· ${savedPrescription.patientHeight} cm` : ""}</div>}
+                </div>
               </div>
 
               {/* Vitals */}
@@ -472,7 +517,7 @@ export default function NewPrescriptionPage() {
   }
 
   return (
-    <DashboardLayout role="doctor">
+    <DashboardLayout role="doctor" hideSidebar>
       <form onSubmit={handleSubmit} className="space-y-5 max-w-4xl pb-10">
         {/* Title */}
         <div className="flex items-center justify-between">
@@ -504,30 +549,49 @@ export default function NewPrescriptionPage() {
             </div>
           </CardHeader>
           {showPatientSearch && (
-            <CardContent className="pt-0">
+            <CardContent className="pt-0 space-y-2">
+              {/* Search bar */}
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                <Input
+                  type="text"
+                  className="pl-8 h-8 text-xs"
+                  placeholder={isBn ? "সিরিয়াল নং / নাম / ফোন দিয়ে খুঁজুন..." : "Search by serial #, name, or phone..."}
+                  value={patientSearch}
+                  onChange={e => setPatientSearch(e.target.value)}
+                />
+                {patientSearch && (
+                  <button type="button" onClick={() => setPatientSearch("")}
+                    className="absolute right-2 top-2 text-muted-foreground hover:text-foreground">
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
               <Tabs defaultValue="queue">
                 <TabsList className="h-8">
                   <TabsTrigger value="queue" className="text-xs h-7">
-                    {isBn ? "কিউ" : "Queue"} ({queueAll.length})
+                    {isBn ? "কিউ" : "Queue"} ({filteredQueue.length})
                   </TabsTrigger>
                   <TabsTrigger value="appointments" className="text-xs h-7">
-                    {isBn ? "আজকের অ্যাপয়েন্টমেন্ট" : "Today's Appointments"} ({todayAppts.length})
+                    {isBn ? "অ্যাপয়েন্টমেন্ট" : "Appointments"} ({filteredAppts.length})
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value="queue" className="mt-2">
-                  {queueAll.length === 0 ? (
+                  {filteredQueue.length === 0 ? (
                     <p className="text-sm text-muted-foreground py-3 text-center">
-                      {isBn ? "কিউতে কোনো রোগী নেই" : "No patients in queue"}
+                      {patientSearch ? (isBn ? "কোনো মিল পাওয়া যায়নি" : "No matches found") : (isBn ? "কিউতে কোনো রোগী নেই" : "No patients in queue")}
                     </p>
                   ) : (
                     <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                      {queueAll.map(entry => (
+                      {filteredQueue.map(entry => (
                         <button key={entry.id} type="button"
-                          className="w-full text-left p-2.5 rounded-lg border hover:border-primary hover:bg-primary/5 transition-all"
+                          className={`w-full text-left p-2.5 rounded-lg border hover:border-primary hover:bg-primary/5 transition-all ${entry.status === "serving" ? "border-green-300 bg-green-50 dark:bg-green-950/20" : ""}`}
                           onClick={() => loadFromQueueEntry(entry)}>
                           <div className="flex items-center justify-between">
                             <span className="font-medium text-sm">#{entry.serialNo} {entry.patientName}</span>
-                            <Badge variant="outline" className="text-xs capitalize">{entry.status}</Badge>
+                            <Badge variant="outline" className={`text-xs capitalize ${entry.status === "serving" ? "border-green-500 text-green-700" : ""}`}>
+                              {entry.status === "serving" ? "▶ Serving" : entry.status}
+                            </Badge>
                           </div>
                           {entry.patientPhone && <p className="text-xs text-muted-foreground mt-0.5">{entry.patientPhone}</p>}
                         </button>
@@ -536,18 +600,21 @@ export default function NewPrescriptionPage() {
                   )}
                 </TabsContent>
                 <TabsContent value="appointments" className="mt-2">
-                  {todayAppts.length === 0 ? (
+                  {filteredAppts.length === 0 ? (
                     <p className="text-sm text-muted-foreground py-3 text-center">
-                      {isBn ? "আজ কোনো অ্যাপয়েন্টমেন্ট নেই" : "No appointments today"}
+                      {patientSearch ? (isBn ? "কোনো মিল পাওয়া যায়নি" : "No matches found") : (isBn ? "আজ কোনো অ্যাপয়েন্টমেন্ট নেই" : "No appointments today")}
                     </p>
                   ) : (
                     <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                      {todayAppts.map(appt => (
+                      {filteredAppts.map(appt => (
                         <button key={appt.id} type="button"
                           className="w-full text-left p-2.5 rounded-lg border hover:border-primary hover:bg-primary/5 transition-all"
                           onClick={() => loadFromAppt(appt)}>
                           <div className="flex items-center justify-between">
-                            <span className="font-medium text-sm">{appt.patientName}</span>
+                            <div>
+                              <span className="font-medium text-sm">{appt.patientName}</span>
+                              {appt.serialNo && <span className="text-xs text-muted-foreground ml-1.5">#{appt.serialNo}</span>}
+                            </div>
                             <Badge variant="outline" className="text-xs">{appt.status}</Badge>
                           </div>
                           {appt.patientPhone && <p className="text-xs text-muted-foreground mt-0.5">{appt.patientPhone}</p>}
@@ -604,6 +671,51 @@ export default function NewPrescriptionPage() {
               <Label className="text-xs">Chief Complaint / Presenting Symptoms</Label>
               <Input value={patient.chiefComplaint} onChange={e => setPatient(p => ({ ...p, chiefComplaint: e.target.value }))}
                 placeholder="e.g. Fever for 3 days, headache, body ache..." />
+            </div>
+            {/* Patient Photo Upload */}
+            <div className="flex items-center gap-4 pt-1">
+              <input
+                ref={patientImageRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handlePatientImage}
+              />
+              {patientImageUrl ? (
+                <div className="relative">
+                  <img src={patientImageUrl} alt="Patient" className="h-20 w-20 rounded-lg object-cover border-2 border-primary/30" />
+                  <button
+                    type="button"
+                    onClick={() => setPatientImageUrl(null)}
+                    className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => patientImageRef.current?.click()}
+                  className="h-20 w-20 rounded-lg border-2 border-dashed border-border hover:border-primary transition-colors flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-primary"
+                >
+                  <Camera className="h-6 w-6" />
+                  <span className="text-xs">Photo</span>
+                </button>
+              )}
+              <div className="text-xs text-muted-foreground">
+                <p className="font-medium">{isBn ? "রোগীর ছবি" : "Patient Photo"}</p>
+                <p>{isBn ? "ঐচ্ছিক — প্রিন্টে দেখাবে" : "Optional — shown on printout"}</p>
+                {!patientImageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => patientImageRef.current?.click()}
+                    className="mt-1 text-primary underline underline-offset-2 text-xs flex items-center gap-1"
+                  >
+                    <ImagePlus className="h-3 w-3" />
+                    {isBn ? "ছবি আপলোড করুন" : "Upload image"}
+                  </button>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>

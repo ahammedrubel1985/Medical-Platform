@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGetQueueDisplay } from "@workspace/api-client-react";
-import { Activity, Wifi } from "lucide-react";
+import { Activity, Wifi, Coffee, Clock } from "lucide-react";
 
 export default function QueueDisplayPage() {
   const [doctorId, setDoctorId] = useState<number | null>(null);
@@ -26,6 +26,13 @@ export default function QueueDisplayPage() {
 
   const formatTime = (d: Date) => d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   const formatDate = (d: Date) => d.toLocaleDateString("en-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const fmt12 = (d: Date) => d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+
+  const breakUntilDate = data?.breakUntil ? new Date(data.breakUntil) : null;
+  const isOnBreak = data?.doctorStatus === "busy" && breakUntilDate && breakUntilDate > now;
+  const breakSecondsLeft = isOnBreak ? Math.max(0, Math.ceil((breakUntilDate!.getTime() - now.getTime()) / 1000)) : 0;
+  const breakMins = Math.floor(breakSecondsLeft / 60);
+  const breakSecs = breakSecondsLeft % 60;
 
   return (
     <div className="min-h-screen bg-slate-900 text-white flex flex-col">
@@ -53,28 +60,52 @@ export default function QueueDisplayPage() {
         </div>
       ) : (
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-0">
-          {/* Now Serving */}
-          <div className="lg:col-span-2 flex flex-col items-center justify-center p-8 bg-gradient-to-br from-teal-900/40 to-slate-900">
-            <p className="text-slate-400 uppercase tracking-widest text-sm mb-4">Now Serving</p>
-            {data.currentSerial != null ? (
-              <>
-                <div className="text-[12rem] font-black leading-none text-teal-400 drop-shadow-lg">
-                  {data.currentSerial}
+          {/* Now Serving / Break */}
+          <div className={`lg:col-span-2 flex flex-col items-center justify-center p-8 ${isOnBreak ? "bg-gradient-to-br from-amber-900/40 to-slate-900" : "bg-gradient-to-br from-teal-900/40 to-slate-900"}`}>
+            {isOnBreak ? (
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-4 mb-6">
+                  <Coffee className="h-16 w-16 text-amber-400" />
                 </div>
-                <div className="mt-6 text-center">
-                  <p className="text-3xl font-bold">{data.currentPatientName}</p>
+                <p className="text-amber-400 uppercase tracking-widest text-sm mb-3">Doctor on Break</p>
+                <div className="text-6xl font-black text-amber-400 mb-4">
+                  {breakMins > 0 ? `${breakMins}m ${String(breakSecs).padStart(2, "0")}s` : `${breakSecs}s`}
+                </div>
+                <div className="flex items-center justify-center gap-2 text-amber-200 text-xl mb-2">
+                  <Clock className="h-5 w-5" />
+                  <span>Estimated return: {fmt12(breakUntilDate!)}</span>
                 </div>
                 {data.doctorName && (
                   <div className="mt-8 px-6 py-3 bg-slate-800 rounded-full text-sm text-slate-300">
                     {data.doctorName}
                   </div>
                 )}
-              </>
-            ) : (
-              <div className="text-center text-slate-500">
-                <div className="text-8xl font-black text-slate-700">—</div>
-                <p className="text-2xl mt-4">No patient currently</p>
+                <p className="text-slate-500 text-sm mt-6">Please wait — the doctor will return shortly</p>
               </div>
+            ) : (
+              <>
+                <p className="text-slate-400 uppercase tracking-widest text-sm mb-4">Now Serving</p>
+                {data.currentSerial != null ? (
+                  <>
+                    <div className="text-[12rem] font-black leading-none text-teal-400 drop-shadow-lg">
+                      {data.currentSerial}
+                    </div>
+                    <div className="mt-6 text-center">
+                      <p className="text-3xl font-bold">{data.currentPatientName}</p>
+                    </div>
+                    {data.doctorName && (
+                      <div className="mt-8 px-6 py-3 bg-slate-800 rounded-full text-sm text-slate-300">
+                        {data.doctorName}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-center text-slate-500">
+                    <div className="text-8xl font-black text-slate-700">—</div>
+                    <p className="text-2xl mt-4">No patient currently</p>
+                  </div>
+                )}
+              </>
             )}
           </div>
 

@@ -13,7 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Stethoscope, MapPin, Clock, Star, GraduationCap, Phone, Calendar, CheckCircle2, AlertTriangle, Globe, Wifi, ShieldCheck, Video, Zap } from "lucide-react";
+import { Stethoscope, MapPin, Clock, Star, GraduationCap, Phone, Calendar, CheckCircle2, AlertTriangle, Globe, Wifi, ShieldCheck, Video, Zap, UmbrellaOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 function OnlineStatusDot({ status }: { status: string | null }) {
@@ -170,6 +170,14 @@ export default function DoctorDetailPage() {
                       {doctor.specialtyName && <Badge variant="outline">{doctor.specialtyName}</Badge>}
                       {doctor.onlineConsultationAvailable && <Badge className="bg-green-50 text-green-700 border-green-200 gap-1"><Video className="h-3 w-3" />Online Consultation</Badge>}
                       {doctor.emergencyAvailable && <Badge className="bg-red-50 text-red-700 border-red-200 gap-1"><Zap className="h-3 w-3" />Emergency</Badge>}
+                      {isOnVacation && (() => {
+                        const vac = activeNotices.find(n => n.type === "vacation" || n.type === "emergency_unavailable");
+                        return (
+                          <Badge className="bg-orange-100 text-orange-700 border-orange-300 gap-1">
+                            🏖️ Vacation{vac?.fromDate && vac?.toDate ? `: ${vac.fromDate} → ${vac.toDate}` : ""}
+                          </Badge>
+                        );
+                      })()}
                     </div>
                     {reviewData && reviewData.total > 0 && (
                       <div className="flex items-center gap-2 mt-2">
@@ -178,10 +186,24 @@ export default function DoctorDetailPage() {
                       </div>
                     )}
                   </div>
-                  <Button size="lg" onClick={() => setShowForm(true)} disabled={isOnVacation} className="shrink-0">
-                    <Calendar className="mr-2 h-4 w-4" />
-                    {isOnVacation ? "Unavailable" : "Book Appointment"}
-                  </Button>
+                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    <Button size="lg" onClick={() => setShowForm(true)} disabled={isOnVacation}
+                      title={isOnVacation ? "Doctor is currently on vacation" : undefined}>
+                      <Calendar className="mr-2 h-4 w-4" />
+                      {isOnVacation ? "Unavailable" : "Book Appointment"}
+                    </Button>
+                    {isOnVacation && (() => {
+                      const vac = activeNotices.find(n => n.type === "vacation" || n.type === "emergency_unavailable");
+                      return (
+                        <p className="text-xs text-orange-600 flex items-center gap-1">
+                          <UmbrellaOff className="h-3 w-3" />
+                          {vac?.fromDate && vac?.toDate
+                            ? `Unavailable ${vac.fromDate} – ${vac.toDate}`
+                            : "Appointments not available"}
+                        </p>
+                      );
+                    })()}
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm text-muted-foreground">
                   {doctor.chamberAddress && (

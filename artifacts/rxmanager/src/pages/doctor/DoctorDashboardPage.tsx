@@ -44,10 +44,19 @@ export default function DoctorDashboardPage() {
   };
 
   const handleBreak = async (minutes: number) => {
-    await handleStatusChange("busy");
     const end = new Date(Date.now() + minutes * 60 * 1000);
     setBreakEndTime(end);
     setBreakMinLeft(minutes);
+    setUpdatingStatus("busy");
+    try {
+      await updateStatus.mutateAsync({ data: { status: "busy", breakUntil: end.toISOString() } });
+      await queryClient.invalidateQueries({ queryKey: ["doctor", "profile"] });
+      toast({ title: `Break started`, description: `Status set to Busy for ${minutes} min` });
+    } catch {
+      toast({ title: "Failed to start break", variant: "destructive" });
+    } finally {
+      setUpdatingStatus(null);
+    }
     if (breakTimerRef.current) clearInterval(breakTimerRef.current);
     breakTimerRef.current = setInterval(() => {
       const left = Math.ceil((end.getTime() - Date.now()) / 60000);
@@ -59,7 +68,6 @@ export default function DoctorDashboardPage() {
         setBreakMinLeft(left);
       }
     }, 15000);
-    toast({ title: `Break started`, description: `Status set to Busy for ${minutes} min` });
   };
 
   const endBreak = () => {
