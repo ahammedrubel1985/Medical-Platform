@@ -15,3 +15,4 @@ export * from "./logs";
 export * from "./reviews";
 export * from "./availability";
 export * from "./shop";
+export * from "./rx-templates";

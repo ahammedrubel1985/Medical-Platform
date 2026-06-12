@@ -19,6 +19,7 @@ import reviewsRouter from "./reviews";
 import emailSettingsRouter from "./email-settings";
 import availabilityRouter from "./availability";
 import shopRouter from "./shop";
+import rxTemplatesRouter from "./rx-templates";
 
 const router: IRouter = Router();
 
@@ -42,5 +43,6 @@ router.use(reviewsRouter);
 router.use(emailSettingsRouter);
 router.use(availabilityRouter);
 router.use(shopRouter);
+router.use(rxTemplatesRouter);
 
 export default router;

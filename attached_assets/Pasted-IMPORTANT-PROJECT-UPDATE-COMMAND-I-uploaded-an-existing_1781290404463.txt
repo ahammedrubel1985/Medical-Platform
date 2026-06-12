@@ -1,0 +1,436 @@
+IMPORTANT PROJECT UPDATE COMMAND
+
+I uploaded an existing Prescription Manager Pro software / codebase and screenshot reference.
+
+Your first task is to FULLY READ and INSPECT the uploaded existing Prescription Manager Pro project before making any change.
+
+Do not guess.
+Do not recreate a new prescription UI.
+Do not partially copy.
+Do not miss any existing feature.
+
+The uploaded Prescription Manager Pro is the source of truth for the prescription module.
+
+You must copy/integrate the same:
+
+* Design
+* Layout
+* Templates
+* Bangla labels
+* Medicine input workflow
+* Dose buttons
+* Duration buttons
+* Timing buttons
+* Advice section
+* Treatment note
+* Patient side panel
+* Template right panel
+* Save/Print workflow
+* Preview workflow
+
+Replace the current prescription module with the uploaded existing Prescription Manager Pro module exactly, then add the missing upgrades below.
+
+====================================
+
+1. PRESCRIPTION MODULE REPLACEMENT
+   ====================================
+
+Replace the current New Prescription page with the uploaded existing Prescription Manager Pro interface.
+
+It must look and work like the uploaded screenshot.
+
+Keep:
+
+* Patient information left panel
+* Chief complaint
+* O/E
+* Investigation
+* Drug history
+* Medicine add section
+* Dose buttons
+* Duration buttons
+* Timing buttons
+* Advice
+* Treatment note
+* Right side templates
+* Header edit
+* Page setup
+* Preview
+* Save & Print
+* Save only
+
+Do not show the big doctor portal left sidebar inside the prescription writing page.
+
+Only keep a small top navigation with:
+
+* Dashboard button
+* Save
+* Preview
+* Print
+* Language switch
+* Theme switch
+
+Doctor can return to dashboard by clicking Dashboard.
+
+====================================
+2. MEDICINE AUTOCOMPLETE FIX
+============================
+
+Medicine suggestion must work properly.
+
+When doctor types 1 or 2 letters in medicine/brand name field, show realtime medicine suggestions.
+
+Suggestion must include:
+
+* Brand name
+* Generic name
+* Strength / mg
+* Dosage form
+
+It must search from medicine database, not hardcoded demo only.
+
+If medicine database/table does not exist, create one and seed sample medicines.
+
+Example:
+Typing “pa” should show:
+
+* Napa 500mg - Paracetamol
+* Panadol 500mg - Paracetamol
+* Pantoprazole 40mg - Tablet
+
+====================================
+3. CUSTOM TEMPLATE SYSTEM
+=========================
+
+Existing template system must be copied exactly and improved.
+
+Doctor must be able to save custom templates for:
+
+* Dose
+* Duration
+* Meal timing
+* Advice
+* Treatment note
+* Chief complaint
+* O/E
+* Investigation
+* Diagnosis
+* Department wise prescription templates
+
+Add new Dose Template manager.
+
+Doctor can:
+
+* Add new dose template
+* Edit dose template
+* Delete dose template
+* Save favorite template
+* Use template with one click
+
+Examples:
+
+* ১+০+১
+* ১+১+১
+* ০+০+১
+* ১+০+০
+* ১ চামচ দিনে ৩ বার
+
+Bangla should be default, but English can also be used.
+
+====================================
+4. PRESCRIPTION SAVE + EDIT
+===========================
+
+Add working prescription save system.
+
+Doctor can:
+
+* Save prescription
+* Save and print
+* Save as draft
+* Edit old prescription
+* Duplicate old prescription
+* Print old prescription
+
+Saved prescription must be stored permanently.
+
+Saved prescriptions must appear in:
+
+* Patient history
+* All prescriptions page
+* Doctor dashboard recent prescriptions
+
+Doctor can open old prescription later and edit it.
+
+Keep prescription version/history if possible.
+
+====================================
+5. LOAD PATIENT FROM QUEUE / APPOINTMENT
+========================================
+
+Load Patient from Queue / Appointments must work properly.
+
+It must:
+
+* Show today appointments
+* Show today queue patients
+* Search by serial number
+* Search by patient phone
+* Search by patient name
+* Click patient and auto-fill prescription patient info
+* Load assistant-entered vitals and history
+
+When patient is loaded:
+
+* Queue status becomes serving
+* Patient shows as Now Serving in live queue
+
+====================================
+6. SMALL QUEUE CONTROL IN PRESCRIPTION
+======================================
+
+Inside prescription writing page, add a small queue control dashboard.
+
+It should show:
+
+* Current serving patient
+* Next patient
+* Waiting count
+* Queue status
+
+Buttons:
+
+* Next Patient
+* Seen
+* Skip
+* Recall
+* Short Break
+
+After doctor saves prescription, doctor can click Next Patient and next patient auto-loads into prescription form.
+
+====================================
+7. DOCTOR ASSISTANT / SUB ADMIN PANEL
+=====================================
+
+Create doctor assistant/sub-admin panel.
+
+Doctor can create assistant account.
+
+Assistant can login and manage only assigned doctor’s work.
+
+Assistant can:
+
+* Manually input offline appointment/serial
+* Add patient to online serial queue
+* Fill patient details
+* See full serial list
+* Update existing serial details
+* Upload old prescription
+* Add vitals and pre-consultation information
+
+Assistant patient fields:
+
+* BP
+* Weight
+* Height
+* Pulse
+* Temperature
+* Hb
+* Sugar
+* Medical history
+* Existing prescription upload
+* Lab report upload
+* Notes
+
+Assistant panel must include settings option.
+
+Doctor can control assistant permission.
+
+====================================
+8. VACATION NOTICE FIX
+======================
+
+Doctor dashboard must have vacation notice system.
+
+Doctor can set:
+
+* Notice title
+* Notice message
+* From date
+* To date
+* From time
+* To time
+
+Doctor profile page must show vacation notice clearly.
+
+During vacation date/time:
+
+* Appointment booking must be disabled
+* Show vacation notice
+* Suggest next available date
+
+Also prepare SMS/email notification architecture for future use.
+
+====================================
+9. DOCTOR PROFILE FIX
+=====================
+
+Doctor cards/homepage currently only show Book Appointment.
+
+Add:
+
+* View Details button
+* Book Appointment button
+
+Doctor detail page must show:
+
+* Passport size doctor photo
+* Full doctor details
+* Degree
+* Department
+* Specialty
+* BMDC/license
+* Chamber
+* Visiting time
+* Vacation notice
+* Online/offline status
+* Appointment form
+
+Passport size photo layout should be clean and professional.
+
+====================================
+10. LANGUAGE SWITCH FIX
+=======================
+
+Language button is currently not working.
+
+Fix Bangla/English language switch.
+
+Rules:
+
+* Bangladesh IP default language Bangla
+* Other country default language English
+* User can manually switch language
+* Save language preference in localStorage
+* Apply language to public website and dashboards
+
+Language button must work everywhere.
+
+====================================
+11. SUBSCRIPTION RULE FIX
+=========================
+
+Doctor registration subscription condition is still wrong.
+
+Update it correctly.
+
+BMDC/license validity subscription rule:
+
+* 1 to 5 years = Free
+* More than 5 years up to 10 years = 500 BDT
+* More than 10 years = 1000 BDT
+
+Apply this rule in:
+
+* Doctor registration
+* Subscription portal
+* Master admin panel
+* Revenue report
+
+Admin can manually mark:
+
+* Paid
+* Unpaid
+* Free
+* Expired
+
+====================================
+12. MASTER ADMIN PANEL CONTROL
+==============================
+
+Master admin panel must control everything.
+
+Add admin controls for:
+
+* Doctors
+* Doctor approval
+* Subscription management
+* Payment status
+* Appointments
+* Queue
+* Prescription records
+* Assistant accounts
+* Vacation notices
+* Medicine database
+* Prescription templates
+* Email API/SMTP settings
+* SMS API future settings
+* Language settings
+* Homepage doctors
+* View detail button visibility
+* Ads/banner spaces
+* Reports
+
+Email/SMS settings:
+
+* SMTP host
+* SMTP port
+* SMTP username
+* SMTP password
+* From email
+* Enable/disable email
+* SMS provider
+* SMS API key placeholder
+* Sender ID
+* SMS template
+
+No paid SMS API now.
+Just keep configuration option for future connection.
+
+====================================
+13. DO NOT BREAK EXISTING FEATURES
+==================================
+
+Do not break:
+
+* Public website
+* Doctor directory
+* Doctor registration
+* Doctor login
+* Appointment system
+* Queue system
+* Doctor profile
+* Admin panel
+* Theme switch
+* Language switch
+* Existing database
+
+If database migration is needed, do it safely.
+
+====================================
+14. TESTING REQUIRED
+====================
+
+After update, test:
+
+1. New Prescription page matches uploaded Prescription Manager Pro design.
+2. Left sidebar is hidden on prescription writing screen.
+3. Dashboard button returns to dashboard.
+4. Medicine autocomplete works from database.
+5. Templates are copied and custom save works.
+6. Dose template add/edit/delete works.
+7. Save prescription works.
+8. Old prescription edit works.
+9. Load patient from queue/appointment works.
+10. Queue status changes to serving.
+11. Assistant can manually add serial and vitals.
+12. Vacation notice appears on profile.
+13. Vacation date blocks appointment.
+14. View Details button appears on doctor card.
+15. Doctor detail page has passport size photo.
+16. Language switch works.
+17. Subscription rule is updated.
+18. Master admin can control all required settings.
+
+FINAL GOAL:
+Integrate my uploaded existing Prescription Manager Pro software fully into this website without missing any existing design, template, or feature, then add the missing upgrades above.
