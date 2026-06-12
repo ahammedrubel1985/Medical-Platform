@@ -57,6 +57,7 @@ interface RxTemplate { id: number; type: string; title: string; content: string;
 interface PatientState {
   name: string; age: string; ageUnit: string; sex: string;
   phone: string; address: string; regNo: string; date: string;
+  bp: string; weight: string; height: string; pulse: string; temp: string;
   cc: string; oe: string; oeMode: "text" | "box";
   ixChips: string[]; ixCustom: string; drugHistory: string;
 }
@@ -67,6 +68,7 @@ const emptyPatient = (): PatientState => ({
   name: "", age: "", ageUnit: "Y", sex: "M",
   phone: "", address: "", regNo: "",
   date: new Date().toLocaleDateString("en-GB").split("/").reverse().join("-"),
+  bp: "", weight: "", height: "", pulse: "", temp: "",
   cc: "", oe: "", oeMode: "text",
   ixChips: [], ixCustom: "", drugHistory: "",
 });
@@ -223,7 +225,7 @@ export default function NewPrescriptionPage() {
   const createRx = useCreatePrescription();
   const today = new Date().toISOString().split("T")[0];
   const { data: queueData, refetch: refetchQ } = useListQueue({ doctorId: doctor?.id ?? 0, date: today });
-  const { data: apptData } = useListAppointments({ date: today, limit: 30 });
+  const { data: apptData } = useListAppointments({ date: today, limit: 100 });
   const callNext = useCallNextPatient();
   const skipMut = useSkipPatient();
   const seenMut = useMarkPatientSeen();
@@ -329,9 +331,27 @@ export default function NewPrescriptionPage() {
 
   const removeMed = (id: string) => setMedicines(m => m.filter(x => x.id !== id));
 
+  // ── Apply vitals from an appointment record onto patient state
+  const applyApptVitals = (appt: Partial<(typeof allAppts)[0]> | undefined) => {
+    if (!appt) return;
+    setPatient(p => ({
+      ...p,
+      age: appt.patientAge != null ? String(appt.patientAge) : p.age,
+      sex: appt.patientGender === "Male" ? "M" : appt.patientGender === "Female" ? "F" : appt.patientGender ? "O" : p.sex,
+      bp: appt.bp ?? p.bp,
+      pulse: appt.pulse ?? p.pulse,
+      temp: appt.temp ?? p.temp,
+      weight: appt.weight ?? p.weight,
+      height: appt.height ?? p.height,
+      cc: appt.complaint ? (p.cc ? p.cc : appt.complaint) : p.cc,
+    }));
+  };
+
   // ── Load patient from queue
   const loadFromQueue = async (entry: (typeof allQueue)[0]) => {
     setPatient(p => ({ ...p, name: entry.patientName ?? p.name, phone: entry.patientPhone ?? p.phone }));
+    const matchedAppt = allAppts.find(a => a.id === entry.appointmentId);
+    applyApptVitals(matchedAppt);
     setShowLoadPatient(false);
     if (entry.status === "waiting") {
       try { await serveMut.mutateAsync({ id: entry.id }); refetchQ(); } catch {}
@@ -341,6 +361,7 @@ export default function NewPrescriptionPage() {
 
   const loadFromAppt = (appt: (typeof allAppts)[0]) => {
     setPatient(p => ({ ...p, name: appt.patientName ?? p.name, phone: appt.patientPhone ?? p.phone }));
+    applyApptVitals(appt);
     setShowLoadPatient(false);
     toast({ title: `${appt.patientName} লোড হয়েছে` });
   };
@@ -404,6 +425,11 @@ export default function NewPrescriptionPage() {
       toast({ title: "কমপক্ষে একটি ওষুধ যোগ করুন", variant: "destructive" }); return;
     }
     const allIx = [...patient.ixChips, ...(patient.ixCustom ? patient.ixCustom.split(",").map(s => s.trim()).filter(Boolean) : [])].join(", ");
+    const vitalsStr = [
+      patient.bp && `BP: ${patient.bp}`,
+      patient.pulse && `Pulse: ${patient.pulse}`,
+      patient.temp && `Temp: ${patient.temp}`,
+    ].filter(Boolean).join("  |  ");
     try {
       const result = await createRx.mutateAsync({
         data: {
@@ -412,6 +438,9 @@ export default function NewPrescriptionPage() {
           patientAge: patient.age ? Number(patient.age) : undefined,
           patientGender: patient.sex === "M" ? "Male" : patient.sex === "F" ? "Female" : "Other",
           patientPhone: patient.phone || undefined,
+          patientWeight: patient.weight || undefined,
+          patientHeight: patient.height || undefined,
+          vitals: vitalsStr || undefined,
           chiefComplaint: patient.cc || undefined,
           examination: patient.oe || undefined,
           diagnosis: diagnosis || undefined,
@@ -594,6 +623,41 @@ export default function NewPrescriptionPage() {
                 <div>
                   <label className="text-[10px] text-muted-foreground font-semibold">তারিখ</label>
                   <Input className="h-6 text-xs mt-0.5" type="date" value={patient.date} onChange={e => setPatient(p => ({ ...p, date: e.target.value }))} />
+                </div>
+              </div>
+
+              <Separator className="my-1" />
+
+              {/* Vitals */}
+              <div>
+                <div className="flex items-center gap-1 mb-0.5">
+                  <Activity className="h-3 w-3 text-teal-700 dark:text-teal-400" />
+                  <label className="text-[10px] font-bold text-teal-700 dark:text-teal-400">VITALS</label>
+                  {(patient.bp || patient.weight || patient.height || patient.pulse || patient.temp) && (
+                    <span className="text-[9px] text-green-600">● assistant</span>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-1">
+                  <div>
+                    <label className="text-[9px] text-muted-foreground">BP (mmHg)</label>
+                    <Input className="h-6 text-xs mt-0.5" placeholder="120/80" value={patient.bp} onChange={e => setPatient(p => ({ ...p, bp: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className="text-[9px] text-muted-foreground">Pulse (bpm)</label>
+                    <Input className="h-6 text-xs mt-0.5" placeholder="72" value={patient.pulse} onChange={e => setPatient(p => ({ ...p, pulse: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className="text-[9px] text-muted-foreground">Temp (°F)</label>
+                    <Input className="h-6 text-xs mt-0.5" placeholder="98.6" value={patient.temp} onChange={e => setPatient(p => ({ ...p, temp: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className="text-[9px] text-muted-foreground">Weight (kg)</label>
+                    <Input className="h-6 text-xs mt-0.5" placeholder="65" value={patient.weight} onChange={e => setPatient(p => ({ ...p, weight: e.target.value }))} />
+                  </div>
+                  <div className="col-span-2">
+                    <label className="text-[9px] text-muted-foreground">Height (cm)</label>
+                    <Input className="h-6 text-xs mt-0.5" placeholder="170" value={patient.height} onChange={e => setPatient(p => ({ ...p, height: e.target.value }))} />
+                  </div>
                 </div>
               </div>
 

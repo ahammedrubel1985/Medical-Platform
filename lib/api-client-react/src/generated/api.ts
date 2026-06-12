@@ -26,6 +26,8 @@ import type {
   AppointmentListResponse,
   AppointmentTrackResponse,
   AppointmentUpdate,
+  Assistant,
+  AssistantInput,
   AuthResponse,
   Banner,
   BannerInput,
@@ -38,6 +40,7 @@ import type {
   Country,
   CountryInput,
   CreateConversationInput,
+  DeleteAssistant200,
   Department,
   DepartmentInput,
   Doctor,
@@ -3371,6 +3374,224 @@ export const useAddToQueue = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAddToQueueMutationOptions(options));
+    }
+
+export const getListAssistantsUrl = () => {
+
+
+
+
+  return `/api/assistants`
+}
+
+/**
+ * @summary List assistant accounts for the logged-in doctor
+ */
+export const listAssistants = async ( options?: RequestInit): Promise<Assistant[]> => {
+
+  return customFetch<Assistant[]>(getListAssistantsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAssistantsQueryKey = () => {
+    return [
+    `/api/assistants`
+    ] as const;
+    }
+
+
+export const getListAssistantsQueryOptions = <TData = Awaited<ReturnType<typeof listAssistants>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAssistants>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAssistantsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAssistants>>> = ({ signal }) => listAssistants({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAssistants>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAssistantsQueryResult = NonNullable<Awaited<ReturnType<typeof listAssistants>>>
+export type ListAssistantsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List assistant accounts for the logged-in doctor
+ */
+
+export function useListAssistants<TData = Awaited<ReturnType<typeof listAssistants>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAssistants>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAssistantsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateAssistantUrl = () => {
+
+
+
+
+  return `/api/assistants`
+}
+
+/**
+ * @summary Create an assistant account (doctor only)
+ */
+export const createAssistant = async (assistantInput: AssistantInput, options?: RequestInit): Promise<Assistant> => {
+
+  return customFetch<Assistant>(getCreateAssistantUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      assistantInput,)
+  }
+);}
+
+
+
+
+export const getCreateAssistantMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAssistant>>, TError,{data: BodyType<AssistantInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAssistant>>, TError,{data: BodyType<AssistantInput>}, TContext> => {
+
+const mutationKey = ['createAssistant'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAssistant>>, {data: BodyType<AssistantInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAssistant(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAssistantMutationResult = NonNullable<Awaited<ReturnType<typeof createAssistant>>>
+    export type CreateAssistantMutationBody = BodyType<AssistantInput>
+    export type CreateAssistantMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create an assistant account (doctor only)
+ */
+export const useCreateAssistant = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAssistant>>, TError,{data: BodyType<AssistantInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAssistant>>,
+        TError,
+        {data: BodyType<AssistantInput>},
+        TContext
+      > => {
+      return useMutation(getCreateAssistantMutationOptions(options));
+    }
+
+export const getDeleteAssistantUrl = (id: number,) => {
+
+
+
+
+  return `/api/assistants/${id}`
+}
+
+/**
+ * @summary Remove an assistant account (doctor only)
+ */
+export const deleteAssistant = async (id: number, options?: RequestInit): Promise<DeleteAssistant200> => {
+
+  return customFetch<DeleteAssistant200>(getDeleteAssistantUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteAssistantMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAssistant>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAssistant>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteAssistant'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAssistant>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAssistant(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAssistantMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAssistant>>>
+
+    export type DeleteAssistantMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Remove an assistant account (doctor only)
+ */
+export const useDeleteAssistant = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAssistant>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAssistant>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteAssistantMutationOptions(options));
     }
 
 export const getListQueueUrl = (params: ListQueueParams,) => {

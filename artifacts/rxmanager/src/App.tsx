@@ -28,6 +28,8 @@ import DoctorNoticesPage from "@/pages/doctor/DoctorNoticesPage";
 import DoctorAvailabilityPage from "@/pages/doctor/DoctorAvailabilityPage";
 import DoctorFriendsPage from "@/pages/doctor/DoctorFriendsPage";
 import DoctorChatPage from "@/pages/doctor/DoctorChatPage";
+import DoctorAssistantsPage from "@/pages/doctor/DoctorAssistantsPage";
+import AssistantDashboardPage from "@/pages/assistant/AssistantDashboardPage";
 import AdminDashboardPage from "@/pages/admin/AdminDashboardPage";
 import AdminDoctorsPage from "@/pages/admin/AdminDoctorsPage";
 import AdminPendingDoctorsPage from "@/pages/admin/AdminPendingDoctorsPage";
@@ -78,7 +80,11 @@ function Router() {
       <Route path="/doctor/friends" component={DoctorFriendsPage} />
       <Route path="/doctor/chat" component={DoctorChatPage} />
       <Route path="/doctor/patients" component={DoctorPatientsPage} />
+      <Route path="/doctor/assistants" component={DoctorAssistantsPage} />
       <Route path="/doctor/profile" component={DoctorProfilePage} />
+
+      {/* Assistant Portal */}
+      <Route path="/assistant/dashboard" component={AssistantDashboardPage} />
 
       {/* Admin Panel */}
       <Route path="/admin/dashboard" component={AdminDashboardPage} />

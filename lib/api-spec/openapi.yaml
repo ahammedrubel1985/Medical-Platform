@@ -21,6 +21,8 @@ tags:
     description: Doctor operations
   - name: appointments
     description: Appointment operations
+  - name: assistants
+    description: Doctor assistant account operations
   - name: queue
     description: Smart Queue operations
   - name: prescriptions
@@ -913,6 +915,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/QueueEntry"
+
+  # ---- ASSISTANTS ----
+  /assistants:
+    get:
+      operationId: listAssistants
+      tags: [assistants]
+      summary: List assistant accounts for the logged-in doctor
+      responses:
+        "200":
+          description: List of assistants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assistant"
+    post:
+      operationId: createAssistant
+      tags: [assistants]
+      summary: Create an assistant account (doctor only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantInput"
+      responses:
+        "201":
+          description: Assistant created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assistant"
+  /assistants/{id}:
+    delete:
+      operationId: deleteAssistant
+      tags: [assistants]
+      summary: Remove an assistant account (doctor only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
 
   # ---- QUEUE ----
   /queue:
@@ -2179,7 +2235,7 @@ components:
           type: ["string", "null"]
         role:
           type: string
-          enum: [admin, doctor, receptionist, patient]
+          enum: [admin, doctor, receptionist, patient, assistant]
         doctorId:
           type: ["integer", "null"]
         createdAt:
@@ -2450,6 +2506,18 @@ components:
           type: ["string", "null"]
         complaint:
           type: ["string", "null"]
+        bp:
+          type: ["string", "null"]
+        pulse:
+          type: ["string", "null"]
+        temp:
+          type: ["string", "null"]
+        weight:
+          type: ["string", "null"]
+        height:
+          type: ["string", "null"]
+        bookingSource:
+          type: ["string", "null"]
         appointmentDate:
           type: string
         appointmentTime:
@@ -2495,6 +2563,18 @@ components:
           type: string
         patientEmail:
           type: string
+        bp:
+          type: string
+        pulse:
+          type: string
+        temp:
+          type: string
+        weight:
+          type: string
+        height:
+          type: string
+        bookingSource:
+          type: string
         appointmentDate:
           type: string
         appointmentTime:
@@ -2508,6 +2588,44 @@ components:
         appointmentDate:
           type: string
         appointmentTime:
+          type: string
+        bp:
+          type: string
+        pulse:
+          type: string
+        temp:
+          type: string
+        weight:
+          type: string
+        height:
+          type: string
+        complaint:
+          type: string
+
+    Assistant:
+      type: object
+      required: [id, name, email, doctorId]
+      properties:
+        id:
+          type: integer
+        name:
+          type: ["string", "null"]
+        email:
+          type: string
+        doctorId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    AssistantInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
           type: string
 
     AppointmentTrackResponse:

@@ -1,9 +1,21 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, appointmentsTable, queueEntriesTable, doctorsTable, emailLogsTable, smsLogsTable } from "@workspace/db";
+import { db, appointmentsTable, queueEntriesTable, doctorsTable, emailLogsTable, smsLogsTable, usersTable } from "@workspace/db";
 import crypto from "crypto";
 
 const router: IRouter = Router();
+
+async function getAuthUser(authHeader: string | undefined) {
+  if (!authHeader) return null;
+  try {
+    const decoded = Buffer.from(authHeader.replace("Bearer ", ""), "base64").toString();
+    const [userId] = decoded.split(":");
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    return user ?? null;
+  } catch {
+    return null;
+  }
+}
 
 async function sendAppointmentNotification(appt: typeof appointmentsTable.$inferSelect, doctorName: string, chamberAddress: string | null) {
   const trackingUrl = `${process.env.APP_URL || "https://rxmanager.replit.app"}/track?phone=${encodeURIComponent(appt.patientPhone)}`;
@@ -25,8 +37,19 @@ router.get("/appointments", async (req, res): Promise<void> => {
   const limitNum = Math.min(parseInt(limit), 100);
   const offset = (pageNum - 1) * limitNum;
 
+  const user = await getAuthUser(req.headers.authorization);
+  if (!user) { res.status(401).json({ error: "Not authenticated" }); return; }
+  // Doctors and assistants are scoped to their own doctor's appointments; admins see all/filtered.
+  let scopedDoctorId = doctorId;
+  if (user.role === "doctor" || user.role === "assistant") {
+    if (!user.doctorId) { res.status(403).json({ error: "No doctor profile linked" }); return; }
+    scopedDoctorId = String(user.doctorId);
+  } else if (user.role !== "admin") {
+    res.status(403).json({ error: "Not authorized" }); return;
+  }
+
   let all = await db.select().from(appointmentsTable);
-  if (doctorId) all = all.filter(a => a.doctorId === parseInt(doctorId));
+  if (scopedDoctorId) all = all.filter(a => a.doctorId === parseInt(scopedDoctorId));
   if (date) all = all.filter(a => a.appointmentDate === date);
   if (status) all = all.filter(a => a.status === status);
 
@@ -41,7 +64,7 @@ router.get("/appointments", async (req, res): Promise<void> => {
 });
 
 router.post("/appointments", async (req, res): Promise<void> => {
-  const { doctorId, patientName, patientPhone, patientEmail, patientAge, patientGender, complaint, appointmentDate, appointmentTime } = req.body;
+  const { doctorId, patientName, patientPhone, patientEmail, patientAge, patientGender, complaint, appointmentDate, appointmentTime, bp, pulse, temp, weight, height, bookingSource } = req.body;
   if (!doctorId || !patientName || !patientPhone || !appointmentDate) {
     res.status(400).json({ error: "Required fields missing" });
     return;
@@ -55,7 +78,11 @@ router.post("/appointments", async (req, res): Promise<void> => {
   const [appt] = await db.insert(appointmentsTable).values({
     doctorId: parseInt(doctorId), patientName, patientPhone, patientEmail,
     patientAge: patientAge ? parseInt(patientAge) : null,
-    patientGender, complaint, appointmentDate, appointmentTime, serialNo, status: "pending", trackingToken,
+    patientGender, complaint,
+    bp: bp || null, pulse: pulse || null, temp: temp || null,
+    weight: weight || null, height: height || null,
+    bookingSource: bookingSource || "online",
+    appointmentDate, appointmentTime, serialNo, status: "pending", trackingToken,
   }).returning();
 
   const today = new Date().toISOString().split("T")[0];
@@ -102,19 +129,43 @@ router.get("/appointments/track", async (req, res): Promise<void> => {
 
 router.get("/appointments/:id", async (req, res): Promise<void> => {
   const id = parseInt(req.params.id);
+  const user = await getAuthUser(req.headers.authorization);
+  if (!user) { res.status(401).json({ error: "Not authenticated" }); return; }
   const [appt] = await db.select().from(appointmentsTable).where(eq(appointmentsTable.id, id));
   if (!appt) { res.status(404).json({ error: "Not found" }); return; }
+  if ((user.role === "doctor" || user.role === "assistant") && appt.doctorId !== user.doctorId) {
+    res.status(404).json({ error: "Not found" }); return;
+  }
+  if (user.role !== "doctor" && user.role !== "assistant" && user.role !== "admin") {
+    res.status(403).json({ error: "Not authorized" }); return;
+  }
   const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, appt.doctorId));
   res.json({ ...appt, doctorName: doc?.name ?? null, createdAt: appt.createdAt.toISOString() });
 });
 
 router.patch("/appointments/:id", async (req, res): Promise<void> => {
   const id = parseInt(req.params.id);
-  const { status, appointmentDate, appointmentTime } = req.body;
+  const user = await getAuthUser(req.headers.authorization);
+  if (!user) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const [target] = await db.select().from(appointmentsTable).where(eq(appointmentsTable.id, id));
+  if (!target) { res.status(404).json({ error: "Not found" }); return; }
+  if ((user.role === "doctor" || user.role === "assistant") && target.doctorId !== user.doctorId) {
+    res.status(404).json({ error: "Not found" }); return;
+  }
+  if (user.role !== "doctor" && user.role !== "assistant" && user.role !== "admin") {
+    res.status(403).json({ error: "Not authorized" }); return;
+  }
+  const { status, appointmentDate, appointmentTime, bp, pulse, temp, weight, height, complaint } = req.body;
   const updates: Record<string, unknown> = {};
   if (status !== undefined) updates.status = status;
   if (appointmentDate !== undefined) updates.appointmentDate = appointmentDate;
   if (appointmentTime !== undefined) updates.appointmentTime = appointmentTime;
+  if (bp !== undefined) updates.bp = bp;
+  if (pulse !== undefined) updates.pulse = pulse;
+  if (temp !== undefined) updates.temp = temp;
+  if (weight !== undefined) updates.weight = weight;
+  if (height !== undefined) updates.height = height;
+  if (complaint !== undefined) updates.complaint = complaint;
   const [appt] = await db.update(appointmentsTable).set(updates).where(eq(appointmentsTable.id, id)).returning();
   if (!appt) { res.status(404).json({ error: "Not found" }); return; }
   const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, appt.doctorId));

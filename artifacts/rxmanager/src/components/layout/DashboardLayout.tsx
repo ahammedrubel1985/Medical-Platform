@@ -39,7 +39,7 @@ function LanguageToggleButton() {
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  role: "doctor" | "admin";
+  role: "doctor" | "admin" | "assistant";
   hideSidebar?: boolean;
 }
 
@@ -104,7 +104,12 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
     { name: "Friends", href: "/doctor/friends", icon: UserCheck },
     { name: "Messages", href: "/doctor/chat", icon: MessageSquare },
     { name: "Patients", href: "/doctor/patients", icon: Users },
+    { name: "Assistants", href: "/doctor/assistants", icon: UserCheck },
     { name: "My Profile", href: "/doctor/profile", icon: Settings },
+  ];
+
+  const assistantNavItems = [
+    { name: "Bookings", href: "/assistant/dashboard", icon: Calendar },
   ];
 
   const adminNavItems = [
@@ -123,7 +128,9 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
     { name: "Settings", href: "/admin/settings", icon: Settings },
   ];
 
-  const navItems = role === "doctor" ? doctorNavItems : adminNavItems;
+  const navItems = role === "doctor" ? doctorNavItems : role === "assistant" ? assistantNavItems : adminNavItems;
+  const portalTitle = role === "admin" ? "Admin Panel" : role === "assistant" ? "Assistant Portal" : "Doctor Portal";
+  const shortTitle = role === "admin" ? "Admin" : role === "assistant" ? "Assistant" : "Doctor";
   const unreadCount = notifData?.unreadCount ?? 0;
 
   const handleMarkAllRead = async () => {
@@ -138,7 +145,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
         <div className="flex h-14 items-center border-b px-6">
           <Link href="/" className="flex items-center gap-2 text-sidebar-foreground">
             <Stethoscope className="h-6 w-6 text-primary" />
-            <span className="font-bold">{role === "admin" ? "Admin Panel" : "Doctor Portal"}</span>
+            <span className="font-bold">{portalTitle}</span>
           </Link>
         </div>
         <ScrollArea className="flex-1 py-4">
@@ -187,7 +194,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
               <Menu className="h-5 w-5" />
             </Button>
             <Stethoscope className="h-5 w-5 text-primary" />
-            <span className="font-semibold">{role === "admin" ? "Admin" : "Doctor"}</span>
+            <span className="font-semibold">{shortTitle}</span>
           </div>
           <div className="hidden md:block" />
           {/* Language Toggle */}
@@ -243,7 +250,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
               <div className="flex h-14 items-center border-b px-6">
                 <span className="font-bold flex items-center gap-2">
                   <Stethoscope className="h-5 w-5 text-primary" />
-                  {role === "admin" ? "Admin Panel" : "Doctor Portal"}
+                  {portalTitle}
                 </span>
               </div>
               <ScrollArea className="h-[calc(100vh-8rem)] py-4">

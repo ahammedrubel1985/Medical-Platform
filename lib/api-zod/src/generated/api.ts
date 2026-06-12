@@ -29,7 +29,7 @@ export const LoginResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "name": zod.string().nullish(),
-  "role": zod.enum(['admin', 'doctor', 'receptionist', 'patient']),
+  "role": zod.enum(['admin', 'doctor', 'receptionist', 'patient', 'assistant']),
   "doctorId": zod.number().nullish(),
   "createdAt": zod.string().optional()
 }),
@@ -52,7 +52,7 @@ export const GetMeResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "name": zod.string().nullish(),
-  "role": zod.enum(['admin', 'doctor', 'receptionist', 'patient']),
+  "role": zod.enum(['admin', 'doctor', 'receptionist', 'patient', 'assistant']),
   "doctorId": zod.number().nullish(),
   "createdAt": zod.string().optional()
 })
@@ -973,6 +973,12 @@ export const ListAppointmentsResponse = zod.object({
   "patientAge": zod.number().nullish(),
   "patientGender": zod.string().nullish(),
   "complaint": zod.string().nullish(),
+  "bp": zod.string().nullish(),
+  "pulse": zod.string().nullish(),
+  "temp": zod.string().nullish(),
+  "weight": zod.string().nullish(),
+  "height": zod.string().nullish(),
+  "bookingSource": zod.string().nullish(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().nullish(),
   "serialNo": zod.number(),
@@ -996,6 +1002,12 @@ export const CreateAppointmentBody = zod.object({
   "patientGender": zod.string().optional(),
   "complaint": zod.string().optional(),
   "patientEmail": zod.string().optional(),
+  "bp": zod.string().optional(),
+  "pulse": zod.string().optional(),
+  "temp": zod.string().optional(),
+  "weight": zod.string().optional(),
+  "height": zod.string().optional(),
+  "bookingSource": zod.string().optional(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().optional()
 })
@@ -1017,6 +1029,12 @@ export const GetAppointmentResponse = zod.object({
   "patientAge": zod.number().nullish(),
   "patientGender": zod.string().nullish(),
   "complaint": zod.string().nullish(),
+  "bp": zod.string().nullish(),
+  "pulse": zod.string().nullish(),
+  "temp": zod.string().nullish(),
+  "weight": zod.string().nullish(),
+  "height": zod.string().nullish(),
+  "bookingSource": zod.string().nullish(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().nullish(),
   "serialNo": zod.number(),
@@ -1035,7 +1053,13 @@ export const UpdateAppointmentParams = zod.object({
 export const UpdateAppointmentBody = zod.object({
   "status": zod.string().optional(),
   "appointmentDate": zod.string().optional(),
-  "appointmentTime": zod.string().optional()
+  "appointmentTime": zod.string().optional(),
+  "bp": zod.string().optional(),
+  "pulse": zod.string().optional(),
+  "temp": zod.string().optional(),
+  "weight": zod.string().optional(),
+  "height": zod.string().optional(),
+  "complaint": zod.string().optional()
 })
 
 export const UpdateAppointmentResponse = zod.object({
@@ -1047,6 +1071,12 @@ export const UpdateAppointmentResponse = zod.object({
   "patientAge": zod.number().nullish(),
   "patientGender": zod.string().nullish(),
   "complaint": zod.string().nullish(),
+  "bp": zod.string().nullish(),
+  "pulse": zod.string().nullish(),
+  "temp": zod.string().nullish(),
+  "weight": zod.string().nullish(),
+  "height": zod.string().nullish(),
+  "bookingSource": zod.string().nullish(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().nullish(),
   "serialNo": zod.number(),
@@ -1081,6 +1111,41 @@ export const TrackAppointmentResponse = zod.object({
  */
 export const AddToQueueParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List assistant accounts for the logged-in doctor
+ */
+export const ListAssistantsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string().nullable(),
+  "email": zod.string(),
+  "doctorId": zod.number().nullable(),
+  "createdAt": zod.string().optional()
+})
+export const ListAssistantsResponse = zod.array(ListAssistantsResponseItem)
+
+
+/**
+ * @summary Create an assistant account (doctor only)
+ */
+export const CreateAssistantBody = zod.object({
+  "name": zod.string(),
+  "email": zod.string(),
+  "password": zod.string()
+})
+
+
+/**
+ * @summary Remove an assistant account (doctor only)
+ */
+export const DeleteAssistantParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteAssistantResponse = zod.object({
+  "success": zod.boolean().optional()
 })
 
 

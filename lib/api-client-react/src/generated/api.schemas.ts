@@ -122,6 +122,7 @@ export const UserRole = {
   doctor: 'doctor',
   receptionist: 'receptionist',
   patient: 'patient',
+  assistant: 'assistant',
 } as const;
 
 export interface User {
@@ -339,6 +340,18 @@ export interface Appointment {
   patientGender?: string | null;
   /** @nullable */
   complaint?: string | null;
+  /** @nullable */
+  bp?: string | null;
+  /** @nullable */
+  pulse?: string | null;
+  /** @nullable */
+  temp?: string | null;
+  /** @nullable */
+  weight?: string | null;
+  /** @nullable */
+  height?: string | null;
+  /** @nullable */
+  bookingSource?: string | null;
   appointmentDate: string;
   /** @nullable */
   appointmentTime?: string | null;
@@ -362,6 +375,12 @@ export interface AppointmentInput {
   patientGender?: string;
   complaint?: string;
   patientEmail?: string;
+  bp?: string;
+  pulse?: string;
+  temp?: string;
+  weight?: string;
+  height?: string;
+  bookingSource?: string;
   appointmentDate: string;
   appointmentTime?: string;
 }
@@ -370,6 +389,28 @@ export interface AppointmentUpdate {
   status?: string;
   appointmentDate?: string;
   appointmentTime?: string;
+  bp?: string;
+  pulse?: string;
+  temp?: string;
+  weight?: string;
+  height?: string;
+  complaint?: string;
+}
+
+export interface Assistant {
+  id: number;
+  /** @nullable */
+  name: string | null;
+  email: string;
+  /** @nullable */
+  doctorId: number | null;
+  createdAt?: string;
+}
+
+export interface AssistantInput {
+  name: string;
+  email: string;
+  password: string;
 }
 
 export interface AppointmentTrackItem {
@@ -913,6 +954,10 @@ limit?: number;
 export type TrackAppointmentParams = {
 phone: string;
 doctorId?: number;
+};
+
+export type DeleteAssistant200 = {
+  success?: boolean;
 };
 
 export type ListQueueParams = {

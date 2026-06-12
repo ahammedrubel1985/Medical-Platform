@@ -46,6 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLocation("/admin/dashboard");
       } else if (result.user.role === "doctor") {
         setLocation("/doctor/dashboard");
+      } else if (result.user.role === "assistant") {
+        setLocation("/assistant/dashboard");
       } else {
         setLocation("/");
       }

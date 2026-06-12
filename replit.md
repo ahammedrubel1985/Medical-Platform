@@ -38,6 +38,8 @@ A full-stack medical platform for Bangladesh — doctor directory, appointment b
 - **Simple token auth**: Token = base64(userId:role:timestamp), stored in localStorage, attached via `setAuthTokenGetter` in main.tsx
 - **Subscription fee structure**: BMDC ≤3 years → free, 4–6 years → ৳500, >6 years → ৳1000
 - **Queue management**: Doctors manage their own live queue; TV display page at `/queue-display?doctorId=N`
+- **Doctor↔user link**: A doctor user is linked to its profile via `users.doctorId → doctors.id` (set during `/doctor-register`). Seeded test doctors must have this set manually or the doctor portal / assistants break.
+- **Assistant sub-admin**: Doctors create assistant accounts (`role: "assistant"`, `users.doctorId` = doctor's profile id). Assistants are scoped to that doctor's bookings, can add offline/walk-in appointments, and record vitals (BP/pulse/temp/weight/height) that auto-fill into the doctor's prescription.
 - **Bangladesh-focused**: BDT (৳) currency, BMDC doctor verification, BD districts for locations
 
 ## Product
@@ -51,6 +53,7 @@ A full-stack medical platform for Bangladesh — doctor directory, appointment b
 
 - Admin: `admin@rxmanager.com` / `admin123`
 - Doctor: `amir@example.com` / `doctor123`
+- Assistant: `assistant@rxmanager.com` / `assist123` (scoped to Dr. Amir Hossain)
 
 ## User preferences
 
