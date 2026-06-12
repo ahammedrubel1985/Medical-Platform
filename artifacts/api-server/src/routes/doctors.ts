@@ -5,8 +5,8 @@ import { db, doctorsTable, usersTable, departmentsTable, specialtiesTable, locat
 const router: IRouter = Router();
 
 function calcSubscriptionFee(years: number): number {
-  if (years <= 3) return 0;
-  if (years <= 6) return 500;
+  if (years <= 5) return 0;
+  if (years <= 10) return 500;
   return 1000;
 }
 

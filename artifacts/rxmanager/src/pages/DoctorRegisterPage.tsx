@@ -14,9 +14,9 @@ import { CheckCircle2, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 function calcSubscriptionFee(years: number): { fee: number; label: string } {
-  if (years <= 3) return { fee: 0, label: "Free (≤3 years BMDC)" };
-  if (years <= 6) return { fee: 500, label: "৳500 (4–6 years BMDC)" };
-  return { fee: 1000, label: "৳1000 (>6 years BMDC)" };
+  if (years <= 5) return { fee: 0, label: "Free (1–5 years BMDC)" };
+  if (years <= 10) return { fee: 500, label: "৳500 (6–10 years BMDC)" };
+  return { fee: 1000, label: "৳1000 (>10 years BMDC)" };
 }
 
 export default function DoctorRegisterPage() {

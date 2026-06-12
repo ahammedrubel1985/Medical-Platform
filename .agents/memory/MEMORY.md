@@ -1,3 +1,5 @@
 - [Generated type shapes](generated-type-shapes.md) — critical data shape facts for hooks in this project; check before writing new pages
 - [Query options pattern](query-options-pattern.md) — TanStack Query v5 with orval requires queryKey in every query option object
 - [Shop + Theme architecture](shop-theme-arch.md) — shop tables, auth middleware pattern, ThemeContext + dark/light setup
+- [Subscription fee thresholds](subscription-fee.md) — backend + frontend both use ≤5yr=free, ≤10yr=৳500, >10yr=৳1000 (NOT ≤3/≤6)
+- [LanguageContext pattern](language-context.md) — en/bn toggle in localStorage `rxm_lang`; use key-lookup tables, not full i18n rewrites; useListQueue takes NO second options arg

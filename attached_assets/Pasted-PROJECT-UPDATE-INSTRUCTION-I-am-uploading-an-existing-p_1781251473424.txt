@@ -1,0 +1,516 @@
+PROJECT UPDATE INSTRUCTION
+
+I am uploading an existing project which is already about 80% complete.
+
+IMPORTANT:
+
+Do NOT rebuild the project from scratch.
+
+First inspect the complete existing codebase, database schema, routes, dashboards, components, APIs, UI structure, and current functionality.
+
+Then keep all working features unchanged and professionally upgrade the platform by implementing the missing requirements below.
+
+The platform is an international Doctor Directory + Appointment System + Prescription Management Software + Queue Management Platform + Doctor Network.
+
+================================================
+LANGUAGE SYSTEM
+
+Implement multilingual support.
+
+Language options:
+
+1. Bangla
+2. English
+
+Rules:
+
+- If user IP location is Bangladesh:
+  Default language = Bangla
+
+- If user IP location is outside Bangladesh:
+  Default language = English
+
+Add language switcher:
+
+বাংলা | English
+
+Save selected language in local storage.
+
+User can manually switch language anytime.
+
+All public pages, doctor profiles, appointments, queue pages and dashboards must support multilingual content.
+
+================================================
+PRESCRIPTION MANAGEMENT FIXES
+
+The current prescription software is incomplete.
+
+Implement the following:
+
+1. Patient Auto Load
+
+When doctor opens prescription page:
+
+- Patient should automatically load from:
+  
+  - Queue
+  - Appointment list
+  - Patient list
+
+- Search by:
+  
+  - Serial number
+  - Phone
+  - Name
+
+- Loading a patient should automatically fill patient information.
+
+2. Queue Integration
+
+When doctor opens a patient from queue:
+
+- That patient becomes Now Serving
+- Queue status updates automatically
+
+3. Prescription Save
+
+Add proper:
+
+- Save Prescription
+- Update Prescription
+- Draft Save
+- Print Prescription
+
+Saved prescriptions must appear in:
+
+- Patient history
+- Previous prescriptions
+- Doctor dashboard
+
+4. Medicine Autocomplete
+
+Fix medicine suggestion system.
+
+Doctor types 1-2 letters.
+
+System must instantly suggest:
+
+- Brand name
+- Generic name
+- Strength
+- Dosage form
+
+Example:
+
+pa
+
+Should show:
+
+Napa 500mg
+Panadol 500mg
+Pantoprazole 40mg
+
+5. Bangla Prescription Templates
+
+Default prescription fields should be Bangla.
+
+Examples:
+
+Dose
+Duration
+Meal Time
+Advice
+
+Use Bangla defaults.
+
+Examples:
+
+খাওয়ার আগে
+খাওয়ার পরে
+সকালে
+রাতে
+
+Doctor can customize templates.
+
+Create Department-wise templates:
+
+- Medicine
+- Cardiology
+- Neurology
+- Gynecology
+- Pediatrics
+- Surgery
+- Orthopedics
+- ENT
+- Dermatology
+- Psychiatry
+
+Doctors can create unlimited custom templates similar to Next.js style reusable templates.
+
+================================================
+QUEUE MANAGEMENT FIXES
+
+Create two queue systems.
+
+A. Integrated Queue
+
+Inside prescription software add a small floating queue dashboard.
+
+Display:
+
+- Current serving patient
+- Waiting count
+- Next patient
+
+Buttons:
+
+- Next Patient
+- Skip
+- Recall
+- Mark Seen
+
+After prescription is completed doctor can directly load next patient without leaving prescription page.
+
+B. Standalone Queue System
+
+Create a complete separate queue dashboard.
+
+Doctors who do not use prescription software should still be able to use queue system independently.
+
+================================================
+LIVE STATUS
+
+Add:
+
+Start Live
+
+End Day
+
+When doctor clicks Start Live:
+
+- Doctor becomes available
+- Queue starts
+
+When doctor clicks End Day:
+
+- Queue closes
+- Status changes
+
+Display status in:
+
+- Queue display screen
+- Doctor profile
+- Doctor dashboard
+
+================================================
+BREAK SYSTEM
+
+Add break dropdown.
+
+Options:
+
+- 5 Minutes
+- 10 Minutes
+- 20 Minutes
+- 30 Minutes
+- 1 Hour
+
+When selected:
+
+Queue display shows:
+
+Doctor is on break.
+Expected return in X minutes.
+
+================================================
+DOCTOR PROFILE FIXES
+
+Current profile page only has:
+
+Book Appointment
+
+Add:
+
+- View Full Doctor Details
+- Book Appointment
+
+Profile must show:
+
+- Online/Offline status
+- Vacation notice
+- Visiting hours
+- Experience
+- Degree
+- BMDC/License info
+- Chamber information
+
+================================================
+VACATION NOTICE
+
+Doctor dashboard must include:
+
+Vacation Notice Manager
+
+Fields:
+
+- Title
+- Message
+- From Date
+- To Date
+
+Display notice prominently on profile page.
+
+If appointment date falls within vacation period:
+
+- Disable booking
+- Show notice
+- Suggest next available date
+
+================================================
+DOCTOR ASSISTANT PANEL
+
+Create sub-admin / assistant role.
+
+Doctor can create assistants.
+
+Assistant can:
+
+- Login
+- Manage appointments
+- Manage queue
+- Add manual serials
+- Update patient information
+- Upload previous prescription
+- Enter:
+
+BP
+Height
+Weight
+Medical History
+Notes
+
+Assistant can access settings allowed by doctor.
+
+================================================
+PATIENT PRE-CONSULTATION DATA
+
+Assistant should be able to save:
+
+- BP
+- Height
+- Weight
+- Pulse
+- Temperature
+- Medical History
+- Existing Prescription Upload
+- Lab Reports
+- Notes
+
+Doctor should see these inside prescription screen.
+
+================================================
+SUBSCRIPTION SYSTEM CORRECTION
+
+Update subscription rules.
+
+Old rule is incorrect.
+
+Correct rule:
+
+1–5 years validity:
+FREE
+
+More than 5 years up to 10 years:
+500 BDT
+
+More than 10 years:
+1000 BDT
+
+Admin panel must manage:
+
+- Validity
+- Payment
+- Renewal
+- Expiry
+- Revenue
+
+================================================
+DOCTOR NETWORK
+
+Keep and improve:
+
+- Friend Request
+- Accept
+- Reject
+- Notification
+- Doctor Chat
+
+Chat supports:
+
+- Text
+- Image
+- File
+
+Maximum file size:
+
+5 MB
+
+================================================
+DATA MIGRATION CENTER
+
+Create a professional migration center.
+
+Purpose:
+
+Allow doctors to migrate from old software.
+
+Support:
+
+- CSV
+- Excel
+- PDF
+- JPG
+- PNG
+- SQL backup
+- SQLite backup
+- Custom backup files
+
+Migration Wizard:
+
+Step 1
+Select data type
+
+Step 2
+Upload file
+
+Step 3
+Column mapping
+
+Step 4
+Preview
+
+Step 5
+Duplicate detection
+
+Step 6
+Import
+
+Step 7
+Report
+
+Support:
+
+- Patient Import
+- Medicine Import
+- Appointment Import
+- Prescription Archive Import
+
+If old software has no export:
+
+Allow manual template import.
+
+Provide downloadable templates.
+
+Create migration logs and rollback system.
+
+================================================
+INTERNATIONAL LOCATION SYSTEM
+
+Detect country automatically.
+
+Show doctors according to country.
+
+Filters:
+
+- Country
+- City
+- Location
+- Department
+- Specialty
+- Doctor Name
+
+Save selected location.
+
+Support global timezone.
+
+================================================
+ONLINE STATUS
+
+Add:
+
+Online
+Offline
+Busy
+Vacation
+
+Facebook-style status indicator.
+
+Green:
+Online
+
+Gray:
+Offline
+
+Yellow:
+Busy
+
+Red:
+Vacation
+
+================================================
+EMAIL AND SMS
+
+Appointment booking form:
+
+Optional Email field.
+
+If email exists:
+
+Send booking confirmation email.
+
+Create future-ready SMS architecture.
+
+No paid SMS API required.
+
+Admin settings:
+
+SMTP
+SMS Provider
+Templates
+
+================================================
+UI REQUIREMENTS
+
+Add:
+
+Dark Mode
+Light Mode
+
+Theme switch button visible everywhere.
+
+If user prefers dark mode:
+remember preference.
+
+Homepage:
+
+Modern
+Professional
+International
+Medical SaaS style
+
+================================================
+FINAL INSTRUCTION
+
+Do not remove existing working features.
+
+Inspect existing code first.
+
+Upgrade only the missing or broken functionality.
+
+Maintain clean architecture.
+
+Maintain responsiveness.
+
+Maintain scalability.
+
+Deliver a production-ready healthcare platform suitable for Bangladesh and international users.

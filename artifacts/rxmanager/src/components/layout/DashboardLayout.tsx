@@ -5,9 +5,10 @@ import { useListNotifications, useMarkAllNotificationsRead } from "@workspace/ap
 import { 
   Stethoscope, LogOut, Menu, LayoutDashboard, Users, Calendar, Settings, 
   ClipboardPlus, Activity, MapPin, List, Building, CreditCard, Image as ImageIcon,
-  Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon
+  Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon, Languages
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +21,17 @@ function ThemeToggleButton() {
   return (
     <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
       {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </Button>
+  );
+}
+
+function LanguageToggleButton() {
+  const { lang, setLang } = useLanguage();
+  return (
+    <Button variant="ghost" size="sm" onClick={() => setLang(lang === "en" ? "bn" : "en")}
+      className="h-8 px-2 text-xs font-semibold gap-1" aria-label="Toggle language">
+      <Languages className="h-3.5 w-3.5" />
+      {lang === "en" ? "বাং" : "EN"}
     </Button>
   );
 }
@@ -144,6 +156,8 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
             <span className="font-semibold">{role === "admin" ? "Admin" : "Doctor"}</span>
           </div>
           <div className="hidden md:block" />
+          {/* Language Toggle */}
+          <LanguageToggleButton />
           {/* Theme Toggle */}
           <ThemeToggleButton />
           {/* Notification Bell */}

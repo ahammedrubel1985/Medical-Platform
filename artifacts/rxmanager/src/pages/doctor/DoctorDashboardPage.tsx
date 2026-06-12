@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useListAppointments, useListQueue, useGetDoctorProfile, useUpdateDoctorStatus } from "@workspace/api-client-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Activity, Clock, ChevronRight, Wifi, WifiOff, Coffee, Palmtree } from "lucide-react";
+import { Calendar, Users, Activity, Clock, ChevronRight, Wifi, WifiOff, Coffee, Palmtree, Timer, Play, Square, ClipboardPlus } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -25,6 +26,9 @@ export default function DoctorDashboardPage() {
   const { data: queueData } = useListQueue({ doctorId: doctor?.id ?? 0, date: today });
   const updateStatus = useUpdateDoctorStatus();
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
+  const [breakEndTime, setBreakEndTime] = useState<Date | null>(null);
+  const [breakMinLeft, setBreakMinLeft] = useState(0);
+  const breakTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const handleStatusChange = async (status: string) => {
     setUpdatingStatus(status);
@@ -38,6 +42,34 @@ export default function DoctorDashboardPage() {
       setUpdatingStatus(null);
     }
   };
+
+  const handleBreak = async (minutes: number) => {
+    await handleStatusChange("busy");
+    const end = new Date(Date.now() + minutes * 60 * 1000);
+    setBreakEndTime(end);
+    setBreakMinLeft(minutes);
+    if (breakTimerRef.current) clearInterval(breakTimerRef.current);
+    breakTimerRef.current = setInterval(() => {
+      const left = Math.ceil((end.getTime() - Date.now()) / 60000);
+      if (left <= 0) {
+        setBreakEndTime(null);
+        setBreakMinLeft(0);
+        if (breakTimerRef.current) clearInterval(breakTimerRef.current);
+      } else {
+        setBreakMinLeft(left);
+      }
+    }, 15000);
+    toast({ title: `Break started`, description: `Status set to Busy for ${minutes} min` });
+  };
+
+  const endBreak = () => {
+    setBreakEndTime(null);
+    setBreakMinLeft(0);
+    if (breakTimerRef.current) clearInterval(breakTimerRef.current);
+    handleStatusChange("online");
+  };
+
+  useEffect(() => () => { if (breakTimerRef.current) clearInterval(breakTimerRef.current); }, []);
 
   const todayAppointments = apptData?.appointments || [];
   const waiting = queueData?.waiting || [];
@@ -88,6 +120,41 @@ export default function DoctorDashboardPage() {
                     </button>
                   );
                 })}
+              </div>
+              {/* Break system */}
+              <div className="flex items-center gap-2 mt-2.5 pt-2 border-t flex-wrap">
+                {breakEndTime ? (
+                  <>
+                    <Badge variant="outline" className="text-amber-700 border-amber-300 bg-amber-50 gap-1 text-xs">
+                      <Timer className="h-3 w-3" />
+                      On Break — {breakMinLeft} min left
+                    </Badge>
+                    <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-muted-foreground" onClick={endBreak}>
+                      <Square className="h-3 w-3" /> End Break
+                    </Button>
+                  </>
+                ) : (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5 text-amber-700 border-amber-300 hover:bg-amber-50 dark:bg-transparent">
+                        <Coffee className="h-3 w-3" /> Take Break
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start">
+                      <DropdownMenuLabel className="text-xs">Break Duration</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {[5, 10, 20, 30, 60].map(m => (
+                        <DropdownMenuItem key={m} className="text-sm gap-2" onClick={() => handleBreak(m)}>
+                          <Timer className="h-3.5 w-3.5 text-muted-foreground" />
+                          {m < 60 ? `${m} minutes` : "1 hour"}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+                <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5 ml-auto text-primary border-primary/40 hover:bg-primary/5" asChild>
+                  <Link href="/doctor/queue"><Play className="h-3 w-3" /> Start Live Queue</Link>
+                </Button>
               </div>
             </CardContent>
           </Card>

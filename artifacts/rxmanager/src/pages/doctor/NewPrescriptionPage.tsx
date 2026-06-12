@@ -1,5 +1,9 @@
 import { useState, useRef, useEffect } from "react";
-import { useCreatePrescription, useListMedicines, useGetDoctorProfile } from "@workspace/api-client-react";
+import {
+  useCreatePrescription, useListMedicines, useGetDoctorProfile,
+  useListAppointments, useListQueue, useCallNextPatient, useSkipPatient,
+  useMarkPatientSeen, useRecallPatient
+} from "@workspace/api-client-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,21 +13,42 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Plus, Trash2, Search, Printer, CheckCircle2, User, Stethoscope,
-  Activity, FlaskConical, ClipboardList, Calendar, FileText, ChevronDown, ChevronUp
+  Activity, FlaskConical, ClipboardList, Calendar, FileText, ChevronDown, ChevronUp,
+  Users, X, ChevronRight, SkipForward, RotateCcw, UserCheck, LayoutList
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const MEAL_TIMINGS = [
   "Once daily", "Twice daily", "Three times daily", "Four times daily",
   "Every 8 hours", "Every 12 hours", "Before meals", "After meals",
   "With meals", "At bedtime", "On empty stomach", "As needed"
 ];
+const MEAL_TIMINGS_BN: Record<string, string> = {
+  "Once daily": "দিনে ১ বার", "Twice daily": "দিনে ২ বার",
+  "Three times daily": "দিনে ৩ বার", "Four times daily": "দিনে ৪ বার",
+  "Every 8 hours": "প্রতি ৮ ঘণ্টায়", "Every 12 hours": "প্রতি ১২ ঘণ্টায়",
+  "Before meals": "খাওয়ার আগে", "After meals": "খাওয়ার পরে",
+  "With meals": "খাওয়ার সাথে", "At bedtime": "শোওয়ার আগে",
+  "On empty stomach": "খালি পেটে", "As needed": "প্রয়োজন মতো",
+};
+const BANGLA_EXTRA_TIMINGS = [
+  "সকালে ১টি", "রাতে ১টি", "সকাল + রাতে ১টি করে",
+  "সকাল + দুপুর + রাতে ১টি করে", "খালি পেটে সকালে",
+];
 const DURATIONS = [
   "1 day", "2 days", "3 days", "5 days", "7 days", "10 days",
   "14 days", "1 month", "2 months", "3 months", "Ongoing", "Until finished"
 ];
+const DURATIONS_BN: Record<string, string> = {
+  "1 day": "১ দিন", "2 days": "২ দিন", "3 days": "৩ দিন", "5 days": "৫ দিন",
+  "7 days": "৭ দিন", "10 days": "১০ দিন", "14 days": "১৪ দিন",
+  "1 month": "১ মাস", "2 months": "২ মাস", "3 months": "৩ মাস",
+  "Ongoing": "চলমান", "Until finished": "শেষ না হওয়া পর্যন্ত",
+};
 const COMMON_INVESTIGATIONS = [
   "CBC (Complete Blood Count)", "Urine R/E", "Blood glucose (fasting)", "Blood glucose (random)",
   "HbA1c", "Lipid profile", "Liver function test (LFT)", "Kidney function test (KFT)",
@@ -44,6 +69,20 @@ const COMMON_ADVICE = [
   "Monitor blood pressure daily",
   "Monitor blood glucose daily",
   "Follow up if symptoms worsen",
+];
+const COMMON_ADVICE_BN = [
+  "প্রচুর পানি পান করুন (দিনে ৮-১০ গ্লাস)",
+  "২-৩ দিন সম্পূর্ণ বিশ্রাম নিন",
+  "হালকা খাবার খান, মশলাদার ও তেলযুক্ত খাবার এড়িয়ে চলুন",
+  "ঠান্ডা পানি ও ঠান্ডা পানীয় এড়িয়ে চলুন",
+  "নিয়মিত হাঁটুন (প্রতিদিন ৩০ মিনিট)",
+  "লবণ কম খান",
+  "চিনি কম খান",
+  "ধূমপান ও মদ্যপান থেকে বিরত থাকুন",
+  "ওষুধ সময়মতো খান, বাদ দেবেন না",
+  "প্রতিদিন রক্তচাপ মাপুন",
+  "প্রতিদিন রক্তের শর্করা মাপুন",
+  "অবস্থার অবনতি হলে পুনরায় আসুন",
 ];
 
 interface MedicineRow {
@@ -90,6 +129,56 @@ export default function NewPrescriptionPage() {
   const [success, setSuccess] = useState(false);
   const [savedPrescription, setSavedPrescription] = useState<any>(null);
   const [showVitals, setShowVitals] = useState(true);
+  const [showPatientSearch, setShowPatientSearch] = useState(false);
+  const [showQueueFloat, setShowQueueFloat] = useState(false);
+  const { isBn } = useLanguage();
+  const today = new Date().toISOString().split("T")[0];
+  const { data: queueData, refetch: refetchQueue } = useListQueue(
+    { doctorId: doctorProfile?.id ?? 0, date: today }
+  );
+  const { data: apptData } = useListAppointments({ date: today, limit: 20 });
+  const callNextMut = useCallNextPatient();
+  const skipMut = useSkipPatient();
+  const markSeenMut = useMarkPatientSeen();
+  const recallMut = useRecallPatient();
+
+  // Auto-load from URL params (?phone=01XXX&name=John)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const phone = params.get("phone");
+    const name = params.get("name");
+    if (phone || name) {
+      setPatient(p => ({ ...p, phone: phone || p.phone, name: name || p.name }));
+      setShowPatientSearch(true);
+    }
+  }, []);
+
+  const queueServing = queueData?.serving?.[0] ?? null;
+  const queueWaiting = queueData?.waiting ?? [];
+  const queueAll = [...(queueData?.serving ?? []), ...(queueData?.waiting ?? [])];
+  const todayAppts = apptData?.appointments ?? [];
+
+  const loadFromQueueEntry = (entry: (typeof queueAll)[0]) => {
+    setPatient(p => ({ ...p, name: entry.patientName || p.name, phone: entry.patientPhone || p.phone }));
+    setShowPatientSearch(false);
+    toast({ title: `Loaded: ${entry.patientName}` });
+  };
+
+  const loadFromAppt = (appt: (typeof todayAppts)[0]) => {
+    setPatient(p => ({ ...p, name: appt.patientName || p.name, phone: appt.patientPhone || p.phone }));
+    setShowPatientSearch(false);
+    toast({ title: `Loaded: ${appt.patientName}` });
+  };
+
+  const handleQueueAction = async (action: "next" | "skip" | "seen" | "recall", entryId?: number) => {
+    try {
+      if (action === "next") await callNextMut.mutateAsync({ data: { doctorId: doctorProfile?.id ?? 0 } } as any);
+      else if (action === "skip" && entryId) await skipMut.mutateAsync({ id: entryId } as any);
+      else if (action === "seen" && entryId) await markSeenMut.mutateAsync({ id: entryId } as any);
+      else if (action === "recall" && entryId) await recallMut.mutateAsync({ id: entryId } as any);
+      refetchQueue();
+    } catch { toast({ title: "Queue action failed", variant: "destructive" }); }
+  };
 
   const addMedicine = () => {
     setMedicines(m => [...m, {
@@ -400,6 +489,78 @@ export default function NewPrescriptionPage() {
           </Badge>
         </div>
 
+        {/* 0. Patient Search / Load */}
+        <Card className="border-primary/30">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <LayoutList className="h-4 w-4 text-primary" />
+                {isBn ? "রোগী লোড করুন" : "Load Patient from Queue / Appointments"}
+              </CardTitle>
+              <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" type="button" onClick={() => setShowPatientSearch(s => !s)}>
+                {showPatientSearch ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                {showPatientSearch ? (isBn ? "লুকান" : "Hide") : (isBn ? "দেখুন" : "Show")}
+              </Button>
+            </div>
+          </CardHeader>
+          {showPatientSearch && (
+            <CardContent className="pt-0">
+              <Tabs defaultValue="queue">
+                <TabsList className="h-8">
+                  <TabsTrigger value="queue" className="text-xs h-7">
+                    {isBn ? "কিউ" : "Queue"} ({queueAll.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="appointments" className="text-xs h-7">
+                    {isBn ? "আজকের অ্যাপয়েন্টমেন্ট" : "Today's Appointments"} ({todayAppts.length})
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="queue" className="mt-2">
+                  {queueAll.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-3 text-center">
+                      {isBn ? "কিউতে কোনো রোগী নেই" : "No patients in queue"}
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                      {queueAll.map(entry => (
+                        <button key={entry.id} type="button"
+                          className="w-full text-left p-2.5 rounded-lg border hover:border-primary hover:bg-primary/5 transition-all"
+                          onClick={() => loadFromQueueEntry(entry)}>
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium text-sm">#{entry.serialNo} {entry.patientName}</span>
+                            <Badge variant="outline" className="text-xs capitalize">{entry.status}</Badge>
+                          </div>
+                          {entry.patientPhone && <p className="text-xs text-muted-foreground mt-0.5">{entry.patientPhone}</p>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+                <TabsContent value="appointments" className="mt-2">
+                  {todayAppts.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-3 text-center">
+                      {isBn ? "আজ কোনো অ্যাপয়েন্টমেন্ট নেই" : "No appointments today"}
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                      {todayAppts.map(appt => (
+                        <button key={appt.id} type="button"
+                          className="w-full text-left p-2.5 rounded-lg border hover:border-primary hover:bg-primary/5 transition-all"
+                          onClick={() => loadFromAppt(appt)}>
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium text-sm">{appt.patientName}</span>
+                            <Badge variant="outline" className="text-xs">{appt.status}</Badge>
+                          </div>
+                          {appt.patientPhone && <p className="text-xs text-muted-foreground mt-0.5">{appt.patientPhone}</p>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          )}
+        </Card>
+
         {/* 1. Patient Information */}
         <Card>
           <CardHeader className="pb-3">
@@ -564,7 +725,14 @@ export default function NewPrescriptionPage() {
                     <Select value={med.mealTiming} onValueChange={v => updateMedicine(med.id, "mealTiming", v)}>
                       <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        {MEAL_TIMINGS.map(f => <SelectItem key={f} value={f} className="text-sm">{f}</SelectItem>)}
+                        {isBn && BANGLA_EXTRA_TIMINGS.map(t => (
+                          <SelectItem key={t} value={t} className="text-sm">{t}</SelectItem>
+                        ))}
+                        {MEAL_TIMINGS.map(f => (
+                          <SelectItem key={f} value={f} className="text-sm">
+                            {isBn ? (MEAL_TIMINGS_BN[f] || f) : f}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -573,7 +741,11 @@ export default function NewPrescriptionPage() {
                     <Select value={med.duration} onValueChange={v => updateMedicine(med.id, "duration", v)}>
                       <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        {DURATIONS.map(d => <SelectItem key={d} value={d} className="text-sm">{d}</SelectItem>)}
+                        {DURATIONS.map(d => (
+                          <SelectItem key={d} value={d} className="text-sm">
+                            {isBn ? (DURATIONS_BN[d] || d) : d}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -632,16 +804,20 @@ export default function NewPrescriptionPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-2">
-              {COMMON_ADVICE.map(adv => (
-                <button key={adv} type="button"
-                  onClick={() => toggleAdvice(adv)}
-                  className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-all text-left
-                    ${selectedAdvice.includes(adv)
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card border-border hover:border-primary hover:text-primary"}`}>
-                  {adv}
-                </button>
-              ))}
+              {(isBn ? COMMON_ADVICE_BN : COMMON_ADVICE).map((adv, i) => {
+                const stored = COMMON_ADVICE[i] ?? adv;
+                const isSelected = selectedAdvice.includes(stored);
+                return (
+                  <button key={stored} type="button"
+                    onClick={() => toggleAdvice(stored)}
+                    className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-all text-left
+                      ${isSelected
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-card border-border hover:border-primary hover:text-primary"}`}>
+                    {adv}
+                  </button>
+                );
+              })}
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Additional advice (one per line)</Label>
@@ -681,6 +857,89 @@ export default function NewPrescriptionPage() {
           <p className="text-xs text-muted-foreground">Prescription will be saved and ready to print</p>
         </div>
       </form>
+
+      {/* Floating Queue Toggle Button */}
+      <button
+        type="button"
+        onClick={() => setShowQueueFloat(q => !q)}
+        className="fixed bottom-5 right-5 z-50 h-13 w-13 rounded-full bg-primary text-primary-foreground shadow-xl flex items-center justify-center hover:bg-primary/90 transition-all focus:outline-none"
+        style={{ width: "3.25rem", height: "3.25rem", display: showQueueFloat ? "none" : "flex" }}
+        title="Queue Panel"
+      >
+        <Users className="h-5 w-5" />
+        {queueWaiting.length > 0 && (
+          <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-bold">
+            {queueWaiting.length > 9 ? "9+" : queueWaiting.length}
+          </span>
+        )}
+      </button>
+
+      {/* Floating Queue Panel */}
+      {showQueueFloat && (
+        <div className="fixed bottom-5 right-5 z-50 w-72 rounded-xl overflow-hidden border shadow-2xl bg-card">
+          <div className="flex items-center justify-between px-3 py-2.5 bg-primary text-primary-foreground">
+            <span className="text-sm font-semibold flex items-center gap-1.5">
+              <Users className="h-4 w-4" /> {isBn ? "লাইভ কিউ" : "Live Queue"}
+            </span>
+            <button type="button" onClick={() => setShowQueueFloat(false)} className="opacity-80 hover:opacity-100 transition-opacity">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="p-3 space-y-3">
+            {/* Currently serving */}
+            <div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{isBn ? "এখন দেখা হচ্ছে" : "Now Serving"}</p>
+              {queueServing ? (
+                <div className="flex items-center justify-between p-2 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+                  <div>
+                    <p className="text-sm font-semibold">#{queueServing.serialNo} {queueServing.patientName}</p>
+                    {queueServing.patientPhone && <p className="text-xs text-muted-foreground">{queueServing.patientPhone}</p>}
+                  </div>
+                  <Button type="button" size="sm" variant="ghost" className="h-7 text-xs text-green-700 hover:bg-green-100 gap-1"
+                    onClick={() => handleQueueAction("seen", queueServing.id)}>
+                    <UserCheck className="h-3.5 w-3.5" /> {isBn ? "দেখা হয়েছে" : "Done"}
+                  </Button>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground italic py-1">
+                  {isBn ? "কেউ এখন সেবা পাচ্ছে না" : "No patient being served"}
+                </p>
+              )}
+            </div>
+            {/* Waiting + Next Patient */}
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
+                {isBn ? "অপেক্ষারত:" : "Waiting:"} <strong>{queueWaiting.length}</strong>
+              </span>
+              <Button type="button" size="sm" className="h-7 text-xs gap-1" onClick={() => handleQueueAction("next")}>
+                <ChevronRight className="h-3.5 w-3.5" /> {isBn ? "পরবর্তী রোগী" : "Call Next"}
+              </Button>
+            </div>
+            {queueWaiting[0] && (
+              <div className="p-2 bg-muted/50 rounded-lg">
+                <p className="text-xs text-muted-foreground mb-1">{isBn ? "পরবর্তীতে:" : "Up next:"}</p>
+                <p className="text-sm font-medium">#{queueWaiting[0].serialNo} {queueWaiting[0].patientName}</p>
+                <div className="flex gap-1.5 mt-1.5">
+                  <Button type="button" size="sm" variant="outline" className="h-6 text-xs px-2 gap-1"
+                    onClick={() => loadFromQueueEntry(queueWaiting[0])}>
+                    <User className="h-3 w-3" /> {isBn ? "লোড" : "Load"}
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" className="h-6 text-xs px-2 gap-1 text-amber-600 border-amber-300 hover:bg-amber-50"
+                    onClick={() => handleQueueAction("skip", queueWaiting[0].id)}>
+                    <SkipForward className="h-3 w-3" /> {isBn ? "বাদ" : "Skip"}
+                  </Button>
+                  {queueData?.skipped?.[0] && (
+                    <Button type="button" size="sm" variant="outline" className="h-6 text-xs px-2 gap-1"
+                      onClick={() => handleQueueAction("recall", queueData.skipped![0].id)}>
+                      <RotateCcw className="h-3 w-3" /> {isBn ? "ডাকুন" : "Recall"}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

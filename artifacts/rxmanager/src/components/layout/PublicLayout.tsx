@@ -2,7 +2,8 @@ import { ReactNode } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import { Stethoscope, User, LogOut, Menu, ShoppingCart, Sun, Moon, UserPlus } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { Stethoscope, User, LogOut, Menu, ShoppingCart, Sun, Moon, UserPlus, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,14 +18,17 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { lang, setLang, t } = useLanguage();
+
+  const toggleLang = () => setLang(lang === "en" ? "bn" : "en");
 
   const NavLinks = () => (
     <>
-      <Link href="/" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Home</Link>
-      <Link href="/doctors" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Find a Doctor</Link>
-      <Link href="/shop" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Shop</Link>
-      <Link href="/track" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Track Queue</Link>
-      <Link href="/doctor-register" className="text-sm font-medium text-foreground hover:text-primary transition-colors">For Doctors</Link>
+      <Link href="/" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("home")}</Link>
+      <Link href="/doctors" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("findDoctor")}</Link>
+      <Link href="/shop" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("shop")}</Link>
+      <Link href="/track" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("trackQueue")}</Link>
+      <Link href="/doctor-register" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("forDoctors")}</Link>
     </>
   );
 
@@ -63,6 +67,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2">
+            {/* Language toggle */}
+            <Button variant="ghost" size="sm" onClick={toggleLang} className="shrink-0 h-8 px-2 text-xs font-semibold gap-1" aria-label="Toggle language">
+              <Languages className="h-3.5 w-3.5" />
+              {lang === "en" ? "বাংলা" : "EN"}
+            </Button>
             {/* Theme toggle */}
             <Button variant="ghost" size="icon" onClick={toggleTheme} className="shrink-0" aria-label="Toggle theme">
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
