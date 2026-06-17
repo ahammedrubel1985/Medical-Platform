@@ -42,6 +42,7 @@ import AdminDepartmentsPage from "@/pages/admin/AdminDepartmentsPage";
 import AdminCountriesPage from "@/pages/admin/AdminCountriesPage";
 import AdminBannersPage from "@/pages/admin/AdminBannersPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
+import AdminMedicinesPage from "@/pages/admin/AdminMedicinesPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -93,6 +94,7 @@ function Router() {
       <Route path="/admin/doctors" component={AdminDoctorsPage} />
       <Route path="/admin/pending-doctors" component={AdminPendingDoctorsPage} />
       <Route path="/admin/subscriptions" component={AdminSubscriptionsPage} />
+      <Route path="/admin/medicines" component={AdminMedicinesPage} />
       <Route path="/admin/reviews" component={AdminReviewsPage} />
       <Route path="/admin/email-logs" component={AdminEmailLogsPage} />
       <Route path="/admin/sms-logs" component={AdminEmailLogsPage} />

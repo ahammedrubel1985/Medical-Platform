@@ -55,6 +55,7 @@ export default function AdminDashboardPage() {
                 { label: "Review Pending Doctors", href: "/admin/pending-doctors", count: stats?.pendingDoctors ?? 0, urgent: (stats?.pendingDoctors ?? 0) > 0 },
                 { label: "Manage All Doctors", href: "/admin/doctors", count: stats?.totalDoctors ?? 0 },
                 { label: "View Subscriptions", href: "/admin/subscriptions", count: stats?.activeSubscriptions ?? 0 },
+                { label: "Manage Medicines", href: "/admin/medicines" },
                 { label: "Manage Banners", href: "/admin/banners" },
               ].map(action => (
                 <Button key={action.href} variant="outline" className="w-full justify-between" asChild>

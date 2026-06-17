@@ -4949,6 +4949,148 @@ export const useCreateMedicine = <TError = ErrorType<unknown>,
       return useMutation(getCreateMedicineMutationOptions(options));
     }
 
+export const getUpdateMedicineUrl = (id: number,) => {
+
+
+
+
+  return `/api/medicines/${id}`
+}
+
+/**
+ * @summary Update a medicine (admin only)
+ */
+export const updateMedicine = async (id: number,
+    medicineInput: MedicineInput, options?: RequestInit): Promise<Medicine> => {
+
+  return customFetch<Medicine>(getUpdateMedicineUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      medicineInput,)
+  }
+);}
+
+
+
+
+export const getUpdateMedicineMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMedicine>>, TError,{id: number;data: BodyType<MedicineInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMedicine>>, TError,{id: number;data: BodyType<MedicineInput>}, TContext> => {
+
+const mutationKey = ['updateMedicine'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMedicine>>, {id: number;data: BodyType<MedicineInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateMedicine(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMedicineMutationResult = NonNullable<Awaited<ReturnType<typeof updateMedicine>>>
+    export type UpdateMedicineMutationBody = BodyType<MedicineInput>
+    export type UpdateMedicineMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a medicine (admin only)
+ */
+export const useUpdateMedicine = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMedicine>>, TError,{id: number;data: BodyType<MedicineInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMedicine>>,
+        TError,
+        {id: number;data: BodyType<MedicineInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateMedicineMutationOptions(options));
+    }
+
+export const getDeleteMedicineUrl = (id: number,) => {
+
+
+
+
+  return `/api/medicines/${id}`
+}
+
+/**
+ * @summary Delete a medicine (admin only)
+ */
+export const deleteMedicine = async (id: number, options?: RequestInit): Promise<MessageResponse> => {
+
+  return customFetch<MessageResponse>(getDeleteMedicineUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMedicineMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMedicine>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMedicine>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteMedicine'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMedicine>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteMedicine(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMedicineMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMedicine>>>
+
+    export type DeleteMedicineMutationError = ErrorType<void>
+
+    /**
+ * @summary Delete a medicine (admin only)
+ */
+export const useDeleteMedicine = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMedicine>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMedicine>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteMedicineMutationOptions(options));
+    }
+
 export const getListSubscriptionsUrl = (params?: ListSubscriptionsParams,) => {
   const normalizedParams = new URLSearchParams();
 

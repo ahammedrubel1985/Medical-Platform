@@ -6,7 +6,7 @@ import {
   Stethoscope, LogOut, Menu, LayoutDashboard, Users, Calendar, Settings, 
   ClipboardPlus, Activity, MapPin, List, Building, CreditCard, Image as ImageIcon,
   Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon, Languages,
-  ArrowLeft
+  ArrowLeft, Pill
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -118,6 +118,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
     { name: t("allDoctors"), href: "/admin/doctors", icon: Users },
     { name: t("pendingApprovals"), href: "/admin/pending-doctors", icon: ClipboardPlus },
     { name: t("subscriptions"), href: "/admin/subscriptions", icon: CreditCard },
+    { name: t("medicines"), href: "/admin/medicines", icon: Pill },
     { name: t("appointments"), href: "/admin/appointments", icon: Calendar },
     { name: t("reviews"), href: "/admin/reviews", icon: Star },
     { name: t("emailLogs"), href: "/admin/email-logs", icon: Mail },

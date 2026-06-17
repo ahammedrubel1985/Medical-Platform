@@ -61,6 +61,7 @@ interface MedItem {
 interface MedSuggestion {
   id: number; brandName: string; genericName: string | null;
   strength: string | null; dosageForm: string | null;
+  manufacturer: string | null;
 }
 
 interface RxTemplate { id: number; type: string; title: string; content: string; department?: string | null; isFavorite?: boolean | null; }
@@ -1261,6 +1262,7 @@ export default function NewPrescriptionPage() {
                               className="w-full text-left px-3 py-2 hover:bg-muted transition-colors border-b last:border-0 text-xs">
                               <div className="font-semibold">{s.brandName} {s.strength && <span className="text-muted-foreground">{s.strength}</span>}</div>
                               {s.genericName && <div className="text-muted-foreground text-[10px]">{s.genericName} {s.dosageForm && `· ${s.dosageForm}`}</div>}
+                              {s.manufacturer && <div className="text-muted-foreground text-[10px] italic">{s.manufacturer}</div>}
                             </button>
                           ))}
                         </div>
@@ -1715,7 +1717,8 @@ function TemplateSection({ title, icon, items, onApply, emptyHint, isSearch, sea
                   onClick={() => {}}
                   className="w-full text-left px-1.5 py-0.5 rounded hover:bg-muted text-[10px] transition-colors">
                   <div className="font-medium">{s.brandName} {s.strength}</div>
-                  <div className="text-muted-foreground">{s.genericName}</div>
+                  <div className="text-muted-foreground">{s.genericName}{s.dosageForm ? ` · ${s.dosageForm}` : ""}</div>
+                  {s.manufacturer && <div className="text-muted-foreground text-[10px] italic">{s.manufacturer}</div>}
                 </button>
               ))}
             </div>

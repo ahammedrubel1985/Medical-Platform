@@ -1691,6 +1691,43 @@ export const CreateMedicineBody = zod.object({
 
 
 /**
+ * @summary Update a medicine (admin only)
+ */
+export const UpdateMedicineParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateMedicineBody = zod.object({
+  "brandName": zod.string(),
+  "genericName": zod.string().optional(),
+  "strength": zod.string().optional(),
+  "dosageForm": zod.string().optional(),
+  "manufacturer": zod.string().optional()
+})
+
+export const UpdateMedicineResponse = zod.object({
+  "id": zod.number(),
+  "brandName": zod.string(),
+  "genericName": zod.string().nullish(),
+  "strength": zod.string().nullish(),
+  "dosageForm": zod.string().nullish(),
+  "manufacturer": zod.string().nullish()
+})
+
+
+/**
+ * @summary Delete a medicine (admin only)
+ */
+export const DeleteMedicineParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteMedicineResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
  * @summary List subscriptions (admin only)
  */
 export const ListSubscriptionsQueryParams = zod.object({

@@ -5,3 +5,4 @@
 - [LanguageContext pattern](language-context.md) — en/bn toggle in localStorage `rxm_lang`; use key-lookup tables, not full i18n rewrites; useListQueue takes NO second options arg
 - [Prescription endpoint auth](prescription-auth.md) — POST + GET list + GET/PUT /prescriptions/:id are doctor-scoped (PHI exception to the permissive token model); /verify/:ref is the only public surface
 - [App settings & admin QR](app-settings-qr.md) — global app_settings table; effective Rx QR = admin toggle AND doctor toggle; admin guards must trust persisted users.role, not the unsigned token's role claim
+- [Medicine database & search](medicine-search.md) — idempotent seed (re-seed wipes admin edits) + pg_trgm GIN indexes; ranked ILIKE search; admin-gated CRUD
