@@ -64,7 +64,7 @@ router.get("/appointments", async (req, res): Promise<void> => {
 });
 
 router.post("/appointments", async (req, res): Promise<void> => {
-  const { doctorId, patientName, patientPhone, patientEmail, patientAge, patientGender, complaint, appointmentDate, appointmentTime, bp, pulse, temp, weight, height, bookingSource } = req.body;
+  const { doctorId, patientName, patientPhone, patientEmail, patientAge, patientGender, complaint, appointmentDate, appointmentTime, bp, pulse, temp, weight, height, hb, sugar, spo2, medicalHistory, notes, labReportUrl, prescriptionUploadUrl, bookingSource } = req.body;
   if (!doctorId || !patientName || !patientPhone || !appointmentDate) {
     res.status(400).json({ error: "Required fields missing" });
     return;
@@ -103,6 +103,9 @@ router.post("/appointments", async (req, res): Promise<void> => {
     patientGender, complaint,
     bp: bp || null, pulse: pulse || null, temp: temp || null,
     weight: weight || null, height: height || null,
+    hb: hb || null, sugar: sugar || null, spo2: spo2 || null,
+    medicalHistory: medicalHistory || null, notes: notes || null,
+    labReportUrl: labReportUrl || null, prescriptionUploadUrl: prescriptionUploadUrl || null,
     bookingSource: bookingSource || "online",
     appointmentDate, appointmentTime, serialNo, status: "pending", trackingToken,
   }).returning();
@@ -177,7 +180,7 @@ router.patch("/appointments/:id", async (req, res): Promise<void> => {
   if (user.role !== "doctor" && user.role !== "assistant" && user.role !== "admin") {
     res.status(403).json({ error: "Not authorized" }); return;
   }
-  const { status, appointmentDate, appointmentTime, bp, pulse, temp, weight, height, complaint } = req.body;
+  const { status, appointmentDate, appointmentTime, bp, pulse, temp, weight, height, hb, sugar, spo2, medicalHistory, notes, labReportUrl, prescriptionUploadUrl, complaint } = req.body;
   const updates: Record<string, unknown> = {};
   if (status !== undefined) updates.status = status;
   if (appointmentDate !== undefined) updates.appointmentDate = appointmentDate;
@@ -187,6 +190,13 @@ router.patch("/appointments/:id", async (req, res): Promise<void> => {
   if (temp !== undefined) updates.temp = temp;
   if (weight !== undefined) updates.weight = weight;
   if (height !== undefined) updates.height = height;
+  if (hb !== undefined) updates.hb = hb;
+  if (sugar !== undefined) updates.sugar = sugar;
+  if (spo2 !== undefined) updates.spo2 = spo2;
+  if (medicalHistory !== undefined) updates.medicalHistory = medicalHistory;
+  if (notes !== undefined) updates.notes = notes;
+  if (labReportUrl !== undefined) updates.labReportUrl = labReportUrl;
+  if (prescriptionUploadUrl !== undefined) updates.prescriptionUploadUrl = prescriptionUploadUrl;
   if (complaint !== undefined) updates.complaint = complaint;
   const [appt] = await db.update(appointmentsTable).set(updates).where(eq(appointmentsTable.id, id)).returning();
   if (!appt) { res.status(404).json({ error: "Not found" }); return; }

@@ -31,6 +31,10 @@ import DoctorFriendsPage from "@/pages/doctor/DoctorFriendsPage";
 import DoctorChatPage from "@/pages/doctor/DoctorChatPage";
 import DoctorAssistantsPage from "@/pages/doctor/DoctorAssistantsPage";
 import AssistantDashboardPage from "@/pages/assistant/AssistantDashboardPage";
+import AssistantQueuePage from "@/pages/assistant/AssistantQueuePage";
+import AssistantSettingsPage from "@/pages/assistant/AssistantSettingsPage";
+import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import AdminDashboardPage from "@/pages/admin/AdminDashboardPage";
 import AdminDoctorsPage from "@/pages/admin/AdminDoctorsPage";
 import AdminPendingDoctorsPage from "@/pages/admin/AdminPendingDoctorsPage";
@@ -63,6 +67,8 @@ function Router() {
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={RegisterPage} />
       <Route path="/doctor-register" component={DoctorRegisterPage} />
+      <Route path="/forgot-password" component={ForgotPasswordPage} />
+      <Route path="/reset-password" component={ResetPasswordPage} />
       <Route path="/track" component={TrackQueuePage} />
       <Route path="/queue-display" component={QueueDisplayPage} />
       <Route path="/verify/:ref" component={VerifyPrescriptionPage} />
@@ -88,6 +94,8 @@ function Router() {
 
       {/* Assistant Portal */}
       <Route path="/assistant/dashboard" component={AssistantDashboardPage} />
+      <Route path="/assistant/queue" component={AssistantQueuePage} />
+      <Route path="/assistant/settings" component={AssistantSettingsPage} />
 
       {/* Admin Panel */}
       <Route path="/admin/dashboard" component={AdminDashboardPage} />

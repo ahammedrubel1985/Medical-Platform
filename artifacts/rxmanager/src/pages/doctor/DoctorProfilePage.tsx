@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Edit2, Save, Camera, Trash2, Loader2, Stethoscope } from "lucide-react";
 import { useUpload } from "@workspace/object-storage-web";
 import { ImageCropper } from "@/components/ImageCropper";
+import { ChangePasswordCard } from "@/components/ChangePasswordCard";
 import { storageUrl, MAX_UPLOAD_BYTES, ALLOWED_IMAGE_TYPES } from "@/lib/storage";
 
 export default function DoctorProfilePage() {
@@ -285,6 +286,8 @@ export default function DoctorProfilePage() {
             </div>
           </CardContent>
         </Card>
+
+        <ChangePasswordCard />
       </div>
       <ImageCropper
         open={!!cropSrc}

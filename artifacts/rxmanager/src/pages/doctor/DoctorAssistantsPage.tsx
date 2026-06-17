@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
-  useListAssistants, useCreateAssistant, useDeleteAssistant,
+  useListAssistants, useCreateAssistant, useDeleteAssistant, useResetAssistantPassword,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Trash2, Mail, ShieldCheck, Users } from "lucide-react";
+import { UserPlus, Trash2, Mail, ShieldCheck, Users, KeyRound } from "lucide-react";
 
 export default function DoctorAssistantsPage() {
   const { toast } = useToast();
@@ -16,8 +16,24 @@ export default function DoctorAssistantsPage() {
   });
   const createMut = useCreateAssistant();
   const deleteMut = useDeleteAssistant();
+  const resetMut = useResetAssistantPassword();
 
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+
+  const handleResetPassword = async (id: number, name: string | null) => {
+    const newPassword = prompt(`Set a new password for ${name ?? "this assistant"} (min 6 characters):`);
+    if (newPassword == null) return;
+    if (newPassword.length < 6) {
+      toast({ title: "Password must be at least 6 characters", variant: "destructive" });
+      return;
+    }
+    try {
+      await resetMut.mutateAsync({ id, data: { newPassword } });
+      toast({ title: "Password reset successfully" });
+    } catch {
+      toast({ title: "Failed to reset password", variant: "destructive" });
+    }
+  };
 
   const handleCreate = async () => {
     if (!form.name.trim() || !form.email.trim() || !form.password.trim()) {
@@ -112,10 +128,16 @@ export default function DoctorAssistantsPage() {
                         </p>
                       </div>
                     </div>
-                    <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={() => handleDelete(a.id, a.name)} disabled={deleteMut.isPending}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary"
+                        onClick={() => handleResetPassword(a.id, a.name)} disabled={resetMut.isPending}>
+                        <KeyRound className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => handleDelete(a.id, a.name)} disabled={deleteMut.isPending}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>

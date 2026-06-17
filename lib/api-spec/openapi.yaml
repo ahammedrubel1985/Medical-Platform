@@ -125,6 +125,92 @@ paths:
         "409":
           description: Email already in use
 
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Request a password reset link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordInput"
+      responses:
+        "200":
+          description: Reset requested (always generic)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset password using a reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordInput"
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Invalid or expired token
+
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change password for the logged-in user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Validation error
+        "401":
+          description: Not authenticated or wrong current password
+
+  /admin/users/reset-password:
+    post:
+      operationId: adminResetPassword
+      tags: [admin]
+      summary: Admin manually resets any user's password by email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminResetPasswordInput"
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "403":
+          description: Forbidden
+        "404":
+          description: User not found
+
   # ---- SHOP ----
   /shop/products:
     get:
@@ -971,6 +1057,35 @@ paths:
                 properties:
                   success:
                     type: boolean
+
+  /assistants/{id}/reset-password:
+    post:
+      operationId: resetAssistantPassword
+      tags: [assistants]
+      summary: Doctor resets an assistant's password (doctor only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetUserPasswordInput"
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "403":
+          description: Forbidden
+        "404":
+          description: Assistant not found
 
   # ---- QUEUE ----
   /queue:
@@ -2363,6 +2478,47 @@ components:
         phone:
           type: string
 
+    ForgotPasswordInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+
+    ResetPasswordInput:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token:
+          type: string
+        newPassword:
+          type: string
+
+    ChangePasswordInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
+    AdminResetPasswordInput:
+      type: object
+      required: [email, newPassword]
+      properties:
+        email:
+          type: string
+        newPassword:
+          type: string
+
+    ResetUserPasswordInput:
+      type: object
+      required: [newPassword]
+      properties:
+        newPassword:
+          type: string
+
     ShopProduct:
       type: object
       required: [id, name, price, category, stockQty, isActive]
@@ -2815,6 +2971,20 @@ components:
           type: ["string", "null"]
         height:
           type: ["string", "null"]
+        hb:
+          type: ["string", "null"]
+        sugar:
+          type: ["string", "null"]
+        spo2:
+          type: ["string", "null"]
+        medicalHistory:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        labReportUrl:
+          type: ["string", "null"]
+        prescriptionUploadUrl:
+          type: ["string", "null"]
         bookingSource:
           type: ["string", "null"]
         appointmentDate:
@@ -2872,6 +3042,20 @@ components:
           type: string
         height:
           type: string
+        hb:
+          type: string
+        sugar:
+          type: string
+        spo2:
+          type: string
+        medicalHistory:
+          type: string
+        notes:
+          type: string
+        labReportUrl:
+          type: string
+        prescriptionUploadUrl:
+          type: string
         bookingSource:
           type: string
         appointmentDate:
@@ -2897,6 +3081,20 @@ components:
         weight:
           type: string
         height:
+          type: string
+        hb:
+          type: string
+        sugar:
+          type: string
+        spo2:
+          type: string
+        medicalHistory:
+          type: string
+        notes:
+          type: string
+        labReportUrl:
+          type: string
+        prescriptionUploadUrl:
           type: string
         complaint:
           type: string

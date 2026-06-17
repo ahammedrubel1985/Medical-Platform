@@ -25,10 +25,11 @@ import {
   Stethoscope, Sun, Moon, Languages, LayoutDashboard, Plus, Trash2,
   Printer, Search, ChevronRight, ChevronDown, ChevronUp,
   Activity, UserCheck, CheckCircle2, SkipForward, RotateCcw, ClipboardList,
-  BookOpen, PlusCircle, Settings2, FileCog, Save, Copy, Star, Pencil,
+  BookOpen, PlusCircle, Settings2, FileCog, Save, Copy, Star, Pencil, FileDown,
 } from "lucide-react";
 import QRCode from "qrcode";
 import { cn } from "@/lib/utils";
+import { downloadObject } from "@/lib/storage";
 
 /* ── Constants ─────────────────────────────────────────────────────── */
 
@@ -70,8 +71,10 @@ interface PatientState {
   name: string; age: string; ageUnit: string; sex: string;
   phone: string; address: string; regNo: string; date: string;
   bp: string; weight: string; height: string; pulse: string; temp: string;
+  hb: string; sugar: string; spo2: string;
   cc: string; oe: string; oeMode: "text" | "box";
   ixChips: string[]; ixCustom: string; drugHistory: string;
+  labReportUrl: string; prescriptionUploadUrl: string;
 }
 
 /* ── Empty states ───────────────────────────────────────────────────── */
@@ -81,8 +84,10 @@ const emptyPatient = (): PatientState => ({
   phone: "", address: "", regNo: "",
   date: new Date().toLocaleDateString("en-GB").split("/").reverse().join("-"),
   bp: "", weight: "", height: "", pulse: "", temp: "",
+  hb: "", sugar: "", spo2: "",
   cc: "", oe: "", oeMode: "text",
   ixChips: [], ixCustom: "", drugHistory: "",
+  labReportUrl: "", prescriptionUploadUrl: "",
 });
 
 const emptyMed = (): MedItem => ({
@@ -114,6 +119,7 @@ function rxLabels(isBn: boolean) {
         box: "বক্স", oePlaceholder: "পরীক্ষায়...",
         ixLabel: "IX — পরীক্ষা-নিরীক্ষা", ixCustomPlaceholder: "অতিরিক্ত টেস্ট লিখুন...",
         drugHistory: "ওষুধের ইতিহাস", drugHistoryPlaceholder: "পূর্বের ওষুধের ইতিহাস...",
+        attachments: "সংযুক্তি", labReport: "ল্যাব রিপোর্ট", previousRx: "পূর্বের প্রেসক্রিপশন",
         queueColon: "কিউ:", serving: "চলছে", waitingSuffix: "অপেক্ষমাণ", followUpColon: "ফলো-আপ:",
         next: "পরবর্তী", seen: "দেখা হয়েছে", skip: "বাদ", recall: "রিকল", nextColon: "পরবর্তী:",
         addMedicineHeading: "ঔষুধ যোগ করুন", brandName: "ব্র্যান্ড নাম",
@@ -175,6 +181,7 @@ function rxLabels(isBn: boolean) {
         box: "Box", oePlaceholder: "On examination...",
         ixLabel: "IX — INVESTIGATIONS", ixCustomPlaceholder: "Add extra test...",
         drugHistory: "DRUG HISTORY", drugHistoryPlaceholder: "Previous medication history...",
+        attachments: "ATTACHMENTS", labReport: "Lab report", previousRx: "Previous prescription",
         queueColon: "Queue:", serving: "Serving", waitingSuffix: "waiting", followUpColon: "Follow-up:",
         next: "Next", seen: "Seen", skip: "Skip", recall: "Recall", nextColon: "Next:",
         addMedicineHeading: "Add Medicine", brandName: "Brand Name",
@@ -582,7 +589,14 @@ export default function NewPrescriptionPage() {
       temp: appt.temp ?? p.temp,
       weight: appt.weight ?? p.weight,
       height: appt.height ?? p.height,
+      hb: appt.hb ?? p.hb,
+      sugar: appt.sugar ?? p.sugar,
+      spo2: appt.spo2 ?? p.spo2,
       cc: appt.complaint ? (p.cc ? p.cc : appt.complaint) : p.cc,
+      oe: appt.notes ? (p.oe ? p.oe : appt.notes) : p.oe,
+      drugHistory: appt.medicalHistory ? (p.drugHistory ? p.drugHistory : appt.medicalHistory) : p.drugHistory,
+      labReportUrl: appt.labReportUrl ?? p.labReportUrl,
+      prescriptionUploadUrl: appt.prescriptionUploadUrl ?? p.prescriptionUploadUrl,
     }));
   };
 
@@ -796,6 +810,9 @@ export default function NewPrescriptionPage() {
       patient.bp && `BP: ${patient.bp}`,
       patient.pulse && `Pulse: ${patient.pulse}`,
       patient.temp && `Temp: ${patient.temp}`,
+      patient.spo2 && `SpO2: ${patient.spo2}`,
+      patient.hb && `Hb: ${patient.hb}`,
+      patient.sugar && `Sugar: ${patient.sugar}`,
     ].filter(Boolean).join("  |  ");
     const payload = {
       doctorId: doctor?.id ?? 0,
@@ -1111,12 +1128,45 @@ export default function NewPrescriptionPage() {
                     <label className="text-[9px] text-muted-foreground">Weight (kg)</label>
                     <Input className="h-6 text-xs mt-0.5" placeholder="65" value={patient.weight} onChange={e => setPatient(p => ({ ...p, weight: e.target.value }))} />
                   </div>
-                  <div className="col-span-2">
+                  <div>
                     <label className="text-[9px] text-muted-foreground">Height (cm)</label>
                     <Input className="h-6 text-xs mt-0.5" placeholder="170" value={patient.height} onChange={e => setPatient(p => ({ ...p, height: e.target.value }))} />
                   </div>
+                  <div>
+                    <label className="text-[9px] text-muted-foreground">SpO2 (%)</label>
+                    <Input className="h-6 text-xs mt-0.5" placeholder="98" value={patient.spo2} onChange={e => setPatient(p => ({ ...p, spo2: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className="text-[9px] text-muted-foreground">Hb (g/dL)</label>
+                    <Input className="h-6 text-xs mt-0.5" placeholder="13.5" value={patient.hb} onChange={e => setPatient(p => ({ ...p, hb: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className="text-[9px] text-muted-foreground">Sugar (mmol/L)</label>
+                    <Input className="h-6 text-xs mt-0.5" placeholder="5.6" value={patient.sugar} onChange={e => setPatient(p => ({ ...p, sugar: e.target.value }))} />
+                  </div>
                 </div>
               </div>
+
+              {(patient.labReportUrl || patient.prescriptionUploadUrl) && (
+                <>
+                  <Separator className="my-1" />
+                  <div>
+                    <label className="text-[10px] font-bold text-teal-700 dark:text-teal-400">{L.attachments}</label>
+                    <div className="flex flex-col gap-1 mt-0.5">
+                      {patient.labReportUrl && (
+                        <button type="button" className="text-[10px] text-blue-600 dark:text-blue-400 underline flex items-center gap-1 text-left" onClick={() => downloadObject(patient.labReportUrl, "lab-report")}>
+                          <FileDown className="h-3 w-3" /> {L.labReport}
+                        </button>
+                      )}
+                      {patient.prescriptionUploadUrl && (
+                        <button type="button" className="text-[10px] text-blue-600 dark:text-blue-400 underline flex items-center gap-1 text-left" onClick={() => downloadObject(patient.prescriptionUploadUrl, "previous-prescription")}>
+                          <FileDown className="h-3 w-3" /> {L.previousRx}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
 
               <Separator className="my-1" />
 

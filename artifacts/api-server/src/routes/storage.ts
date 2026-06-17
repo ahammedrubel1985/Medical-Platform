@@ -1,7 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
 import { eq, or, and } from "drizzle-orm";
-import { db, usersTable, doctorsTable, chatMessagesTable, chatConversationsTable } from "@workspace/db";
+import { db, usersTable, doctorsTable, chatMessagesTable, chatConversationsTable, appointmentsTable } from "@workspace/db";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
@@ -31,6 +31,14 @@ async function canReadObject(objectPath: string, doctorId: number | null): Promi
     .where(eq(doctorsTable.photoUrl, objectPath)).limit(1);
   if (photoOwner) return true;
   if (!doctorId) return false;
+  // Appointment lab reports / prescription uploads (patient PHI) are readable
+  // only by the owning doctor (assistants share the doctor's id).
+  const [apptDoc] = await db.select({ id: appointmentsTable.id }).from(appointmentsTable)
+    .where(and(
+      eq(appointmentsTable.doctorId, doctorId),
+      or(eq(appointmentsTable.labReportUrl, objectPath), eq(appointmentsTable.prescriptionUploadUrl, objectPath)),
+    )).limit(1);
+  if (apptDoc) return true;
   const [row] = await db.select({ convId: chatMessagesTable.conversationId })
     .from(chatMessagesTable)
     .innerJoin(chatConversationsTable, eq(chatMessagesTable.conversationId, chatConversationsTable.id))

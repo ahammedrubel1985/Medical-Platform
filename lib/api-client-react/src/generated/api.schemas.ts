@@ -55,6 +55,29 @@ export interface RegisterInput {
   phone?: string;
 }
 
+export interface ForgotPasswordInput {
+  email: string;
+}
+
+export interface ResetPasswordInput {
+  token: string;
+  newPassword: string;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface AdminResetPasswordInput {
+  email: string;
+  newPassword: string;
+}
+
+export interface ResetUserPasswordInput {
+  newPassword: string;
+}
+
 export interface ShopProduct {
   id: number;
   name: string;
@@ -381,6 +404,20 @@ export interface Appointment {
   /** @nullable */
   height?: string | null;
   /** @nullable */
+  hb?: string | null;
+  /** @nullable */
+  sugar?: string | null;
+  /** @nullable */
+  spo2?: string | null;
+  /** @nullable */
+  medicalHistory?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  labReportUrl?: string | null;
+  /** @nullable */
+  prescriptionUploadUrl?: string | null;
+  /** @nullable */
   bookingSource?: string | null;
   appointmentDate: string;
   /** @nullable */
@@ -410,6 +447,13 @@ export interface AppointmentInput {
   temp?: string;
   weight?: string;
   height?: string;
+  hb?: string;
+  sugar?: string;
+  spo2?: string;
+  medicalHistory?: string;
+  notes?: string;
+  labReportUrl?: string;
+  prescriptionUploadUrl?: string;
   bookingSource?: string;
   appointmentDate: string;
   appointmentTime?: string;
@@ -424,6 +468,13 @@ export interface AppointmentUpdate {
   temp?: string;
   weight?: string;
   height?: string;
+  hb?: string;
+  sugar?: string;
+  spo2?: string;
+  medicalHistory?: string;
+  notes?: string;
+  labReportUrl?: string;
+  prescriptionUploadUrl?: string;
   complaint?: string;
 }
 

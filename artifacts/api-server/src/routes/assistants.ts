@@ -75,4 +75,25 @@ router.delete("/assistants/:id", async (req, res): Promise<void> => {
   res.json({ success: true });
 });
 
+router.post("/assistants/:id/reset-password", async (req, res): Promise<void> => {
+  const doctor = await getAuthUser(req.headers.authorization);
+  if (!doctor || doctor.role !== "doctor") {
+    res.status(403).json({ error: "Only doctors can reset assistant passwords" });
+    return;
+  }
+  const id = parseInt(req.params.id);
+  const { newPassword } = req.body;
+  if (!newPassword || typeof newPassword !== "string" || newPassword.length < 6) {
+    res.status(400).json({ error: "Password must be at least 6 characters" });
+    return;
+  }
+  const [assistant] = await db.select().from(usersTable).where(eq(usersTable.id, id));
+  if (!assistant || assistant.role !== "assistant" || assistant.doctorId !== doctor.doctorId) {
+    res.status(404).json({ error: "Assistant not found" });
+    return;
+  }
+  await db.update(usersTable).set({ password: newPassword }).where(eq(usersTable.id, id));
+  res.json({ message: "Assistant password has been reset." });
+});
+
 export default router;

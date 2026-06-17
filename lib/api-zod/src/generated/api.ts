@@ -70,6 +70,57 @@ export const RegisterPatientBody = zod.object({
 
 
 /**
+ * @summary Request a password reset link
+ */
+export const ForgotPasswordBody = zod.object({
+  "email": zod.string()
+})
+
+export const ForgotPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Reset password using a reset token
+ */
+export const ResetPasswordBody = zod.object({
+  "token": zod.string(),
+  "newPassword": zod.string()
+})
+
+export const ResetPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Change password for the logged-in user
+ */
+export const ChangePasswordBody = zod.object({
+  "currentPassword": zod.string(),
+  "newPassword": zod.string()
+})
+
+export const ChangePasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Admin manually resets any user's password by email
+ */
+export const AdminResetPasswordBody = zod.object({
+  "email": zod.string(),
+  "newPassword": zod.string()
+})
+
+export const AdminResetPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
  * @summary List shop products
  */
 export const ListShopProductsQueryParams = zod.object({
@@ -978,6 +1029,13 @@ export const ListAppointmentsResponse = zod.object({
   "temp": zod.string().nullish(),
   "weight": zod.string().nullish(),
   "height": zod.string().nullish(),
+  "hb": zod.string().nullish(),
+  "sugar": zod.string().nullish(),
+  "spo2": zod.string().nullish(),
+  "medicalHistory": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "labReportUrl": zod.string().nullish(),
+  "prescriptionUploadUrl": zod.string().nullish(),
   "bookingSource": zod.string().nullish(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().nullish(),
@@ -1007,6 +1065,13 @@ export const CreateAppointmentBody = zod.object({
   "temp": zod.string().optional(),
   "weight": zod.string().optional(),
   "height": zod.string().optional(),
+  "hb": zod.string().optional(),
+  "sugar": zod.string().optional(),
+  "spo2": zod.string().optional(),
+  "medicalHistory": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "labReportUrl": zod.string().optional(),
+  "prescriptionUploadUrl": zod.string().optional(),
   "bookingSource": zod.string().optional(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().optional()
@@ -1034,6 +1099,13 @@ export const GetAppointmentResponse = zod.object({
   "temp": zod.string().nullish(),
   "weight": zod.string().nullish(),
   "height": zod.string().nullish(),
+  "hb": zod.string().nullish(),
+  "sugar": zod.string().nullish(),
+  "spo2": zod.string().nullish(),
+  "medicalHistory": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "labReportUrl": zod.string().nullish(),
+  "prescriptionUploadUrl": zod.string().nullish(),
   "bookingSource": zod.string().nullish(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().nullish(),
@@ -1059,6 +1131,13 @@ export const UpdateAppointmentBody = zod.object({
   "temp": zod.string().optional(),
   "weight": zod.string().optional(),
   "height": zod.string().optional(),
+  "hb": zod.string().optional(),
+  "sugar": zod.string().optional(),
+  "spo2": zod.string().optional(),
+  "medicalHistory": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "labReportUrl": zod.string().optional(),
+  "prescriptionUploadUrl": zod.string().optional(),
   "complaint": zod.string().optional()
 })
 
@@ -1076,6 +1155,13 @@ export const UpdateAppointmentResponse = zod.object({
   "temp": zod.string().nullish(),
   "weight": zod.string().nullish(),
   "height": zod.string().nullish(),
+  "hb": zod.string().nullish(),
+  "sugar": zod.string().nullish(),
+  "spo2": zod.string().nullish(),
+  "medicalHistory": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "labReportUrl": zod.string().nullish(),
+  "prescriptionUploadUrl": zod.string().nullish(),
   "bookingSource": zod.string().nullish(),
   "appointmentDate": zod.string(),
   "appointmentTime": zod.string().nullish(),
@@ -1146,6 +1232,22 @@ export const DeleteAssistantParams = zod.object({
 
 export const DeleteAssistantResponse = zod.object({
   "success": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Doctor resets an assistant's password (doctor only)
+ */
+export const ResetAssistantPasswordParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ResetAssistantPasswordBody = zod.object({
+  "newPassword": zod.string()
+})
+
+export const ResetAssistantPasswordResponse = zod.object({
+  "message": zod.string()
 })
 
 

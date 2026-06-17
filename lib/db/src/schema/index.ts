@@ -18,3 +18,4 @@ export * from "./shop";
 export * from "./rx-templates";
 export * from "./rx-settings";
 export * from "./app-settings";
+export * from "./password-resets";

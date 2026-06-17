@@ -1,9 +1,21 @@
 import { Router, type IRouter } from "express";
 import { eq, and, sql } from "drizzle-orm";
-import { db, doctorsTable, appointmentsTable, subscriptionsTable } from "@workspace/db";
+import { db, doctorsTable, appointmentsTable, subscriptionsTable, usersTable } from "@workspace/db";
 import { ilike } from "drizzle-orm";
 
 const router: IRouter = Router();
+
+async function getAuthUser(authHeader: string | undefined) {
+  if (!authHeader) return null;
+  try {
+    const decoded = Buffer.from(authHeader.replace("Bearer ", ""), "base64").toString();
+    const [userId] = decoded.split(":");
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    return user ?? null;
+  } catch {
+    return null;
+  }
+}
 
 router.get("/admin/stats", async (_req, res): Promise<void> => {
   const allDoctors = await db.select().from(doctorsTable);
@@ -50,6 +62,26 @@ router.get("/admin/doctors", async (req, res): Promise<void> => {
   }));
 
   res.json({ doctors: paged, total: all.length, page: pageNum, limit: limitNum });
+});
+
+router.post("/admin/users/reset-password", async (req, res): Promise<void> => {
+  const admin = await getAuthUser(req.headers.authorization);
+  if (!admin || admin.role !== "admin") {
+    res.status(403).json({ error: "Only admins can reset passwords" });
+    return;
+  }
+  const { email, newPassword } = req.body;
+  if (!email || !newPassword || typeof newPassword !== "string" || newPassword.length < 6) {
+    res.status(400).json({ error: "Email and a password of at least 6 characters are required" });
+    return;
+  }
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email));
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+  await db.update(usersTable).set({ password: newPassword }).where(eq(usersTable.id, user.id));
+  res.json({ message: `Password reset for ${user.email}.` });
 });
 
 export default router;

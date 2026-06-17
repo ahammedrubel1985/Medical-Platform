@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, usersTable } from "@workspace/db";
-import { logger } from "../lib/logger";
+import { db, usersTable, passwordResetTokensTable } from "@workspace/db";
+import crypto from "crypto";
+import { saveEmailLog } from "./email-settings";
 
 const router: IRouter = Router();
 
@@ -55,6 +56,89 @@ router.post("/auth/register", async (req, res): Promise<void> => {
 
 router.post("/auth/logout", async (_req, res): Promise<void> => {
   res.json({ message: "Logged out successfully" });
+});
+
+const APP_URL = process.env.APP_URL || "https://qrx.com.bd";
+
+router.post("/auth/forgot-password", async (req, res): Promise<void> => {
+  const { email } = req.body;
+  if (!email) {
+    res.status(400).json({ error: "Email required" });
+    return;
+  }
+  const generic = { message: "If an account exists for that email, a password reset link has been sent." };
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email));
+  if (!user) {
+    res.json(generic);
+    return;
+  }
+  const token = crypto.randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+  await db.insert(passwordResetTokensTable).values({ userId: user.id, token, expiresAt, used: false });
+
+  const resetLink = `${APP_URL}/reset-password?token=${token}`;
+  const subject = "QRX Password Reset";
+  const body = `Hello ${user.name},\n\nWe received a request to reset your QRX password. Click the link below to set a new password. This link expires in 1 hour.\n\n${resetLink}\n\nIf you did not request this, you can safely ignore this email.\n\n— QRX`;
+  await saveEmailLog(user.email, subject, body, "pending");
+
+  res.json(generic);
+});
+
+router.post("/auth/reset-password", async (req, res): Promise<void> => {
+  const { token, newPassword } = req.body;
+  if (!token || !newPassword) {
+    res.status(400).json({ error: "Token and new password required" });
+    return;
+  }
+  if (typeof newPassword !== "string" || newPassword.length < 6) {
+    res.status(400).json({ error: "Password must be at least 6 characters" });
+    return;
+  }
+  const [resetToken] = await db.select().from(passwordResetTokensTable).where(eq(passwordResetTokensTable.token, token));
+  if (!resetToken || resetToken.used || resetToken.expiresAt.getTime() < Date.now()) {
+    res.status(400).json({ error: "Invalid or expired token" });
+    return;
+  }
+  await db.update(usersTable).set({ password: newPassword }).where(eq(usersTable.id, resetToken.userId));
+  await db.update(passwordResetTokensTable).set({ used: true }).where(eq(passwordResetTokensTable.id, resetToken.id));
+  res.json({ message: "Your password has been reset. You can now log in with your new password." });
+});
+
+router.post("/auth/change-password", async (req, res): Promise<void> => {
+  const auth = req.headers.authorization;
+  if (!auth) {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
+  let userId: number;
+  try {
+    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
+    userId = parseInt(decoded.split(":")[0]);
+    if (!userId) throw new Error("bad token");
+  } catch {
+    res.status(401).json({ error: "Invalid token" });
+    return;
+  }
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword) {
+    res.status(400).json({ error: "Current and new password required" });
+    return;
+  }
+  if (typeof newPassword !== "string" || newPassword.length < 6) {
+    res.status(400).json({ error: "Password must be at least 6 characters" });
+    return;
+  }
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+  if (!user) {
+    res.status(401).json({ error: "User not found" });
+    return;
+  }
+  if (user.password !== currentPassword) {
+    res.status(401).json({ error: "Current password is incorrect" });
+    return;
+  }
+  await db.update(usersTable).set({ password: newPassword }).where(eq(usersTable.id, userId));
+  res.json({ message: "Your password has been changed." });
 });
 
 router.get("/auth/me", async (req, res): Promise<void> => {

@@ -1,15 +1,43 @@
+import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useGetEmailSettings, useGetAppSettings, useUpdateAppSettings, getGetAppSettingsQueryKey } from "@workspace/api-client-react";
+import { useGetEmailSettings, useGetAppSettings, useUpdateAppSettings, getGetAppSettingsQueryKey, useAdminResetPassword } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Mail, MessageSquare, ShieldCheck, Settings, Globe, Bell, QrCode } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { Mail, MessageSquare, ShieldCheck, Settings, Globe, Bell, QrCode, KeyRound } from "lucide-react";
 
 export default function AdminSettingsPage() {
+  const { toast } = useToast();
   const { data: emailSettings } = useGetEmailSettings();
   const { data: appSettings } = useGetAppSettings();
   const queryClient = useQueryClient();
+  const adminResetMut = useAdminResetPassword();
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetNewPassword, setResetNewPassword] = useState("");
+
+  const handleAdminReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resetNewPassword.length < 6) {
+      toast({ title: "Password must be at least 6 characters", variant: "destructive" });
+      return;
+    }
+    try {
+      await adminResetMut.mutateAsync({ data: { email: resetEmail, newPassword: resetNewPassword } });
+      toast({ title: "Password reset successfully" });
+      setResetEmail("");
+      setResetNewPassword("");
+    } catch (err: any) {
+      toast({
+        title: err?.message?.includes("404") ? "No user with that email" : "Failed to reset password",
+        variant: "destructive",
+      });
+    }
+  };
   const updateAppSettings = useUpdateAppSettings({
     mutation: {
       onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetAppSettingsQueryKey() }),
@@ -93,6 +121,31 @@ export default function AdminSettingsPage() {
                 onCheckedChange={v => updateAppSettings.mutate({ data: { prescriptionQrEnabled: v } })}
               />
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Admin Password Reset */}
+        <Card>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><KeyRound className="h-4 w-4 text-primary" />Reset User Password</CardTitle></CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground mb-3">
+              Reset the password for any user (doctor, assistant, or admin) by email. Use this when a user is locked out.
+            </p>
+            <form onSubmit={handleAdminReset} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <div className="space-y-1.5">
+                <Label htmlFor="reset-email">User email</Label>
+                <Input id="reset-email" type="email" placeholder="user@email.com"
+                  value={resetEmail} onChange={e => setResetEmail(e.target.value)} required />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="reset-pass">New password</Label>
+                <Input id="reset-pass" type="text" placeholder="Min 6 characters"
+                  value={resetNewPassword} onChange={e => setResetNewPassword(e.target.value)} required />
+              </div>
+              <Button type="submit" disabled={adminResetMut.isPending}>
+                <KeyRound className="h-4 w-4 mr-1.5" /> Reset
+              </Button>
+            </form>
           </CardContent>
         </Card>
 

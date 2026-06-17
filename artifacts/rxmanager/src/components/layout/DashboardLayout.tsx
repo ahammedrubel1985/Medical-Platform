@@ -111,6 +111,8 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
 
   const assistantNavItems = [
     { name: t("bookings"), href: "/assistant/dashboard", icon: Calendar },
+    { name: t("liveQueue"), href: "/assistant/queue", icon: Activity },
+    { name: t("settings"), href: "/assistant/settings", icon: Settings },
   ];
 
   const adminNavItems = [
