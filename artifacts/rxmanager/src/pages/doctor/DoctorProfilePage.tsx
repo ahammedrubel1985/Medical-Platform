@@ -25,7 +25,7 @@ export default function DoctorProfilePage() {
   const [form, setForm] = useState<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  const { uploadFile, isUploading } = useUpload();
+  const { uploadFile, isUploading } = useUpload({ getAuthToken: () => localStorage.getItem("auth_token") });
   const [savingPhoto, setSavingPhoto] = useState(false);
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {

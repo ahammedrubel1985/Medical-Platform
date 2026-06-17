@@ -34,7 +34,7 @@ export default function DoctorChatPage() {
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const attachInputRef = useRef<HTMLInputElement>(null);
-  const { uploadFile, isUploading } = useUpload();
+  const { uploadFile, isUploading } = useUpload({ getAuthToken: () => localStorage.getItem("auth_token") });
   const [pending, setPending] = useState<{ objectPath: string; type: string; name: string; size: number; previewUrl: string } | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
 

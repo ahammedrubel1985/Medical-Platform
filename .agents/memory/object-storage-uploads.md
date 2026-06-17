@@ -13,7 +13,7 @@ Upload flow (presigned, two-step):
 
 Frontend serving helper: `artifacts/rxmanager/src/lib/storage.ts` → `storageUrl(path)` maps `/objects/...` → `/api/storage/objects/...`. Reuse it everywhere a stored object is displayed/downloaded.
 
-`useUpload` from `@workspace/object-storage-web` does steps 1-2 and returns `{objectPath}`.
+`useUpload` from `@workspace/object-storage-web` does steps 1-2 and returns `{objectPath}`. It uses raw `fetch`, so it does NOT inherit the api-client-react `setAuthTokenGetter` plumbing — pass `getAuthToken: () => localStorage.getItem("auth_token")` to its options or the request-url call hits the now-authenticated endpoint with no token and 401s. The token goes only on request-url, never on the presigned PUT (that's a direct GCS URL).
 
 **Why server-side validation is required:** client-side size/type checks are bypassable.
 - `request-url` enforces 5MB max + a content-type allowlist (images jpg/png/webp + pdf/doc/docx/txt for chat). Reject with 400.

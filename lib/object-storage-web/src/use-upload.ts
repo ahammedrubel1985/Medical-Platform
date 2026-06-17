@@ -16,6 +16,12 @@ interface UploadResponse {
 interface UseUploadOptions {
   /** Base path where object storage routes are mounted (default: "/api/storage") */
   basePath?: string;
+  /**
+   * Returns a bearer token to attach as `Authorization` on the request-url call
+   * (NOT on the presigned PUT, which goes directly to storage). Required when the
+   * upload endpoint enforces authentication.
+   */
+  getAuthToken?: () => string | null | undefined | Promise<string | null | undefined>;
   onSuccess?: (response: UploadResponse) => void;
   onError?: (error: Error) => void;
 }
@@ -59,13 +65,22 @@ export function useUpload(options: UseUploadOptions = {}) {
   const [error, setError] = useState<Error | null>(null);
   const [progress, setProgress] = useState(0);
 
+  const getAuthToken = options.getAuthToken;
+
+  const buildRequestHeaders = useCallback(async (): Promise<Record<string, string>> => {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (getAuthToken) {
+      const token = await getAuthToken();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+    }
+    return headers;
+  }, [getAuthToken]);
+
   const requestUploadUrl = useCallback(
     async (file: File): Promise<UploadResponse> => {
       const response = await fetch(`${basePath}/uploads/request-url`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: await buildRequestHeaders(),
         body: JSON.stringify({
           name: file.name,
           size: file.size,
@@ -80,7 +95,7 @@ export function useUpload(options: UseUploadOptions = {}) {
 
       return response.json();
     },
-    []
+    [basePath, buildRequestHeaders]
   );
 
   const uploadToPresignedUrl = useCallback(
@@ -138,9 +153,7 @@ export function useUpload(options: UseUploadOptions = {}) {
     }> => {
       const response = await fetch(`${basePath}/uploads/request-url`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: await buildRequestHeaders(),
         body: JSON.stringify({
           name: file.name,
           size: file.size,
@@ -159,7 +172,7 @@ export function useUpload(options: UseUploadOptions = {}) {
         headers: { "Content-Type": file.type || "application/octet-stream" },
       };
     },
-    []
+    [basePath, buildRequestHeaders]
   );
 
   return {
