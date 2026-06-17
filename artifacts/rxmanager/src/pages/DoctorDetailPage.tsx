@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams } from "wouter";
+import { storageUrl } from "@/lib/storage";
 import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews, useSubmitReview } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
@@ -146,8 +147,12 @@ export default function DoctorDetailPage() {
           <CardContent className="p-6 md:p-8">
             <div className="flex flex-col sm:flex-row gap-6">
               <div className="flex-shrink-0 relative">
-                <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Stethoscope className="h-12 w-12 text-primary" />
+                <div className="h-24 w-24 overflow-hidden rounded-full bg-primary/10 flex items-center justify-center">
+                  {storageUrl(doctor.photoUrl) ? (
+                    <img src={storageUrl(doctor.photoUrl)} alt={doctor.name} className="h-full w-full object-cover" />
+                  ) : (
+                    <Stethoscope className="h-12 w-12 text-primary" />
+                  )}
                 </div>
                 <div className="absolute bottom-1 right-1">
                   <OnlineStatusDot status={doctor.onlineStatus ?? null} />

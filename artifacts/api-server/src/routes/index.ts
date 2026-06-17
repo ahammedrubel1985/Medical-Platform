@@ -23,6 +23,7 @@ import shopRouter from "./shop";
 import rxTemplatesRouter from "./rx-templates";
 import rxSettingsRouter from "./rx-settings";
 import appSettingsRouter from "./app-settings";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
@@ -50,5 +51,6 @@ router.use(shopRouter);
 router.use(rxTemplatesRouter);
 router.use(rxSettingsRouter);
 router.use(appSettingsRouter);
+router.use(storageRouter);
 
 export default router;

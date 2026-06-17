@@ -7,11 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { MessageSquare, Send, Trash2, ShieldAlert, ArrowLeft } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { MessageSquare, Send, Trash2, ShieldAlert, ArrowLeft, Paperclip, X, FileText, Download, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSearch } from "wouter";
 import { cn } from "@/lib/utils";
+import { useUpload } from "@workspace/object-storage-web";
+import { storageUrl, formatBytes, isImageType, MAX_UPLOAD_BYTES } from "@/lib/storage";
 
 function OnlineDot({ status }: { status: string | null | undefined }) {
   if (!status || status === "offline") return <span className="h-2 w-2 rounded-full bg-gray-400" />;
@@ -30,6 +33,10 @@ export default function DoctorChatPage() {
   const [selectedConvId, setSelectedConvId] = useState<number | null>(initConvId);
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const attachInputRef = useRef<HTMLInputElement>(null);
+  const { uploadFile, isUploading } = useUpload();
+  const [pending, setPending] = useState<{ objectPath: string; type: string; name: string; size: number } | null>(null);
+  const [lightbox, setLightbox] = useState<string | null>(null);
 
   const { data: conversations, refetch: refetchConvs } = useListConversations({ query: { queryKey: ["conversations"], refetchInterval: 5000 } });
   const { data: messages, refetch: refetchMsgs } = useListChatMessages(
@@ -49,12 +56,39 @@ export default function DoctorChatPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  const handleAttachSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast({ title: "File too large", description: "Maximum file size is 5MB.", variant: "destructive" });
+      return;
+    }
+    try {
+      const res = await uploadFile(file);
+      if (!res) throw new Error("upload failed");
+      setPending({ objectPath: res.objectPath, type: file.type || "application/octet-stream", name: file.name, size: file.size });
+    } catch {
+      toast({ title: "Failed to upload attachment", variant: "destructive" });
+    }
+  };
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim() || !selectedConvId) return;
+    if ((!message.trim() && !pending) || !selectedConvId) return;
     try {
-      await sendMsg.mutateAsync({ conversationId: selectedConvId, data: { message: message.trim() } });
+      await sendMsg.mutateAsync({
+        conversationId: selectedConvId,
+        data: {
+          message: message.trim() || null,
+          attachmentUrl: pending?.objectPath ?? null,
+          attachmentType: pending?.type ?? null,
+          attachmentName: pending?.name ?? null,
+          attachmentSize: pending?.size ?? null,
+        },
+      });
       setMessage("");
+      setPending(null);
       refetchMsgs();
       refetchConvs();
     } catch {
@@ -163,9 +197,40 @@ export default function DoctorChatPage() {
                   return (
                     <div key={msg.id} className={cn("flex gap-2 group", isMe && "flex-row-reverse")}>
                       <div className={cn("max-w-xs lg:max-w-sm", isMe && "items-end flex flex-col")}>
-                        <div className={cn("rounded-2xl px-4 py-2.5 text-sm", isMe ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-muted rounded-tl-sm")}>
-                          {msg.message}
-                        </div>
+                        {msg.attachmentUrl && isImageType(msg.attachmentType) && (
+                          <button
+                            type="button"
+                            onClick={() => setLightbox(storageUrl(msg.attachmentUrl) ?? null)}
+                            className="block mb-1 overflow-hidden rounded-2xl border"
+                          >
+                            <img
+                              src={storageUrl(msg.attachmentUrl)}
+                              alt={msg.attachmentName ?? "attachment"}
+                              className="max-h-60 w-auto object-cover"
+                            />
+                          </button>
+                        )}
+                        {msg.attachmentUrl && !isImageType(msg.attachmentType) && (
+                          <a
+                            href={storageUrl(msg.attachmentUrl)}
+                            download={msg.attachmentName ?? undefined}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={cn("mb-1 flex items-center gap-3 rounded-2xl border px-3 py-2.5", isMe ? "bg-primary/10" : "bg-muted")}
+                          >
+                            <FileText className="h-6 w-6 shrink-0 text-muted-foreground" />
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium">{msg.attachmentName || "File"}</p>
+                              <p className="text-xs text-muted-foreground">{formatBytes(msg.attachmentSize)}</p>
+                            </div>
+                            <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          </a>
+                        )}
+                        {msg.message && (
+                          <div className={cn("rounded-2xl px-4 py-2.5 text-sm", isMe ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-muted rounded-tl-sm")}>
+                            {msg.message}
+                          </div>
+                        )}
                         <div className={cn("flex items-center gap-1 mt-1", isMe && "flex-row-reverse")}>
                           <span className="text-xs text-muted-foreground">{new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                           {isMe && (
@@ -182,18 +247,56 @@ export default function DoctorChatPage() {
               </div>
 
               {/* Message Input */}
-              <form onSubmit={handleSend} className="p-4 border-t flex gap-2">
-                <Input
-                  placeholder="Type a message..."
-                  value={message}
-                  onChange={e => setMessage(e.target.value)}
-                  className="flex-1"
-                  autoComplete="off"
-                />
-                <Button type="submit" size="icon" disabled={!message.trim() || sendMsg.isPending}>
-                  <Send className="h-4 w-4" />
-                </Button>
-              </form>
+              <div className="border-t">
+                {(pending || isUploading) && (
+                  <div className="px-4 pt-3">
+                    {isUploading && !pending ? (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Loader2 className="h-4 w-4 animate-spin" /> Uploading attachment...
+                      </div>
+                    ) : pending ? (
+                      <div className="inline-flex items-center gap-3 rounded-lg border bg-muted/50 p-2 pr-3">
+                        {isImageType(pending.type) ? (
+                          <img src={storageUrl(pending.objectPath)} alt={pending.name} className="h-12 w-12 rounded object-cover" />
+                        ) : (
+                          <div className="flex h-12 w-12 items-center justify-center rounded bg-background">
+                            <FileText className="h-6 w-6 text-muted-foreground" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="max-w-[12rem] truncate text-sm font-medium">{pending.name}</p>
+                          <p className="text-xs text-muted-foreground">{formatBytes(pending.size)}</p>
+                        </div>
+                        <button type="button" onClick={() => setPending(null)} className="text-muted-foreground hover:text-destructive">
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+                <form onSubmit={handleSend} className="p-4 flex gap-2">
+                  <input
+                    ref={attachInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf,.doc,.docx,.txt"
+                    className="hidden"
+                    onChange={handleAttachSelect}
+                  />
+                  <Button type="button" size="icon" variant="outline" onClick={() => attachInputRef.current?.click()} disabled={isUploading || !!pending}>
+                    <Paperclip className="h-4 w-4" />
+                  </Button>
+                  <Input
+                    placeholder="Type a message..."
+                    value={message}
+                    onChange={e => setMessage(e.target.value)}
+                    className="flex-1"
+                    autoComplete="off"
+                  />
+                  <Button type="submit" size="icon" disabled={(!message.trim() && !pending) || sendMsg.isPending || isUploading}>
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </form>
+              </div>
             </div>
           ) : (
             <div className="flex-1 flex items-center justify-center text-center p-8">
@@ -206,6 +309,18 @@ export default function DoctorChatPage() {
           )}
         </div>
       </div>
+      <Dialog open={!!lightbox} onOpenChange={(o) => { if (!o) setLightbox(null); }}>
+        <DialogContent className="max-w-3xl p-2">
+          {lightbox && (
+            <div className="flex flex-col gap-2">
+              <img src={lightbox} alt="attachment" className="max-h-[75vh] w-full rounded object-contain" />
+              <a href={lightbox} download target="_blank" rel="noreferrer" className="self-end">
+                <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4" />Download</Button>
+              </a>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

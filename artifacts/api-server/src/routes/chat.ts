@@ -16,6 +16,14 @@ async function getDoctorFromAuth(auth: string | undefined) {
   } catch { return null; }
 }
 
+async function getConversationForDoctor(convId: number, doctorId: number) {
+  if (!Number.isInteger(convId)) return null;
+  const [conv] = await db.select().from(chatConversationsTable).where(eq(chatConversationsTable.id, convId));
+  if (!conv) return null;
+  if (conv.doctor1Id !== doctorId && conv.doctor2Id !== doctorId) return null;
+  return conv;
+}
+
 async function areFriends(doctorId1: number, doctorId2: number): Promise<boolean> {
   const [conn] = await db.select().from(doctorConnectionsTable).where(
     and(
@@ -72,6 +80,8 @@ router.get("/chat/:conversationId/messages", async (req, res): Promise<void> => 
   const doc = await getDoctorFromAuth(req.headers.authorization);
   if (!doc) { res.status(401).json({ error: "Not authenticated" }); return; }
   const convId = parseInt(req.params.conversationId);
+  const conv = await getConversationForDoctor(convId, doc.id);
+  if (!conv) { res.status(403).json({ error: "Not a participant in this conversation" }); return; }
   const page = parseInt((req.query.page as string) || "1");
   const limit = 50;
   const offset = (page - 1) * limit;
@@ -88,9 +98,24 @@ router.post("/chat/:conversationId/messages", async (req, res): Promise<void> =>
   const doc = await getDoctorFromAuth(req.headers.authorization);
   if (!doc) { res.status(401).json({ error: "Not authenticated" }); return; }
   const convId = parseInt(req.params.conversationId);
-  const { message } = req.body;
-  if (!message?.trim()) { res.status(400).json({ error: "message required" }); return; }
-  const [msg] = await db.insert(chatMessagesTable).values({ conversationId: convId, senderDoctorId: doc.id, message: message.trim() }).returning();
+  const conv = await getConversationForDoctor(convId, doc.id);
+  if (!conv) { res.status(403).json({ error: "Not a participant in this conversation" }); return; }
+  const { message, attachmentUrl, attachmentType, attachmentName, attachmentSize } = req.body;
+  const trimmed = typeof message === "string" ? message.trim() : "";
+  if (attachmentUrl !== undefined && attachmentUrl !== null && (typeof attachmentUrl !== "string" || !attachmentUrl.startsWith("/objects/"))) {
+    res.status(400).json({ error: "Invalid attachment reference" });
+    return;
+  }
+  if (!trimmed && !attachmentUrl) { res.status(400).json({ error: "message or attachment required" }); return; }
+  const [msg] = await db.insert(chatMessagesTable).values({
+    conversationId: convId,
+    senderDoctorId: doc.id,
+    message: trimmed || null,
+    attachmentUrl: attachmentUrl || null,
+    attachmentType: typeof attachmentType === "string" ? attachmentType.slice(0, 100) : null,
+    attachmentName: typeof attachmentName === "string" ? attachmentName.slice(0, 255) : null,
+    attachmentSize: typeof attachmentSize === "number" ? attachmentSize : null,
+  }).returning();
   await db.update(chatConversationsTable).set({ lastMessageAt: new Date() }).where(eq(chatConversationsTable.id, convId));
   res.status(201).json(msg);
 });

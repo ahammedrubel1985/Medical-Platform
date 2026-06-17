@@ -7,9 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Edit2, Save } from "lucide-react";
+import { Edit2, Save, Camera, Trash2, Loader2, Stethoscope } from "lucide-react";
+import { useUpload } from "@workspace/object-storage-web";
+import { ImageCropper } from "@/components/ImageCropper";
+import { storageUrl, MAX_UPLOAD_BYTES, ALLOWED_IMAGE_TYPES } from "@/lib/storage";
 
 export default function DoctorProfilePage() {
   const { toast } = useToast();
@@ -20,6 +23,54 @@ export default function DoctorProfilePage() {
   const { data: locations } = useListLocations();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const { uploadFile, isUploading } = useUpload();
+  const [savingPhoto, setSavingPhoto] = useState(false);
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast({ title: "Unsupported file", description: "Use JPG, PNG, or WEBP images.", variant: "destructive" });
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast({ title: "File too large", description: "Maximum image size is 5MB.", variant: "destructive" });
+      return;
+    }
+    setCropSrc(URL.createObjectURL(file));
+  };
+
+  const handleCropped = async (file: File) => {
+    setCropSrc(null);
+    setSavingPhoto(true);
+    try {
+      const res = await uploadFile(file);
+      if (!res) throw new Error("upload failed");
+      await updateDoctor.mutateAsync({ id: doctor!.id, data: { photoUrl: res.objectPath } });
+      toast({ title: "Photo updated" });
+      refetch();
+    } catch {
+      toast({ title: "Failed to upload photo", variant: "destructive" });
+    } finally {
+      setSavingPhoto(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setSavingPhoto(true);
+    try {
+      await updateDoctor.mutateAsync({ id: doctor!.id, data: { photoUrl: "" } });
+      toast({ title: "Photo removed" });
+      refetch();
+    } catch {
+      toast({ title: "Failed to remove photo", variant: "destructive" });
+    } finally {
+      setSavingPhoto(false);
+    }
+  };
 
   useEffect(() => {
     if (doctor) {
@@ -94,6 +145,46 @@ export default function DoctorProfilePage() {
             )}
           </div>
         </div>
+
+        <Card>
+          <CardHeader><CardTitle className="text-base">Profile Photo</CardTitle></CardHeader>
+          <CardContent>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={handlePhotoSelect}
+            />
+            <div className="flex items-center gap-5">
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full bg-primary/10 flex items-center justify-center">
+                {storageUrl(doctor.photoUrl) ? (
+                  <img src={storageUrl(doctor.photoUrl)} alt={doctor.name} className="h-full w-full object-cover" />
+                ) : (
+                  <Stethoscope className="h-10 w-10 text-primary" />
+                )}
+                {(isUploading || savingPhoto) && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                    <Loader2 className="h-6 w-6 animate-spin text-white" />
+                  </div>
+                )}
+              </div>
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={isUploading || savingPhoto}>
+                    <Camera className="mr-2 h-4 w-4" />{doctor.photoUrl ? "Change" : "Upload"}
+                  </Button>
+                  {doctor.photoUrl && (
+                    <Button variant="outline" size="sm" onClick={handleRemovePhoto} disabled={isUploading || savingPhoto}>
+                      <Trash2 className="mr-2 h-4 w-4" />Remove
+                    </Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">JPG, PNG, or WEBP. Max 5MB.</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader><CardTitle className="text-base">Personal Info</CardTitle></CardHeader>
@@ -195,6 +286,12 @@ export default function DoctorProfilePage() {
           </CardContent>
         </Card>
       </div>
+      <ImageCropper
+        open={!!cropSrc}
+        src={cropSrc}
+        onCancel={() => setCropSrc(null)}
+        onCropped={handleCropped}
+      />
     </DashboardLayout>
   );
 }
