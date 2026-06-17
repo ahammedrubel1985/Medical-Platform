@@ -1345,6 +1345,8 @@ export const ListPrescriptionsQueryParams = zod.object({
 
 export const ListPrescriptionsResponseItem = zod.object({
   "id": zod.number(),
+  "referenceNo": zod.string().nullish(),
+  "status": zod.enum(['draft', 'final']).optional(),
   "doctorId": zod.number(),
   "doctorName": zod.string().nullish(),
   "appointmentId": zod.number().nullish(),
@@ -1383,6 +1385,7 @@ export const ListPrescriptionsResponse = zod.array(ListPrescriptionsResponseItem
  * @summary Create a prescription
  */
 export const CreatePrescriptionBody = zod.object({
+  "status": zod.enum(['draft', 'final']).optional(),
   "doctorId": zod.number(),
   "appointmentId": zod.number().optional(),
   "patientName": zod.string(),
@@ -1422,6 +1425,8 @@ export const GetPrescriptionParams = zod.object({
 
 export const GetPrescriptionResponse = zod.object({
   "id": zod.number(),
+  "referenceNo": zod.string().nullish(),
+  "status": zod.enum(['draft', 'final']).optional(),
   "doctorId": zod.number(),
   "doctorName": zod.string().nullish(),
   "appointmentId": zod.number().nullish(),
@@ -1452,6 +1457,176 @@ export const GetPrescriptionResponse = zod.object({
   "instruction": zod.string().nullish()
 })).optional(),
   "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Update a prescription
+ */
+export const UpdatePrescriptionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdatePrescriptionBody = zod.object({
+  "status": zod.enum(['draft', 'final']).optional(),
+  "doctorId": zod.number(),
+  "appointmentId": zod.number().optional(),
+  "patientName": zod.string(),
+  "patientPhone": zod.string().optional(),
+  "patientAge": zod.number().optional(),
+  "patientGender": zod.string().optional(),
+  "patientWeight": zod.string().optional(),
+  "patientHeight": zod.string().optional(),
+  "chiefComplaint": zod.string().optional(),
+  "vitals": zod.string().optional(),
+  "examination": zod.string().optional(),
+  "diagnosis": zod.string().optional(),
+  "investigations": zod.string().optional(),
+  "advice": zod.string().optional(),
+  "followUpDate": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "items": zod.array(zod.object({
+  "medicineId": zod.number().optional(),
+  "medicineName": zod.string(),
+  "genericName": zod.string().optional(),
+  "strength": zod.string().optional(),
+  "dosageForm": zod.string().optional(),
+  "dose": zod.string().optional(),
+  "duration": zod.string().optional(),
+  "mealTiming": zod.string().optional(),
+  "instruction": zod.string().optional()
+}))
+})
+
+export const UpdatePrescriptionResponse = zod.object({
+  "id": zod.number(),
+  "referenceNo": zod.string().nullish(),
+  "status": zod.enum(['draft', 'final']).optional(),
+  "doctorId": zod.number(),
+  "doctorName": zod.string().nullish(),
+  "appointmentId": zod.number().nullish(),
+  "patientName": zod.string(),
+  "patientPhone": zod.string().nullish(),
+  "patientAge": zod.number().nullish(),
+  "patientGender": zod.string().nullish(),
+  "patientWeight": zod.string().nullish(),
+  "patientHeight": zod.string().nullish(),
+  "chiefComplaint": zod.string().nullish(),
+  "vitals": zod.string().nullish(),
+  "examination": zod.string().nullish(),
+  "diagnosis": zod.string().nullish(),
+  "investigations": zod.string().nullish(),
+  "advice": zod.string().nullish(),
+  "followUpDate": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "medicineId": zod.number().nullish(),
+  "medicineName": zod.string(),
+  "genericName": zod.string().nullish(),
+  "strength": zod.string().nullish(),
+  "dosageForm": zod.string().nullish(),
+  "dose": zod.string().nullish(),
+  "duration": zod.string().nullish(),
+  "mealTiming": zod.string().nullish(),
+  "instruction": zod.string().nullish()
+})).optional(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Public verification of a prescription by reference number
+ */
+export const VerifyPrescriptionParams = zod.object({
+  "ref": zod.coerce.string()
+})
+
+export const VerifyPrescriptionResponse = zod.object({
+  "valid": zod.boolean(),
+  "referenceNo": zod.string().nullish(),
+  "doctorName": zod.string().nullish(),
+  "patientName": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "createdAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Get authenticated doctor's prescription settings
+ */
+export const GetMyRxSettingsResponse = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "headerName": zod.string().nullish(),
+  "headerDegree": zod.string().nullish(),
+  "headerDesignation": zod.string().nullish(),
+  "headerBmdc": zod.string().nullish(),
+  "hospitalName": zod.string().nullish(),
+  "headerAddress": zod.string().nullish(),
+  "headerPhone": zod.string().nullish(),
+  "headerEmail": zod.string().nullish(),
+  "signatureText": zod.string().nullish(),
+  "pageSize": zod.string(),
+  "marginTop": zod.number(),
+  "marginRight": zod.number(),
+  "marginBottom": zod.number(),
+  "marginLeft": zod.number(),
+  "showHeader": zod.boolean(),
+  "showQr": zod.boolean(),
+  "showSignature": zod.boolean(),
+  "showFooter": zod.boolean(),
+  "footerText": zod.string().nullish()
+})
+
+
+/**
+ * @summary Update authenticated doctor's prescription settings
+ */
+export const UpdateMyRxSettingsBody = zod.object({
+  "headerName": zod.string().nullish(),
+  "headerDegree": zod.string().nullish(),
+  "headerDesignation": zod.string().nullish(),
+  "headerBmdc": zod.string().nullish(),
+  "hospitalName": zod.string().nullish(),
+  "headerAddress": zod.string().nullish(),
+  "headerPhone": zod.string().nullish(),
+  "headerEmail": zod.string().nullish(),
+  "signatureText": zod.string().nullish(),
+  "pageSize": zod.string().optional(),
+  "marginTop": zod.number().optional(),
+  "marginRight": zod.number().optional(),
+  "marginBottom": zod.number().optional(),
+  "marginLeft": zod.number().optional(),
+  "showHeader": zod.boolean().optional(),
+  "showQr": zod.boolean().optional(),
+  "showSignature": zod.boolean().optional(),
+  "showFooter": zod.boolean().optional(),
+  "footerText": zod.string().nullish()
+})
+
+export const UpdateMyRxSettingsResponse = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "headerName": zod.string().nullish(),
+  "headerDegree": zod.string().nullish(),
+  "headerDesignation": zod.string().nullish(),
+  "headerBmdc": zod.string().nullish(),
+  "hospitalName": zod.string().nullish(),
+  "headerAddress": zod.string().nullish(),
+  "headerPhone": zod.string().nullish(),
+  "headerEmail": zod.string().nullish(),
+  "signatureText": zod.string().nullish(),
+  "pageSize": zod.string(),
+  "marginTop": zod.number(),
+  "marginRight": zod.number(),
+  "marginBottom": zod.number(),
+  "marginLeft": zod.number(),
+  "showHeader": zod.boolean(),
+  "showQr": zod.boolean(),
+  "showSignature": zod.boolean(),
+  "showFooter": zod.boolean(),
+  "footerText": zod.string().nullish()
 })
 
 

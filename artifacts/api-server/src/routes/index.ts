@@ -21,6 +21,7 @@ import emailSettingsRouter from "./email-settings";
 import availabilityRouter from "./availability";
 import shopRouter from "./shop";
 import rxTemplatesRouter from "./rx-templates";
+import rxSettingsRouter from "./rx-settings";
 
 const router: IRouter = Router();
 
@@ -46,5 +47,6 @@ router.use(emailSettingsRouter);
 router.use(availabilityRouter);
 router.use(shopRouter);
 router.use(rxTemplatesRouter);
+router.use(rxSettingsRouter);
 
 export default router;

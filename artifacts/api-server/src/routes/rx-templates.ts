@@ -67,9 +67,13 @@ router.get("/rx-templates", async (req, res): Promise<void> => {
 router.post("/rx-templates", async (req, res): Promise<void> => {
   const doctorId = await getDoctorId(req.headers.authorization);
   if (!doctorId) { res.status(401).json({ error: "Not authenticated" }); return; }
-  const { type, title, content } = req.body;
+  const { type, title, content, department, isFavorite } = req.body;
   if (!type || !title || !content) { res.status(400).json({ error: "type, title, content required" }); return; }
-  const [tmpl] = await db.insert(rxTemplatesTable).values({ doctorId, type, title, content }).returning();
+  const [tmpl] = await db.insert(rxTemplatesTable).values({
+    doctorId, type, title, content,
+    department: department ?? null,
+    isFavorite: isFavorite ?? false,
+  }).returning();
   res.status(201).json(tmpl);
 });
 
@@ -77,8 +81,13 @@ router.put("/rx-templates/:id", async (req, res): Promise<void> => {
   const doctorId = await getDoctorId(req.headers.authorization);
   if (!doctorId) { res.status(401).json({ error: "Not authenticated" }); return; }
   const id = parseInt(req.params.id);
-  const { title, content } = req.body;
-  const [tmpl] = await db.update(rxTemplatesTable).set({ title, content })
+  const { title, content, department, isFavorite } = req.body;
+  const updates: Record<string, unknown> = {};
+  if (title !== undefined) updates.title = title;
+  if (content !== undefined) updates.content = content;
+  if (department !== undefined) updates.department = department;
+  if (isFavorite !== undefined) updates.isFavorite = isFavorite;
+  const [tmpl] = await db.update(rxTemplatesTable).set(updates)
     .where(and(eq(rxTemplatesTable.id, id), eq(rxTemplatesTable.doctorId, doctorId))).returning();
   if (!tmpl) { res.status(404).json({ error: "Not found" }); return; }
   res.json(tmpl);

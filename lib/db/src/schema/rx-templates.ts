@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -8,6 +8,8 @@ export const rxTemplatesTable = pgTable("rx_templates", {
   type: text("type").notNull(),
   title: text("title").notNull(),
   content: text("content").notNull(),
+  department: text("department"),
+  isFavorite: boolean("is_favorite").default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

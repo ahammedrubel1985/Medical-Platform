@@ -473,6 +473,14 @@ export interface QueueDisplayData {
   nextPatients: QueueEntry[];
 }
 
+export type PrescriptionStatus = typeof PrescriptionStatus[keyof typeof PrescriptionStatus];
+
+
+export const PrescriptionStatus = {
+  draft: 'draft',
+  final: 'final',
+} as const;
+
 export interface PrescriptionItem {
   id: number;
   /** @nullable */
@@ -496,6 +504,9 @@ export interface PrescriptionItem {
 
 export interface Prescription {
   id: number;
+  /** @nullable */
+  referenceNo?: string | null;
+  status?: PrescriptionStatus;
   doctorId: number;
   /** @nullable */
   doctorName?: string | null;
@@ -532,6 +543,14 @@ export interface Prescription {
   createdAt: string;
 }
 
+export type PrescriptionInputStatus = typeof PrescriptionInputStatus[keyof typeof PrescriptionInputStatus];
+
+
+export const PrescriptionInputStatus = {
+  draft: 'draft',
+  final: 'final',
+} as const;
+
 export interface PrescriptionItemInput {
   medicineId?: number;
   medicineName: string;
@@ -545,6 +564,7 @@ export interface PrescriptionItemInput {
 }
 
 export interface PrescriptionInput {
+  status?: PrescriptionInputStatus;
   doctorId: number;
   appointmentId?: number;
   patientName: string;
@@ -562,6 +582,86 @@ export interface PrescriptionInput {
   followUpDate?: string;
   notes?: string;
   items: PrescriptionItemInput[];
+}
+
+export interface PrescriptionVerification {
+  valid: boolean;
+  /** @nullable */
+  referenceNo?: string | null;
+  /** @nullable */
+  doctorName?: string | null;
+  /** @nullable */
+  patientName?: string | null;
+  /** @nullable */
+  status?: string | null;
+  /** @nullable */
+  createdAt?: string | null;
+}
+
+export interface DoctorRxSettings {
+  id: number;
+  doctorId: number;
+  /** @nullable */
+  headerName?: string | null;
+  /** @nullable */
+  headerDegree?: string | null;
+  /** @nullable */
+  headerDesignation?: string | null;
+  /** @nullable */
+  headerBmdc?: string | null;
+  /** @nullable */
+  hospitalName?: string | null;
+  /** @nullable */
+  headerAddress?: string | null;
+  /** @nullable */
+  headerPhone?: string | null;
+  /** @nullable */
+  headerEmail?: string | null;
+  /** @nullable */
+  signatureText?: string | null;
+  pageSize: string;
+  marginTop: number;
+  marginRight: number;
+  marginBottom: number;
+  marginLeft: number;
+  showHeader: boolean;
+  showQr: boolean;
+  showSignature: boolean;
+  showFooter: boolean;
+  /** @nullable */
+  footerText?: string | null;
+}
+
+export interface DoctorRxSettingsInput {
+  /** @nullable */
+  headerName?: string | null;
+  /** @nullable */
+  headerDegree?: string | null;
+  /** @nullable */
+  headerDesignation?: string | null;
+  /** @nullable */
+  headerBmdc?: string | null;
+  /** @nullable */
+  hospitalName?: string | null;
+  /** @nullable */
+  headerAddress?: string | null;
+  /** @nullable */
+  headerPhone?: string | null;
+  /** @nullable */
+  headerEmail?: string | null;
+  /** @nullable */
+  signatureText?: string | null;
+  pageSize?: string;
+  marginTop?: number;
+  marginRight?: number;
+  marginBottom?: number;
+  marginLeft?: number;
+  showHeader?: boolean;
+  showQr?: boolean;
+  showSignature?: boolean;
+  showFooter?: boolean;
+  /** @nullable */
+  footerText?: string | null;
 }
 
 export interface Medicine {

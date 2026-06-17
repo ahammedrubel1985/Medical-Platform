@@ -4,6 +4,8 @@ import { z } from "zod/v4";
 
 export const prescriptionsTable = pgTable("prescriptions", {
   id: serial("id").primaryKey(),
+  referenceNo: text("reference_no"),
+  status: text("status").notNull().default("final"),
   doctorId: integer("doctor_id").notNull(),
   appointmentId: integer("appointment_id"),
   patientName: text("patient_name").notNull(),

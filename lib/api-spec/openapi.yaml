@@ -1176,6 +1176,82 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Prescription"
+    put:
+      operationId: updatePrescription
+      tags: [prescriptions]
+      summary: Update a prescription
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrescriptionInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+
+  /prescriptions/verify/{ref}:
+    get:
+      operationId: verifyPrescription
+      tags: [prescriptions]
+      summary: Public verification of a prescription by reference number
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrescriptionVerification"
+
+  /doctors/me/rx-settings:
+    get:
+      operationId: getMyRxSettings
+      tags: [prescriptions]
+      summary: Get authenticated doctor's prescription settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorRxSettings"
+        "401":
+          description: Not authenticated
+    put:
+      operationId: updateMyRxSettings
+      tags: [prescriptions]
+      summary: Update authenticated doctor's prescription settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorRxSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorRxSettings"
+        "401":
+          description: Not authenticated
 
   # ---- MEDICINES ----
   /medicines:
@@ -2730,6 +2806,11 @@ components:
       properties:
         id:
           type: integer
+        referenceNo:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [draft, final]
         doctorId:
           type: integer
         doctorName:
@@ -2800,6 +2881,9 @@ components:
       type: object
       required: [doctorId, patientName, items]
       properties:
+        status:
+          type: string
+          enum: [draft, final]
         doctorId:
           type: integer
         appointmentId:
@@ -2859,6 +2943,112 @@ components:
           type: string
         instruction:
           type: string
+
+    PrescriptionVerification:
+      type: object
+      required: [valid]
+      properties:
+        valid:
+          type: boolean
+        referenceNo:
+          type: ["string", "null"]
+        doctorName:
+          type: ["string", "null"]
+        patientName:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+        createdAt:
+          type: ["string", "null"]
+
+    DoctorRxSettings:
+      type: object
+      required: [id, doctorId, pageSize, marginTop, marginRight, marginBottom, marginLeft, showHeader, showQr, showSignature, showFooter]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        headerName:
+          type: ["string", "null"]
+        headerDegree:
+          type: ["string", "null"]
+        headerDesignation:
+          type: ["string", "null"]
+        headerBmdc:
+          type: ["string", "null"]
+        hospitalName:
+          type: ["string", "null"]
+        headerAddress:
+          type: ["string", "null"]
+        headerPhone:
+          type: ["string", "null"]
+        headerEmail:
+          type: ["string", "null"]
+        signatureText:
+          type: ["string", "null"]
+        pageSize:
+          type: string
+        marginTop:
+          type: integer
+        marginRight:
+          type: integer
+        marginBottom:
+          type: integer
+        marginLeft:
+          type: integer
+        showHeader:
+          type: boolean
+        showQr:
+          type: boolean
+        showSignature:
+          type: boolean
+        showFooter:
+          type: boolean
+        footerText:
+          type: ["string", "null"]
+
+    DoctorRxSettingsInput:
+      type: object
+      properties:
+        headerName:
+          type: ["string", "null"]
+        headerDegree:
+          type: ["string", "null"]
+        headerDesignation:
+          type: ["string", "null"]
+        headerBmdc:
+          type: ["string", "null"]
+        hospitalName:
+          type: ["string", "null"]
+        headerAddress:
+          type: ["string", "null"]
+        headerPhone:
+          type: ["string", "null"]
+        headerEmail:
+          type: ["string", "null"]
+        signatureText:
+          type: ["string", "null"]
+        pageSize:
+          type: string
+        marginTop:
+          type: integer
+        marginRight:
+          type: integer
+        marginBottom:
+          type: integer
+        marginLeft:
+          type: integer
+        showHeader:
+          type: boolean
+        showQr:
+          type: boolean
+        showSignature:
+          type: boolean
+        showFooter:
+          type: boolean
+        footerText:
+          type: ["string", "null"]
 
     # MEDICINES
     Medicine:

@@ -36,6 +36,7 @@ QRX (QRX.COM.BD) — a full-stack medical platform for Bangladesh: doctor direct
 
 - **No auth-required booking**: Patients can book appointments without login (no account needed)
 - **Simple token auth**: Token = base64(userId:role:timestamp), stored in localStorage, attached via `setAuthTokenGetter` in main.tsx
+- **Prescription PHI exception**: `GET`/`PUT /prescriptions/:id` are scoped to the owning doctor (assistants share the doctor id) — they return/modify patient PHI, so they are NOT public despite the otherwise-permissive token model. Public, non-PHI access is only via `GET /prescriptions/verify/:ref` (minimal info, final-only).
 - **Subscription fee structure**: BMDC ≤3 years → free, 4–6 years → ৳500, >6 years → ৳1000
 - **Queue management**: Doctors manage their own live queue; TV display page at `/queue-display?doctorId=N`
 - **Doctor↔user link**: A doctor user is linked to its profile via `users.doctorId → doctors.id` (set during `/doctor-register`). Seeded test doctors must have this set manually or the doctor portal / assistants break.

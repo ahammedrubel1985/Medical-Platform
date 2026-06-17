@@ -14,6 +14,7 @@ import RegisterPage from "@/pages/RegisterPage";
 import DoctorRegisterPage from "@/pages/DoctorRegisterPage";
 import TrackQueuePage from "@/pages/TrackQueuePage";
 import QueueDisplayPage from "@/pages/QueueDisplayPage";
+import VerifyPrescriptionPage from "@/pages/VerifyPrescriptionPage";
 import ShopPage from "@/pages/ShopPage";
 import ProductDetailPage from "@/pages/ProductDetailPage";
 import CartPage from "@/pages/CartPage";
@@ -63,6 +64,7 @@ function Router() {
       <Route path="/doctor-register" component={DoctorRegisterPage} />
       <Route path="/track" component={TrackQueuePage} />
       <Route path="/queue-display" component={QueueDisplayPage} />
+      <Route path="/verify/:ref" component={VerifyPrescriptionPage} />
 
       {/* Shop */}
       <Route path="/shop" component={ShopPage} />

@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  useCreatePrescription, useGetDoctorProfile,
+  useCreatePrescription, useUpdatePrescription, useGetDoctorProfile,
+  useGetMyRxSettings, useUpdateMyRxSettings, getPrescription,
   useListQueue, useListAppointments,
   useCallNextPatient, useSkipPatient, useMarkPatientSeen,
   useRecallPatient, useServeQueueEntry,
 } from "@workspace/api-client-react";
+import type { DoctorRxSettings, DoctorRxSettingsInput, Prescription } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -16,13 +18,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   Stethoscope, Sun, Moon, Languages, LayoutDashboard, Plus, Trash2,
-  Printer, Search, X, ChevronRight, ChevronDown, ChevronUp,
-  Activity, SkipForward, RotateCcw, UserCheck, Users, FileText, CheckCircle2,
-  Coffee, BookOpen, ClipboardList, PlusCircle,
+  Printer, Search, ChevronRight, ChevronDown, ChevronUp,
+  Activity, UserCheck, CheckCircle2, SkipForward, RotateCcw, ClipboardList,
+  BookOpen, PlusCircle, Settings2, FileCog, Save, Copy, Star, Pencil,
 } from "lucide-react";
+import QRCode from "qrcode";
 import { cn } from "@/lib/utils";
 
 /* ── Constants ─────────────────────────────────────────────────────── */
@@ -58,7 +63,7 @@ interface MedSuggestion {
   strength: string | null; dosageForm: string | null;
 }
 
-interface RxTemplate { id: number; type: string; title: string; content: string; }
+interface RxTemplate { id: number; type: string; title: string; content: string; department?: string | null; isFavorite?: boolean | null; }
 
 interface PatientState {
   name: string; age: string; ageUnit: string; sex: string;
@@ -136,6 +141,22 @@ function rxLabels(isBn: boolean) {
         doctorFallback: "ডাক্তার", nameColon: "নাম: ", phoneColon: "ফোন: ", ageSex: "বয়স/লিঙ্গ: ", wt: "ওজন: ",
         medicines: "ওষুধ", investigations: "IX — পরীক্ষা-নিরীক্ষা", adviceTitle: "পরামর্শ",
         treatmentNoteTitle: "চিকিৎসা নোট", followUpPrint: "ফলো-আপ:", doctorSignature: "ডাক্তারের স্বাক্ষর",
+        headerSettings: "হেডার সেটিংস", pageSetup: "পেজ সেটআপ", saveDraft: "ড্রাফট সেভ",
+        duplicate: "ডুপ্লিকেট", editingBadge: "এডিট করা হচ্ছে", draftBadge: "ড্রাফট",
+        settingsSaved: "সেটিংস সেভ হয়েছে", settingsSaveFailed: "সেটিংস সেভ ব্যর্থ",
+        headerSettingsDesc: "প্রেসক্রিপশনের শীর্ষে যা দেখানো হবে তা নির্ধারণ করুন।",
+        pageSetupDesc: "প্রিন্ট পেজের আকার, মার্জিন ও উপাদান নিয়ন্ত্রণ করুন।",
+        hdrName: "ডাক্তারের নাম", hdrDegree: "ডিগ্রি", hdrDesignation: "পদবি", hdrBmdc: "BMDC নং",
+        hdrHospital: "হাসপাতাল / চেম্বার", hdrAddress: "ঠিকানা", hdrPhone: "ফোন", hdrEmail: "ইমেইল",
+        hdrSignature: "স্বাক্ষরের টেক্সট", hdrPlaceholderHint: "খালি রাখলে প্রোফাইল থেকে নেওয়া হবে",
+        psSize: "পেজ সাইজ", psMargins: "মার্জিন (mm)", psTop: "উপরে", psRight: "ডানে", psBottom: "নিচে", psLeft: "বামে",
+        psShowHeader: "হেডার দেখান", psShowQr: "QR কোড দেখান", psShowSignature: "স্বাক্ষর দেখান", psShowFooter: "ফুটার দেখান",
+        psFooterText: "ফুটার টেক্সট", saveSettings: "সেটিংস সেভ",
+        refNoLabel: "রেফ নং", scanToVerify: "যাচাই করতে স্ক্যান করুন", reprint: "পুনঃপ্রিন্ট",
+        tmplDepartment: "বিভাগ", tmplDepartmentPlaceholder: "বিভাগ (ঐচ্ছিক)",
+        editLabel: "সম্পাদনা", deleteLabel: "মুছুন", favorites: "প্রিয়", deleteTmplConfirm: "এই টেমপ্লেটটি মুছবেন?",
+        templateDeleted: "টেমপ্লেট মুছে ফেলা হয়েছে", templateUpdated: "টেমপ্লেট আপডেট হয়েছে",
+        markFavorite: "প্রিয় হিসেবে চিহ্নিত করুন", update: "আপডেট",
       }
     : {
         navDashboard: "Dashboard", navNewRx: "New Rx", navPatients: "Patients",
@@ -179,6 +200,22 @@ function rxLabels(isBn: boolean) {
         doctorFallback: "Doctor", nameColon: "Name: ", phoneColon: "Phone: ", ageSex: "Age/Sex: ", wt: "Wt: ",
         medicines: "Medicines", investigations: "IX — Investigations", adviceTitle: "Advice",
         treatmentNoteTitle: "Treatment Note", followUpPrint: "Follow-up:", doctorSignature: "Doctor's Signature",
+        headerSettings: "Header Settings", pageSetup: "Page Setup", saveDraft: "Save Draft",
+        duplicate: "Duplicate", editingBadge: "Editing", draftBadge: "Draft",
+        settingsSaved: "Settings saved", settingsSaveFailed: "Failed to save settings",
+        headerSettingsDesc: "Configure what appears at the top of your prescriptions.",
+        pageSetupDesc: "Control print page size, margins and elements.",
+        hdrName: "Doctor Name", hdrDegree: "Degree", hdrDesignation: "Designation", hdrBmdc: "BMDC No",
+        hdrHospital: "Hospital / Chamber", hdrAddress: "Address", hdrPhone: "Phone", hdrEmail: "Email",
+        hdrSignature: "Signature Text", hdrPlaceholderHint: "Leave blank to use profile data",
+        psSize: "Page Size", psMargins: "Margins (mm)", psTop: "Top", psRight: "Right", psBottom: "Bottom", psLeft: "Left",
+        psShowHeader: "Show Header", psShowQr: "Show QR Code", psShowSignature: "Show Signature", psShowFooter: "Show Footer",
+        psFooterText: "Footer Text", saveSettings: "Save Settings",
+        refNoLabel: "Ref No", scanToVerify: "Scan to verify", reprint: "Re-print",
+        tmplDepartment: "Department", tmplDepartmentPlaceholder: "Department (optional)",
+        editLabel: "Edit", deleteLabel: "Delete", favorites: "Favorites", deleteTmplConfirm: "Delete this template?",
+        templateDeleted: "Template deleted", templateUpdated: "Template updated",
+        markFavorite: "Mark as favorite", update: "Update",
       };
 }
 
@@ -186,41 +223,68 @@ function rxLabels(isBn: boolean) {
    PRINT VIEW
 ══════════════════════════════════════════════════════════════════════ */
 
-function PrintView({ rx, doctor, onNewRx, onBack, L }: {
-  rx: any; doctor: any;
-  onNewRx: () => void; onBack: () => void; L: RxLabels;
+function PrintView({ rx, doctor, settings, qrDataUrl, onNewRx, onBack, onDuplicate, L }: {
+  rx: any; doctor: any; settings?: DoctorRxSettings | null; qrDataUrl?: string | null;
+  onNewRx: () => void; onBack: () => void; onDuplicate: () => void; L: RxLabels;
 }) {
+  const s = settings;
+  const showHeader = s ? s.showHeader : true;
+  const showQr = s ? s.showQr : true;
+  const showSignature = s ? s.showSignature : true;
+  const showFooter = s ? s.showFooter : true;
+  const hName = s?.headerName || doctor?.name || L.doctorFallback;
+  const hDegree = s?.headerDegree || doctor?.degree;
+  const hDesignation = s?.headerDesignation || "";
+  const hBmdc = s?.headerBmdc || doctor?.bmdcNumber;
+  const hHospital = s?.hospitalName || doctor?.chamberName;
+  const hAddress = s?.headerAddress || doctor?.chamberAddress;
+  const hPhone = s?.headerPhone || "";
+  const hEmail = s?.headerEmail || "";
+  const signatureText = s?.signatureText || L.doctorSignature;
+  const footerText = s?.footerText || "";
+  const pageSize = s?.pageSize || "A4";
+  const mt = s?.marginTop ?? 15, mr = s?.marginRight ?? 15, mb = s?.marginBottom ?? 15, ml = s?.marginLeft ?? 15;
+  const refNo = rx.referenceNo || `#${rx.id}`;
+  const isDraft = rx.status === "draft";
+
   return (
     <div className="min-h-screen bg-gray-100 p-4 print:p-0 print:bg-white">
-      <style>{`@media print{body *{visibility:hidden}#rxprint,#rxprint *{visibility:visible}#rxprint{position:fixed;left:0;top:0;width:100%;background:white}.no-print{display:none!important}}`}</style>
-      <div className="no-print flex gap-2 mb-4 items-center">
+      <style>{`@media print{@page{size:${pageSize};margin:${mt}mm ${mr}mm ${mb}mm ${ml}mm}body *{visibility:hidden}#rxprint,#rxprint *{visibility:visible}#rxprint{position:fixed;left:0;top:0;width:100%;background:white}.no-print{display:none!important}}`}</style>
+      <div className="no-print flex gap-2 mb-4 items-center flex-wrap">
         <CheckCircle2 className="h-5 w-5 text-green-500" />
-        <span className="font-semibold text-green-700">{L.prescription} #{rx.id} {L.savedExcl}</span>
+        <span className="font-semibold text-green-700">{L.prescription} {refNo} {isDraft ? `(${L.draftBadge})` : L.savedExcl}</span>
         <div className="ml-auto flex gap-2">
           <Button variant="outline" size="sm" onClick={onBack}><ChevronRight className="h-4 w-4 rotate-180 mr-1" />{L.backToEdit}</Button>
+          <Button variant="outline" size="sm" onClick={onDuplicate}><Copy className="h-4 w-4 mr-1.5" />{L.duplicate}</Button>
           <Button size="sm" onClick={() => window.print()}><Printer className="h-4 w-4 mr-1.5" />{L.printPdf}</Button>
           <Button size="sm" onClick={onNewRx}><Plus className="h-4 w-4 mr-1.5" />{L.navNewRx}</Button>
         </div>
       </div>
       <div id="rxprint" className="max-w-3xl mx-auto bg-white rounded-xl border shadow-lg print:shadow-none print:border-none print:rounded-none">
         {/* Letterhead */}
-        <div className="bg-teal-700 text-white p-5 print:p-4">
-          <div className="flex justify-between items-start">
-            <div>
-              <h1 className="text-xl font-bold">{doctor?.name || L.doctorFallback}</h1>
-              <p className="text-teal-100 text-sm">{doctor?.degree}</p>
-              <p className="text-teal-200 text-xs mt-0.5">{doctor?.specialtyName}{doctor?.departmentName ? ` · ${doctor.departmentName}` : ""}</p>
-              {doctor?.bmdcNumber && <p className="text-teal-200 text-xs">BMDC: {doctor.bmdcNumber}</p>}
-            </div>
-            <div className="text-right text-xs text-teal-100">
-              <p className="font-medium">{doctor?.chamberName}</p>
-              <p className="text-teal-200">{doctor?.chamberAddress}</p>
-              <p className="text-teal-200">{doctor?.chamberHours}</p>
+        {showHeader && (
+          <div className="bg-teal-700 text-white p-5 print:p-4">
+            <div className="flex justify-between items-start">
+              <div>
+                <h1 className="text-xl font-bold">{hName}</h1>
+                {hDegree && <p className="text-teal-100 text-sm">{hDegree}</p>}
+                {(hDesignation || doctor?.specialtyName) && (
+                  <p className="text-teal-200 text-xs mt-0.5">{hDesignation || doctor?.specialtyName}{doctor?.departmentName ? ` · ${doctor.departmentName}` : ""}</p>
+                )}
+                {hBmdc && <p className="text-teal-200 text-xs">BMDC: {hBmdc}</p>}
+              </div>
+              <div className="text-right text-xs text-teal-100">
+                {hHospital && <p className="font-medium">{hHospital}</p>}
+                {hAddress && <p className="text-teal-200">{hAddress}</p>}
+                {hPhone && <p className="text-teal-200">{hPhone}</p>}
+                {hEmail && <p className="text-teal-200">{hEmail}</p>}
+                {doctor?.chamberHours && <p className="text-teal-200">{doctor.chamberHours}</p>}
+              </div>
             </div>
           </div>
-        </div>
+        )}
         <div className="flex justify-between items-center px-5 py-1.5 bg-teal-50 border-b text-xs">
-          <span className="font-medium text-teal-700">{L.prescription} #{rx.id}</span>
+          <span className="font-medium text-teal-700">{L.refNoLabel}: {refNo}</span>
           <span className="text-gray-500">{new Date(rx.createdAt).toLocaleDateString(L.dateLocale, { day:"numeric",month:"long",year:"numeric" })}</span>
         </div>
         <div className="p-5 print:p-4 space-y-4">
@@ -300,11 +364,26 @@ function PrintView({ rx, doctor, onNewRx, onBack, L }: {
           {/* Footer */}
           <Separator />
           <div className="flex justify-between items-end pt-1">
-            <div className="text-xs text-gray-400">QRX</div>
-            <div className="text-center">
-              <div className="border-t border-gray-400 pt-1 w-40 text-xs text-gray-500">{L.doctorSignature}</div>
-            </div>
+            {showQr && qrDataUrl ? (
+              <div className="flex items-center gap-2">
+                <img src={qrDataUrl} alt="QR" className="h-16 w-16" />
+                <div className="text-[10px] text-gray-500 max-w-[100px]">
+                  <p className="font-medium text-gray-600">{L.scanToVerify}</p>
+                  <p className="font-mono">{refNo}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="text-xs text-gray-400">QRX</div>
+            )}
+            {showSignature && (
+              <div className="text-center">
+                <div className="border-t border-gray-400 pt-1 w-40 text-xs text-gray-500">{signatureText}</div>
+              </div>
+            )}
           </div>
+          {showFooter && footerText && (
+            <div className="text-center text-[10px] text-gray-400 border-t pt-2 whitespace-pre-wrap">{footerText}</div>
+          )}
         </div>
       </div>
     </div>
@@ -318,6 +397,7 @@ function PrintView({ rx, doctor, onNewRx, onBack, L }: {
 export default function NewPrescriptionPage() {
   const { user, isLoading } = useAuth();
   const [, setLoc] = useLocation();
+  const searchStr = useSearch();
   const { toast } = useToast();
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
@@ -326,6 +406,9 @@ export default function NewPrescriptionPage() {
 
   const { data: doctor } = useGetDoctorProfile();
   const createRx = useCreatePrescription();
+  const updateRx = useUpdatePrescription();
+  const { data: rxSettings } = useGetMyRxSettings();
+  const updateSettings = useUpdateMyRxSettings();
   const today = new Date().toISOString().split("T")[0];
   const { data: queueData, refetch: refetchQ } = useListQueue({ doctorId: doctor?.id ?? 0, date: today });
   const { data: apptData } = useListAppointments({ date: today, limit: 100 });
@@ -350,6 +433,15 @@ export default function NewPrescriptionPage() {
   const [diagnosis, setDiagnosis] = useState("");
   const [mode, setMode] = useState<"write" | "saved">("write");
   const [savedRx, setSavedRx] = useState<any>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [loadedQueueId, setLoadedQueueId] = useState<number | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+
+  // ── Per-doctor Rx settings (header + page setup)
+  const [showHeaderDlg, setShowHeaderDlg] = useState(false);
+  const [showPageDlg, setShowPageDlg] = useState(false);
+  const [settingsForm, setSettingsForm] = useState<DoctorRxSettings | null>(null);
+  useEffect(() => { if (rxSettings) setSettingsForm(rxSettings); }, [rxSettings]);
 
   // ── Medicine autocomplete
   const [medSug, setMedSug] = useState<MedSuggestion[]>([]);
@@ -366,7 +458,8 @@ export default function NewPrescriptionPage() {
   const [patientSearch, setPatientSearch] = useState("");
   const [showQueue, setShowQueue] = useState(false);
   const [showTemplateForm, setShowTemplateForm] = useState(false);
-  const [newTmpl, setNewTmpl] = useState({ type: "advice", title: "", content: "" });
+  const [newTmpl, setNewTmpl] = useState({ type: "advice", title: "", content: "", department: "", isFavorite: false });
+  const [editingTmplId, setEditingTmplId] = useState<number | null>(null);
 
   const queueServing = queueData?.serving?.[0] ?? null;
   const queueWaiting = queueData?.waiting ?? [];
@@ -381,14 +474,21 @@ export default function NewPrescriptionPage() {
     : allAppts;
 
   // ── Load templates
-  useEffect(() => {
-    fetch("/api/rx-templates", { headers: { Authorization: localStorage.getItem("auth_token") ? `Bearer ${localStorage.getItem("auth_token")}` : "" } })
+  const reloadTemplates = useCallback(() => {
+    const token = localStorage.getItem("auth_token");
+    fetch("/api/rx-templates", { headers: { Authorization: token ? `Bearer ${token}` : "" } })
       .then(r => r.json()).then((data: RxTemplate[]) => {
         const grouped: Record<string, RxTemplate[]> = {};
-        data.forEach(t => { grouped[t.type] = grouped[t.type] ? [...grouped[t.type], t] : [t]; });
+        data.forEach(t => {
+          const arr = grouped[t.type] ? [...grouped[t.type], t] : [t];
+          arr.sort((a, b) => (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0));
+          grouped[t.type] = arr;
+        });
         setTemplates(grouped);
       }).catch(() => {});
   }, []);
+
+  useEffect(() => { reloadTemplates(); }, [reloadTemplates]);
 
   // ── Medicine autocomplete
   const searchMeds = useCallback((q: string) => {
@@ -456,6 +556,7 @@ export default function NewPrescriptionPage() {
     const matchedAppt = allAppts.find(a => a.id === entry.appointmentId);
     applyApptVitals(matchedAppt);
     setShowLoadPatient(false);
+    setLoadedQueueId(entry.id);
     if (entry.status === "waiting") {
       try { await serveMut.mutateAsync({ id: entry.id }); refetchQ(); } catch {}
     }
@@ -494,33 +595,143 @@ export default function NewPrescriptionPage() {
     toast({ title: `${L.templateApplied}: ${t.title}`, duration: 1500 });
   };
 
-  // ── Save template
+  // ── Save template (create or edit)
   const saveTemplate = async () => {
     if (!newTmpl.title.trim() || !newTmpl.content.trim()) {
       toast({ title: L.titleContentRequired, variant: "destructive" }); return;
     }
     try {
       const token = localStorage.getItem("auth_token") || "";
-      await fetch("/api/rx-templates", {
-        method: "POST",
+      const body = {
+        type: newTmpl.type,
+        title: newTmpl.title,
+        content: newTmpl.content,
+        department: newTmpl.department.trim() || null,
+        isFavorite: newTmpl.isFavorite,
+      };
+      await fetch(editingTmplId ? `/api/rx-templates/${editingTmplId}` : "/api/rx-templates", {
+        method: editingTmplId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(newTmpl),
+        body: JSON.stringify(body),
       });
-      toast({ title: L.templateSaved });
+      toast({ title: editingTmplId ? L.templateUpdated : L.templateSaved });
       setShowTemplateForm(false);
-      setNewTmpl({ type: "advice", title: "", content: "" });
-      // Reload templates
-      fetch("/api/rx-templates", { headers: { Authorization: `Bearer ${token}` } })
-        .then(r => r.json()).then((data: RxTemplate[]) => {
-          const grouped: Record<string, RxTemplate[]> = {};
-          data.forEach(t => { grouped[t.type] = grouped[t.type] ? [...grouped[t.type], t] : [t]; });
-          setTemplates(grouped);
-        }).catch(() => {});
+      setEditingTmplId(null);
+      setNewTmpl({ type: "advice", title: "", content: "", department: "", isFavorite: false });
+      reloadTemplates();
     } catch { toast({ title: L.templateSaveFailed, variant: "destructive" }); }
   };
 
+  const editTemplate = (t: RxTemplate) => {
+    setEditingTmplId(t.id);
+    setNewTmpl({ type: t.type, title: t.title, content: t.content, department: t.department ?? "", isFavorite: !!t.isFavorite });
+    setShowTemplateForm(true);
+  };
+
+  const deleteTemplate = async (t: RxTemplate) => {
+    if (!window.confirm(L.deleteTmplConfirm)) return;
+    try {
+      const token = localStorage.getItem("auth_token") || "";
+      await fetch(`/api/rx-templates/${t.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+      toast({ title: L.templateDeleted });
+      reloadTemplates();
+    } catch { toast({ title: L.templateSaveFailed, variant: "destructive" }); }
+  };
+
+  const toggleFavorite = async (t: RxTemplate) => {
+    try {
+      const token = localStorage.getItem("auth_token") || "";
+      await fetch(`/api/rx-templates/${t.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ type: t.type, title: t.title, content: t.content, department: t.department ?? null, isFavorite: !t.isFavorite }),
+      });
+      reloadTemplates();
+    } catch { toast({ title: L.templateSaveFailed, variant: "destructive" }); }
+  };
+
+  // ── Populate form from an existing prescription (edit / duplicate / reprint)
+  const populateFromRx = (rx: Prescription) => {
+    const v = rx.vitals ?? "";
+    const grab = (re: RegExp) => { const m = v.match(re); return m ? m[1].trim() : ""; };
+    setPatient(() => ({
+      ...emptyPatient(),
+      name: rx.patientName ?? "",
+      age: rx.patientAge != null ? String(rx.patientAge) : "",
+      sex: rx.patientGender === "Male" ? "M" : rx.patientGender === "Female" ? "F" : rx.patientGender ? "O" : "M",
+      phone: rx.patientPhone ?? "",
+      weight: rx.patientWeight ?? "",
+      height: rx.patientHeight ?? "",
+      bp: grab(/BP:\s*([^|]+)/),
+      pulse: grab(/Pulse:\s*([^|]+)/),
+      temp: grab(/Temp:\s*([^|]+)/),
+      cc: rx.chiefComplaint ?? "",
+      oe: rx.examination ?? "",
+      ixCustom: rx.investigations ?? "",
+    }));
+    setDiagnosis(rx.diagnosis ?? "");
+    setAdvice(rx.advice ?? "");
+    setTreatmentNote(rx.notes ?? "");
+    setFollowUpDate(rx.followUpDate ?? "");
+    setMedicines((rx.items ?? []).map(it => {
+      const dur = (it.duration ?? "").trim();
+      const dm = dur.match(/(\d+)/);
+      const isMonth = /মাস|month/i.test(dur);
+      return {
+        id: crypto.randomUUID(),
+        brandName: it.medicineName ?? "",
+        genericName: it.genericName ?? "",
+        strength: it.strength ?? "",
+        dosageForm: it.dosageForm ?? "",
+        dose: it.dose ?? "",
+        timing: it.mealTiming ?? "",
+        durationNum: dm ? dm[1] : "",
+        durationUnit: isMonth ? "M" : "D",
+        instructions: it.instruction ?? "",
+      };
+    }));
+  };
+
+  // ── Generate the verification QR for a reference number
+  const genQr = async (referenceNo: string | null | undefined): Promise<string | null> => {
+    if (!referenceNo) return null;
+    try {
+      const verifyUrl = `${window.location.origin}${import.meta.env.BASE_URL}verify/${referenceNo}`;
+      return await QRCode.toDataURL(verifyUrl, { margin: 1, width: 200 });
+    } catch { return null; }
+  };
+
+  // ── Load existing prescription from URL:
+  //    ?id= edit, ?duplicate= copy, ?reprint= open immutable print view.
+  //    Re-runs when the query string changes so switching IDs in-session is reactive.
+  const lastLoadedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(searchStr);
+    const idStr = params.get("id");
+    const dupStr = params.get("duplicate");
+    const reprintStr = params.get("reprint");
+    const loadId = idStr || dupStr || reprintStr;
+    if (!loadId) { lastLoadedRef.current = null; return; }
+    const loadKey = `${reprintStr ? "r" : idStr ? "e" : "d"}:${loadId}`;
+    if (lastLoadedRef.current === loadKey) return;
+    lastLoadedRef.current = loadKey;
+    getPrescription(Number(loadId)).then(async rx => {
+      populateFromRx(rx);
+      if (reprintStr) {
+        // Reprint: open the existing prescription's print view without mutating it.
+        setEditingId(rx.id);
+        const qr = await genQr(rx.referenceNo);
+        setQrDataUrl(qr);
+        setSavedRx(rx);
+        setMode("saved");
+      } else if (idStr) {
+        setEditingId(rx.id);
+      }
+    }).catch(() => {});
+  }, [searchStr]);
+
   // ── Submit prescription
-  const handleSave = async (printAfter = false) => {
+  const handleSave = async (printAfter = false, status: "final" | "draft" = "final") => {
     if (!patient.name.trim()) {
       toast({ title: L.enterPatientName, variant: "destructive" }); return;
     }
@@ -533,39 +744,58 @@ export default function NewPrescriptionPage() {
       patient.pulse && `Pulse: ${patient.pulse}`,
       patient.temp && `Temp: ${patient.temp}`,
     ].filter(Boolean).join("  |  ");
+    const payload = {
+      doctorId: doctor?.id ?? 0,
+      status,
+      patientName: patient.name,
+      patientAge: patient.age ? Number(patient.age) : undefined,
+      patientGender: patient.sex === "M" ? "Male" : patient.sex === "F" ? "Female" : "Other",
+      patientPhone: patient.phone || undefined,
+      patientWeight: patient.weight || undefined,
+      patientHeight: patient.height || undefined,
+      vitals: vitalsStr || undefined,
+      chiefComplaint: patient.cc || undefined,
+      examination: patient.oe || undefined,
+      diagnosis: diagnosis || undefined,
+      investigations: allIx || undefined,
+      advice: advice || undefined,
+      followUpDate: followUpDate || undefined,
+      notes: treatmentNote || undefined,
+      items: medicines.map(m => ({
+        medicineName: m.brandName || m.genericName,
+        genericName: m.genericName || undefined,
+        strength: m.strength || undefined,
+        dosageForm: m.dosageForm || undefined,
+        dose: m.dose || undefined,
+        mealTiming: `${m.timing}`,
+        duration: `${m.durationNum} ${m.durationUnit === "D" ? "দিন" : "মাস"}`,
+        instruction: m.instructions || undefined,
+      })),
+    };
     try {
-      const result = await createRx.mutateAsync({
-        data: {
-          doctorId: doctor?.id ?? 0,
-          patientName: patient.name,
-          patientAge: patient.age ? Number(patient.age) : undefined,
-          patientGender: patient.sex === "M" ? "Male" : patient.sex === "F" ? "Female" : "Other",
-          patientPhone: patient.phone || undefined,
-          patientWeight: patient.weight || undefined,
-          patientHeight: patient.height || undefined,
-          vitals: vitalsStr || undefined,
-          chiefComplaint: patient.cc || undefined,
-          examination: patient.oe || undefined,
-          diagnosis: diagnosis || undefined,
-          investigations: allIx || undefined,
-          advice: advice || undefined,
-          followUpDate: followUpDate || undefined,
-          notes: treatmentNote || undefined,
-          items: medicines.map(m => ({
-            medicineName: m.brandName || m.genericName,
-            genericName: m.genericName || undefined,
-            strength: m.strength || undefined,
-            dosageForm: m.dosageForm || undefined,
-            dose: m.dose || undefined,
-            mealTiming: `${m.timing}`,
-            duration: `${m.durationNum} ${m.durationUnit === "D" ? "দিন" : "মাস"}`,
-            instruction: m.instructions || undefined,
-          })),
-        }
-      });
+      const result = editingId
+        ? await updateRx.mutateAsync({ id: editingId, data: payload })
+        : await createRx.mutateAsync({ data: payload });
+      setEditingId(result.id);
+
+      // QR for verification (only final prescriptions get a reference number)
+      const qr = await genQr(result.referenceNo);
+      setQrDataUrl(qr);
+
       const rxData = { ...result, patientAgeUnit: patient.ageUnit };
       setSavedRx(rxData);
       setMode("saved");
+
+      // Integrated queue: auto-advance after a finalised prescription
+      if (status === "final" && loadedQueueId) {
+        try {
+          await seenMut.mutateAsync({ id: loadedQueueId } as any);
+          await callNext.mutateAsync({ data: { doctorId: doctor?.id ?? 0 } } as any);
+          refetchQ();
+        } catch {}
+        setLoadedQueueId(null);
+      }
+
       if (printAfter) setTimeout(() => window.print(), 800);
     } catch {
       toast({ title: L.saveFailed, variant: "destructive" });
@@ -575,6 +805,9 @@ export default function NewPrescriptionPage() {
   const handleNewRx = () => {
     setMode("write");
     setSavedRx(null);
+    setEditingId(null);
+    setLoadedQueueId(null);
+    setQrDataUrl(null);
     setPatient(emptyPatient());
     setCurrentMed(emptyMed());
     setMedicines([]);
@@ -582,6 +815,50 @@ export default function NewPrescriptionPage() {
     setTreatmentNote("");
     setFollowUpDate("");
     setDiagnosis("");
+    setLoc("/doctor/new-prescription");
+  };
+
+  // ── Duplicate: keep current form data but save as a brand-new prescription
+  const handleDuplicate = () => {
+    setEditingId(null);
+    setSavedRx(null);
+    setQrDataUrl(null);
+    setLoadedQueueId(null);
+    setMode("write");
+    setLoc("/doctor/new-prescription");
+    toast({ title: L.duplicate });
+  };
+
+  // ── Persist per-doctor Rx settings (header + page setup)
+  const saveSettings = async () => {
+    if (!settingsForm) return;
+    const input: DoctorRxSettingsInput = {
+      headerName: settingsForm.headerName ?? null,
+      headerDegree: settingsForm.headerDegree ?? null,
+      headerDesignation: settingsForm.headerDesignation ?? null,
+      headerBmdc: settingsForm.headerBmdc ?? null,
+      hospitalName: settingsForm.hospitalName ?? null,
+      headerAddress: settingsForm.headerAddress ?? null,
+      headerPhone: settingsForm.headerPhone ?? null,
+      headerEmail: settingsForm.headerEmail ?? null,
+      signatureText: settingsForm.signatureText ?? null,
+      footerText: settingsForm.footerText ?? null,
+      pageSize: settingsForm.pageSize,
+      marginTop: settingsForm.marginTop,
+      marginRight: settingsForm.marginRight,
+      marginBottom: settingsForm.marginBottom,
+      marginLeft: settingsForm.marginLeft,
+      showHeader: settingsForm.showHeader,
+      showQr: settingsForm.showQr,
+      showSignature: settingsForm.showSignature,
+      showFooter: settingsForm.showFooter,
+    };
+    try {
+      await updateSettings.mutateAsync({ data: input });
+      toast({ title: L.settingsSaved });
+      setShowHeaderDlg(false);
+      setShowPageDlg(false);
+    } catch { toast({ title: L.settingsSaveFailed, variant: "destructive" }); }
   };
 
   // ── Auth guard
@@ -589,7 +866,7 @@ export default function NewPrescriptionPage() {
 
   // ── Print view
   if (mode === "saved" && savedRx) {
-    return <PrintView rx={savedRx} doctor={doctor} onNewRx={handleNewRx} onBack={() => setMode("write")} L={L} />;
+    return <PrintView rx={savedRx} doctor={doctor} settings={settingsForm} qrDataUrl={qrDataUrl} onNewRx={handleNewRx} onBack={() => setMode("write")} onDuplicate={handleDuplicate} L={L} />;
   }
 
   /* ── RENDER ──────────────────────────────────────────────────────── */
@@ -604,20 +881,24 @@ export default function NewPrescriptionPage() {
           <span className="font-bold text-sm text-primary hidden sm:inline">QRX</span>
           <span className="text-muted-foreground text-xs hidden md:inline">|</span>
           <span className="text-xs font-semibold text-teal-700 dark:text-teal-400 hidden md:inline">{L.navNewRx}</span>
+          {editingId != null && (
+            <Badge variant="outline" className="h-5 px-1.5 text-[10px] border-amber-400 text-amber-600">{L.editingBadge}</Badge>
+          )}
         </div>
 
-        {/* Center nav */}
+        {/* Center nav (minimal) */}
         <nav className="flex items-center gap-0.5 overflow-x-auto">
           <NavBtn href="/doctor/dashboard" icon={<LayoutDashboard className="h-3 w-3" />} label={L.navDashboard} />
-          <NavBtn href="/doctor/new-prescription" icon={<Plus className="h-3 w-3" />} label={L.navNewRx} active />
-          <NavBtn href="/doctor/patients" icon={<Users className="h-3 w-3" />} label={L.navPatients} />
-          <NavBtn href="/admin/email-logs" icon={<FileText className="h-3 w-3" />} label={L.navLogs} />
-          <NavBtn href="/doctor/appointments" icon={<Activity className="h-3 w-3" />} label={L.navAppointments} />
-          <NavBtn href="/doctor/queue" icon={<UserCheck className="h-3 w-3" />} label={L.navQueue} />
         </nav>
 
         {/* Right: actions */}
         <div className="flex items-center gap-1 shrink-0">
+          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1" onClick={() => setShowHeaderDlg(true)}>
+            <Settings2 className="h-3.5 w-3.5" /><span className="hidden lg:inline">{L.headerSettings}</span>
+          </Button>
+          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1" onClick={() => setShowPageDlg(true)}>
+            <FileCog className="h-3.5 w-3.5" /><span className="hidden lg:inline">{L.pageSetup}</span>
+          </Button>
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setLang(lang === "en" ? "bn" : "en")}>
             <Languages className="h-3.5 w-3.5" />
           </Button>
@@ -627,10 +908,13 @@ export default function NewPrescriptionPage() {
           <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1" onClick={() => setMode("saved")}>
             {L.preview}
           </Button>
-          <Button size="sm" className="h-7 px-2 text-xs gap-1 bg-teal-600 hover:bg-teal-700" onClick={() => handleSave(true)} disabled={createRx.isPending}>
+          <Button size="sm" className="h-7 px-2 text-xs gap-1 bg-teal-600 hover:bg-teal-700" onClick={() => handleSave(true, "final")} disabled={createRx.isPending || updateRx.isPending}>
             <Printer className="h-3 w-3" />{L.savePrint}
           </Button>
-          <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => handleSave(false)} disabled={createRx.isPending}>
+          <Button variant="outline" size="sm" className="h-7 px-2 text-xs gap-1" onClick={() => handleSave(false, "draft")} disabled={createRx.isPending || updateRx.isPending}>
+            <Save className="h-3 w-3" />{L.saveDraft}
+          </Button>
+          <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => handleSave(false, "final")} disabled={createRx.isPending || updateRx.isPending}>
             {L.saveOnly}
           </Button>
         </div>
@@ -1083,11 +1367,14 @@ export default function NewPrescriptionPage() {
 
               {/* Save buttons (bottom CTA) */}
               <div className="flex gap-2 pb-4">
-                <Button className="flex-1 bg-teal-600 hover:bg-teal-700" onClick={() => handleSave(true)} disabled={createRx.isPending}>
+                <Button className="flex-1 bg-teal-600 hover:bg-teal-700" onClick={() => handleSave(true, "final")} disabled={createRx.isPending || updateRx.isPending}>
                   <Printer className="h-4 w-4 mr-2" />{L.savePrint}
                 </Button>
-                <Button variant="outline" className="flex-1" onClick={() => handleSave(false)} disabled={createRx.isPending}>
+                <Button variant="outline" className="flex-1" onClick={() => handleSave(false, "final")} disabled={createRx.isPending || updateRx.isPending}>
                   {L.saveOnly}
+                </Button>
+                <Button variant="outline" onClick={() => handleSave(false, "draft")} disabled={createRx.isPending || updateRx.isPending}>
+                  <Save className="h-4 w-4 mr-2" />{L.saveDraft}
                 </Button>
               </div>
 
@@ -1122,10 +1409,15 @@ export default function NewPrescriptionPage() {
                     <option value="treatment">{L.tmplTreatment}</option>
                   </select>
                   <Input className="h-6 text-xs" placeholder={L.tmplTitlePlaceholder} value={newTmpl.title} onChange={e => setNewTmpl(t => ({ ...t, title: e.target.value }))} />
+                  <Input className="h-6 text-xs" placeholder={L.tmplDepartmentPlaceholder} value={newTmpl.department} onChange={e => setNewTmpl(t => ({ ...t, department: e.target.value }))} />
                   <Textarea className="text-xs min-h-[48px] resize-none" placeholder={L.tmplContentPlaceholder} value={newTmpl.content} onChange={e => setNewTmpl(t => ({ ...t, content: e.target.value }))} />
+                  <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer">
+                    <input type="checkbox" checked={newTmpl.isFavorite} onChange={e => setNewTmpl(t => ({ ...t, isFavorite: e.target.checked }))} />
+                    {L.markFavorite}
+                  </label>
                   <div className="flex gap-1">
-                    <Button size="sm" className="h-6 text-xs flex-1 bg-teal-600 hover:bg-teal-700" onClick={saveTemplate}>{L.save}</Button>
-                    <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => setShowTemplateForm(false)}>{L.cancel}</Button>
+                    <Button size="sm" className="h-6 text-xs flex-1 bg-teal-600 hover:bg-teal-700" onClick={saveTemplate}>{editingTmplId ? L.update : L.save}</Button>
+                    <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => { setShowTemplateForm(false); setEditingTmplId(null); setNewTmpl({ type: "advice", title: "", content: "", department: "", isFavorite: false }); }}>{L.cancel}</Button>
                   </div>
                 </div>
               )}
@@ -1134,13 +1426,13 @@ export default function NewPrescriptionPage() {
               <TemplateSection title={L.genericToBrand} items={[]} onApply={applyTemplate} emptyHint={L.genericToBrandHint} searchPlaceholder={L.genericNamePlaceholder} isSearch />
 
               {/* Protocol */}
-              <TemplateSection title={L.treatmentProtocol} icon="🏥" items={templates["protocol"] ?? []} onApply={applyTemplate} />
+              <TemplateSection title={L.treatmentProtocol} icon="🏥" items={templates["protocol"] ?? []} onApply={applyTemplate} onEdit={editTemplate} onDelete={deleteTemplate} onFavorite={toggleFavorite} favLabel={L.favorites} editLabel={L.editLabel} deleteLabel={L.deleteLabel} />
 
               {/* Advice */}
-              <TemplateSection title={L.adviceTemplate} icon="💊" items={templates["advice"] ?? []} onApply={applyTemplate} />
+              <TemplateSection title={L.adviceTemplate} icon="💊" items={templates["advice"] ?? []} onApply={applyTemplate} onEdit={editTemplate} onDelete={deleteTemplate} onFavorite={toggleFavorite} favLabel={L.favorites} editLabel={L.editLabel} deleteLabel={L.deleteLabel} />
 
               {/* C/C */}
-              <TemplateSection title={L.ccTemplate} icon="📋" items={templates["cc"] ?? []} onApply={applyTemplate} />
+              <TemplateSection title={L.ccTemplate} icon="📋" items={templates["cc"] ?? []} onApply={applyTemplate} onEdit={editTemplate} onDelete={deleteTemplate} onFavorite={toggleFavorite} favLabel={L.favorites} editLabel={L.editLabel} deleteLabel={L.deleteLabel} />
 
               {/* Dose */}
               <div>
@@ -1156,16 +1448,118 @@ export default function NewPrescriptionPage() {
               </div>
 
               {/* O/E */}
-              <TemplateSection title={L.oeTemplate} icon="🩺" items={templates["oe"] ?? []} onApply={applyTemplate} />
+              <TemplateSection title={L.oeTemplate} icon="🩺" items={templates["oe"] ?? []} onApply={applyTemplate} onEdit={editTemplate} onDelete={deleteTemplate} onFavorite={toggleFavorite} favLabel={L.favorites} editLabel={L.editLabel} deleteLabel={L.deleteLabel} />
 
               {/* I/X */}
-              <TemplateSection title={L.ixTemplate} icon="🧪" items={templates["ix"] ?? []} onApply={applyTemplate} />
+              <TemplateSection title={L.ixTemplate} icon="🧪" items={templates["ix"] ?? []} onApply={applyTemplate} onEdit={editTemplate} onDelete={deleteTemplate} onFavorite={toggleFavorite} favLabel={L.favorites} editLabel={L.editLabel} deleteLabel={L.deleteLabel} />
 
             </div>
           </ScrollArea>
         </aside>
 
       </div>
+
+      {/* ══ HEADER SETTINGS DIALOG ═══════════════════════════════════ */}
+      <Dialog open={showHeaderDlg} onOpenChange={setShowHeaderDlg}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Settings2 className="h-4 w-4" />{L.headerSettings}</DialogTitle>
+            <DialogDescription>{L.headerSettingsDesc}</DialogDescription>
+          </DialogHeader>
+          {settingsForm && (
+            <div className="grid grid-cols-2 gap-3 py-2">
+              <div className="space-y-1">
+                <Label className="text-xs">{L.hdrName}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.headerName ?? ""} placeholder={L.hdrPlaceholderHint} onChange={e => setSettingsForm(s => s ? { ...s, headerName: e.target.value } : s)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{L.hdrDegree}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.headerDegree ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, headerDegree: e.target.value } : s)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{L.hdrDesignation}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.headerDesignation ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, headerDesignation: e.target.value } : s)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{L.hdrBmdc}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.headerBmdc ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, headerBmdc: e.target.value } : s)} />
+              </div>
+              <div className="space-y-1 col-span-2">
+                <Label className="text-xs">{L.hdrHospital}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.hospitalName ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, hospitalName: e.target.value } : s)} />
+              </div>
+              <div className="space-y-1 col-span-2">
+                <Label className="text-xs">{L.hdrAddress}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.headerAddress ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, headerAddress: e.target.value } : s)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{L.hdrPhone}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.headerPhone ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, headerPhone: e.target.value } : s)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{L.hdrEmail}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.headerEmail ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, headerEmail: e.target.value } : s)} />
+              </div>
+              <div className="space-y-1 col-span-2">
+                <Label className="text-xs">{L.hdrSignature}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.signatureText ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, signatureText: e.target.value } : s)} />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowHeaderDlg(false)}>{L.cancel}</Button>
+            <Button className="bg-teal-600 hover:bg-teal-700" onClick={saveSettings} disabled={updateSettings.isPending}>{L.saveSettings}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ══ PAGE SETUP DIALOG ════════════════════════════════════════ */}
+      <Dialog open={showPageDlg} onOpenChange={setShowPageDlg}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><FileCog className="h-4 w-4" />{L.pageSetup}</DialogTitle>
+            <DialogDescription>{L.pageSetupDesc}</DialogDescription>
+          </DialogHeader>
+          {settingsForm && (
+            <div className="space-y-4 py-2">
+              <div className="space-y-1">
+                <Label className="text-xs">{L.psSize}</Label>
+                <select className="w-full h-8 text-sm border rounded bg-background px-2"
+                  value={settingsForm.pageSize ?? "A4"}
+                  onChange={e => setSettingsForm(s => s ? { ...s, pageSize: e.target.value } : s)}>
+                  <option value="A4">A4</option>
+                  <option value="A5">A5</option>
+                  <option value="Letter">Letter</option>
+                </select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{L.psMargins}</Label>
+                <div className="grid grid-cols-4 gap-2">
+                  <div><span className="text-[10px] text-muted-foreground">{L.psTop}</span><Input className="h-8 text-sm" type="number" value={settingsForm.marginTop ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, marginTop: Number(e.target.value) } : s)} /></div>
+                  <div><span className="text-[10px] text-muted-foreground">{L.psRight}</span><Input className="h-8 text-sm" type="number" value={settingsForm.marginRight ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, marginRight: Number(e.target.value) } : s)} /></div>
+                  <div><span className="text-[10px] text-muted-foreground">{L.psBottom}</span><Input className="h-8 text-sm" type="number" value={settingsForm.marginBottom ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, marginBottom: Number(e.target.value) } : s)} /></div>
+                  <div><span className="text-[10px] text-muted-foreground">{L.psLeft}</span><Input className="h-8 text-sm" type="number" value={settingsForm.marginLeft ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, marginLeft: Number(e.target.value) } : s)} /></div>
+                </div>
+              </div>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between"><Label className="text-xs">{L.psShowHeader}</Label><Switch checked={!!settingsForm.showHeader} onCheckedChange={v => setSettingsForm(s => s ? { ...s, showHeader: v } : s)} /></div>
+                <div className="flex items-center justify-between"><Label className="text-xs">{L.psShowQr}</Label><Switch checked={!!settingsForm.showQr} onCheckedChange={v => setSettingsForm(s => s ? { ...s, showQr: v } : s)} /></div>
+                <div className="flex items-center justify-between"><Label className="text-xs">{L.psShowSignature}</Label><Switch checked={!!settingsForm.showSignature} onCheckedChange={v => setSettingsForm(s => s ? { ...s, showSignature: v } : s)} /></div>
+                <div className="flex items-center justify-between"><Label className="text-xs">{L.psShowFooter}</Label><Switch checked={!!settingsForm.showFooter} onCheckedChange={v => setSettingsForm(s => s ? { ...s, showFooter: v } : s)} /></div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{L.psFooterText}</Label>
+                <Input className="h-8 text-sm" value={settingsForm.footerText ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, footerText: e.target.value } : s)} />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowPageDlg(false)}>{L.cancel}</Button>
+            <Button className="bg-teal-600 hover:bg-teal-700" onClick={saveSettings} disabled={updateSettings.isPending}>{L.saveSettings}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
@@ -1185,9 +1579,11 @@ function NavBtn({ href, icon, label, active }: { href: string; icon: React.React
   );
 }
 
-function TemplateSection({ title, icon, items, onApply, emptyHint, isSearch, searchPlaceholder }: {
+function TemplateSection({ title, icon, items, onApply, emptyHint, isSearch, searchPlaceholder, onEdit, onDelete, onFavorite, favLabel, editLabel, deleteLabel }: {
   title: string; icon?: string; items: RxTemplate[];
   onApply: (t: RxTemplate) => void; emptyHint?: string; isSearch?: boolean; searchPlaceholder?: string;
+  onEdit?: (t: RxTemplate) => void; onDelete?: (t: RxTemplate) => void; onFavorite?: (t: RxTemplate) => void;
+  favLabel?: string; editLabel?: string; deleteLabel?: string;
 }) {
   const [open, setOpen] = useState(true);
   const [q, setQ] = useState("");
@@ -1225,12 +1621,40 @@ function TemplateSection({ title, icon, items, onApply, emptyHint, isSearch, sea
           {!isSearch && items.length === 0 && emptyHint && (
             <p className="text-[10px] text-muted-foreground italic">{emptyHint}</p>
           )}
-          {items.map(t => (
-            <button key={t.id} type="button" onClick={() => onApply(t)}
-              className="w-full text-left px-2 py-1 rounded text-[10px] hover:bg-teal-50 dark:hover:bg-teal-950/20 hover:text-teal-700 transition-colors border border-transparent hover:border-teal-200">
-              <BookOpen className="h-2.5 w-2.5 inline mr-1 opacity-60" />{t.title}
-            </button>
-          ))}
+          {items.map(t => {
+            const manageable = (onEdit || onDelete || onFavorite) && t.id > 0;
+            return (
+              <div key={t.id} className="group flex items-center gap-1 rounded border border-transparent hover:border-teal-200 hover:bg-teal-50 dark:hover:bg-teal-950/20 transition-colors">
+                <button type="button" onClick={() => onApply(t)}
+                  className="flex-1 min-w-0 text-left px-2 py-1.5 text-[10px] hover:text-teal-700 transition-colors flex items-center gap-1">
+                  {t.isFavorite
+                    ? <Star className="h-2.5 w-2.5 shrink-0 fill-amber-400 text-amber-400" />
+                    : <BookOpen className="h-2.5 w-2.5 shrink-0 opacity-60" />}
+                  <span className="truncate">{t.title}</span>
+                  {t.department && <span className="ml-auto text-[9px] text-muted-foreground shrink-0">{t.department}</span>}
+                </button>
+                {manageable && (
+                  <div className="flex items-center gap-0.5 pr-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                    {onFavorite && (
+                      <button type="button" title={favLabel} onClick={() => onFavorite(t)} className="p-0.5 hover:text-amber-500">
+                        <Star className={cn("h-3 w-3", t.isFavorite && "fill-amber-400 text-amber-400")} />
+                      </button>
+                    )}
+                    {onEdit && (
+                      <button type="button" title={editLabel} onClick={() => onEdit(t)} className="p-0.5 hover:text-teal-600">
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button type="button" title={deleteLabel} onClick={() => onDelete(t)} className="p-0.5 hover:text-red-500">
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

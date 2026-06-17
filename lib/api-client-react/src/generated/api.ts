@@ -51,6 +51,8 @@ import type {
   DoctorNotice,
   DoctorNoticeInput,
   DoctorRegistrationInput,
+  DoctorRxSettings,
+  DoctorRxSettingsInput,
   DoctorStatusInput,
   DoctorSummary,
   DoctorUpdate,
@@ -85,6 +87,7 @@ import type {
   PlaceOrderInput,
   Prescription,
   PrescriptionInput,
+  PrescriptionVerification,
   QueueDisplayData,
   QueueEntry,
   QueueResponse,
@@ -4343,6 +4346,303 @@ export function useGetPrescription<TData = Awaited<ReturnType<typeof getPrescrip
 
 
 
+
+export const getUpdatePrescriptionUrl = (id: number,) => {
+
+
+
+
+  return `/api/prescriptions/${id}`
+}
+
+/**
+ * @summary Update a prescription
+ */
+export const updatePrescription = async (id: number,
+    prescriptionInput: PrescriptionInput, options?: RequestInit): Promise<Prescription> => {
+
+  return customFetch<Prescription>(getUpdatePrescriptionUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      prescriptionInput,)
+  }
+);}
+
+
+
+
+export const getUpdatePrescriptionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePrescription>>, TError,{id: number;data: BodyType<PrescriptionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePrescription>>, TError,{id: number;data: BodyType<PrescriptionInput>}, TContext> => {
+
+const mutationKey = ['updatePrescription'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePrescription>>, {id: number;data: BodyType<PrescriptionInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePrescription(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePrescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof updatePrescription>>>
+    export type UpdatePrescriptionMutationBody = BodyType<PrescriptionInput>
+    export type UpdatePrescriptionMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update a prescription
+ */
+export const useUpdatePrescription = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePrescription>>, TError,{id: number;data: BodyType<PrescriptionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePrescription>>,
+        TError,
+        {id: number;data: BodyType<PrescriptionInput>},
+        TContext
+      > => {
+      return useMutation(getUpdatePrescriptionMutationOptions(options));
+    }
+
+export const getVerifyPrescriptionUrl = (ref: string,) => {
+
+
+
+
+  return `/api/prescriptions/verify/${ref}`
+}
+
+/**
+ * @summary Public verification of a prescription by reference number
+ */
+export const verifyPrescription = async (ref: string, options?: RequestInit): Promise<PrescriptionVerification> => {
+
+  return customFetch<PrescriptionVerification>(getVerifyPrescriptionUrl(ref),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerifyPrescriptionQueryKey = (ref: string,) => {
+    return [
+    `/api/prescriptions/verify/${ref}`
+    ] as const;
+    }
+
+
+export const getVerifyPrescriptionQueryOptions = <TData = Awaited<ReturnType<typeof verifyPrescription>>, TError = ErrorType<unknown>>(ref: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyPrescription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerifyPrescriptionQueryKey(ref);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verifyPrescription>>> = ({ signal }) => verifyPrescription(ref, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(ref), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verifyPrescription>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type VerifyPrescriptionQueryResult = NonNullable<Awaited<ReturnType<typeof verifyPrescription>>>
+export type VerifyPrescriptionQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Public verification of a prescription by reference number
+ */
+
+export function useVerifyPrescription<TData = Awaited<ReturnType<typeof verifyPrescription>>, TError = ErrorType<unknown>>(
+ ref: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyPrescription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getVerifyPrescriptionQueryOptions(ref,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetMyRxSettingsUrl = () => {
+
+
+
+
+  return `/api/doctors/me/rx-settings`
+}
+
+/**
+ * @summary Get authenticated doctor's prescription settings
+ */
+export const getMyRxSettings = async ( options?: RequestInit): Promise<DoctorRxSettings> => {
+
+  return customFetch<DoctorRxSettings>(getGetMyRxSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyRxSettingsQueryKey = () => {
+    return [
+    `/api/doctors/me/rx-settings`
+    ] as const;
+    }
+
+
+export const getGetMyRxSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getMyRxSettings>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyRxSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyRxSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyRxSettings>>> = ({ signal }) => getMyRxSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyRxSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyRxSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyRxSettings>>>
+export type GetMyRxSettingsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get authenticated doctor's prescription settings
+ */
+
+export function useGetMyRxSettings<TData = Awaited<ReturnType<typeof getMyRxSettings>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyRxSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyRxSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateMyRxSettingsUrl = () => {
+
+
+
+
+  return `/api/doctors/me/rx-settings`
+}
+
+/**
+ * @summary Update authenticated doctor's prescription settings
+ */
+export const updateMyRxSettings = async (doctorRxSettingsInput: DoctorRxSettingsInput, options?: RequestInit): Promise<DoctorRxSettings> => {
+
+  return customFetch<DoctorRxSettings>(getUpdateMyRxSettingsUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      doctorRxSettingsInput,)
+  }
+);}
+
+
+
+
+export const getUpdateMyRxSettingsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyRxSettings>>, TError,{data: BodyType<DoctorRxSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyRxSettings>>, TError,{data: BodyType<DoctorRxSettingsInput>}, TContext> => {
+
+const mutationKey = ['updateMyRxSettings'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyRxSettings>>, {data: BodyType<DoctorRxSettingsInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMyRxSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMyRxSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyRxSettings>>>
+    export type UpdateMyRxSettingsMutationBody = BodyType<DoctorRxSettingsInput>
+    export type UpdateMyRxSettingsMutationError = ErrorType<void>
+
+    /**
+ * @summary Update authenticated doctor's prescription settings
+ */
+export const useUpdateMyRxSettings = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyRxSettings>>, TError,{data: BodyType<DoctorRxSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMyRxSettings>>,
+        TError,
+        {data: BodyType<DoctorRxSettingsInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateMyRxSettingsMutationOptions(options));
+    }
 
 export const getListMedicinesUrl = (params?: ListMedicinesParams,) => {
   const normalizedParams = new URLSearchParams();
