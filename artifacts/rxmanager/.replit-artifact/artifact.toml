@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Doctor Directory + Prescription Manager Pro"
+title = "QRX"
 version = "1.0.0"
 id = "artifacts/rxmanager"
 router = "path"

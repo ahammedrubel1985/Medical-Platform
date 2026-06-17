@@ -18,10 +18,10 @@ async function getAuthUser(authHeader: string | undefined) {
 }
 
 async function sendAppointmentNotification(appt: typeof appointmentsTable.$inferSelect, doctorName: string, chamberAddress: string | null) {
-  const trackingUrl = `${process.env.APP_URL || "https://rxmanager.replit.app"}/track?phone=${encodeURIComponent(appt.patientPhone)}`;
+  const trackingUrl = `${process.env.APP_URL || "https://qrx.com.bd"}/track?phone=${encodeURIComponent(appt.patientPhone)}`;
   if (appt.patientEmail) {
     const subject = `Appointment Confirmed — Serial #${appt.serialNo}`;
-    const body = `Dear ${appt.patientName},\n\nYour appointment has been booked successfully.\n\nDoctor: Dr. ${doctorName}\nDate: ${appt.appointmentDate}\nTime: ${appt.appointmentTime || "As scheduled"}\nSerial No: ${appt.serialNo}\nChamber: ${chamberAddress || "N/A"}\n\nTrack your appointment: ${trackingUrl}\n\nThank you for using Doctor Directory Pro.`;
+    const body = `Dear ${appt.patientName},\n\nYour appointment has been booked successfully.\n\nDoctor: Dr. ${doctorName}\nDate: ${appt.appointmentDate}\nTime: ${appt.appointmentTime || "As scheduled"}\nSerial No: ${appt.serialNo}\nChamber: ${chamberAddress || "N/A"}\n\nTrack your appointment: ${trackingUrl}\n\nThank you for using QRX.`;
     await db.insert(emailLogsTable).values({ recipientEmail: appt.patientEmail, subject, body, status: "pending" });
   }
   await db.insert(smsLogsTable).values({

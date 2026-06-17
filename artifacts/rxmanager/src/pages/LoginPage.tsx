@@ -33,7 +33,7 @@ export default function LoginPage() {
         <div className="flex justify-center mb-6">
           <Link href="/" className="flex items-center gap-2">
             <Stethoscope className="h-8 w-8 text-primary" />
-            <span className="font-bold text-2xl">Doctor Directory Pro</span>
+            <span className="font-bold text-2xl">QRX</span>
           </Link>
         </div>
         <Card>

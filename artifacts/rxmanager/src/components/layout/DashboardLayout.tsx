@@ -129,7 +129,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
   ];
 
   const navItems = role === "doctor" ? doctorNavItems : role === "assistant" ? assistantNavItems : adminNavItems;
-  const portalTitle = role === "admin" ? "Admin Panel" : role === "assistant" ? "Assistant Portal" : "Doctor Portal";
+  const portalTitle = role === "admin" ? "QRX Admin" : role === "assistant" ? "QRX Assistant" : "QRX";
   const shortTitle = role === "admin" ? "Admin" : role === "assistant" ? "Assistant" : "Doctor";
   const unreadCount = notifData?.unreadCount ?? 0;
 

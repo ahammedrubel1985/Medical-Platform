@@ -1,6 +1,6 @@
-# Doctor Directory + Prescription Manager Pro
+# QRX
 
-A full-stack medical platform for Bangladesh — doctor directory, appointment booking, prescription management, live patient queue system, and admin panel.
+QRX (QRX.COM.BD) — a full-stack medical platform for Bangladesh: doctor directory, appointment booking, prescription management, live patient queue system, and admin panel.
 
 ## Run & Operate
 

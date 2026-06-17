@@ -84,13 +84,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return "en";
   });
 
+  // IP-based default: Bangladesh IP → Bangla, international → English.
+  // Only applies when the user has not explicitly chosen a language yet.
   useEffect(() => {
     try {
-      if (!localStorage.getItem("rxm_lang")) {
-        const countryCode = localStorage.getItem("rxm_country_code");
-        if (countryCode === "BD") setLangState("bn");
-      }
+      if (localStorage.getItem("rxm_lang")) return;
     } catch {}
+    let cancelled = false;
+    fetch(`${import.meta.env.BASE_URL}api/locations/detect`)
+      .then((r) => r.json())
+      .then((d: { country?: string; detected?: boolean }) => {
+        if (cancelled) return;
+        try {
+          if (localStorage.getItem("rxm_lang")) return;
+        } catch {}
+        // Only switch to Bangla on a confirmed Bangladesh IP. Any undetected
+        // or failed lookup falls back to English (international default).
+        setLangState(d?.detected === true && d?.country === "BD" ? "bn" : "en");
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const setLang = (l: Lang) => {

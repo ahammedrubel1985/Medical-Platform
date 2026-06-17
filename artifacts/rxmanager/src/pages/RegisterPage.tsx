@@ -32,7 +32,7 @@ export default function RegisterPage() {
       const result = await register.mutateAsync({ data: form });
       localStorage.setItem("auth_token", result.token);
       await login({ email: form.email, password: form.password });
-      toast({ title: "Account created!", description: "Welcome to Doctor Directory Pro." });
+      toast({ title: "Account created!", description: "Welcome to QRX." });
       setLocation("/");
     } catch (err: any) {
       const msg = err?.response?.data?.error || "Registration failed";

@@ -8,8 +8,8 @@ const smtpSettings = {
   host: process.env.SMTP_HOST || "",
   port: parseInt(process.env.SMTP_PORT || "587"),
   username: process.env.SMTP_USER || "",
-  fromEmail: process.env.SMTP_FROM_EMAIL || "noreply@rxmanager.com",
-  fromName: process.env.SMTP_FROM_NAME || "Doctor Directory Pro",
+  fromEmail: process.env.SMTP_FROM_EMAIL || "noreply@qrx.com.bd",
+  fromName: process.env.SMTP_FROM_NAME || "QRX",
   enabled: process.env.SMTP_ENABLED === "true",
 };
 

@@ -58,7 +58,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </Sheet>
             <Link href="/" className="flex items-center gap-2">
               <Stethoscope className="h-6 w-6 text-primary" />
-              <span className="font-bold text-lg hidden sm:inline-block">Doctor Directory Pro</span>
+              <span className="font-bold text-lg hidden sm:inline-block">QRX</span>
             </Link>
           </div>
 
@@ -144,10 +144,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-6">
             <div className="flex items-center gap-2">
               <Stethoscope className="h-6 w-6 text-primary" />
-              <span className="font-bold text-lg">Doctor Directory Pro</span>
+              <span className="font-bold text-lg">QRX</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Doctor Directory Pro. All rights reserved.
+              © {new Date().getFullYear()} QRX. All rights reserved.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Link href="/doctors" className="text-sm text-muted-foreground hover:text-foreground">Find a Doctor</Link>
