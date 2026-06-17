@@ -73,7 +73,7 @@ export default function LoginPage() {
             </form>
             <div className="mt-4 text-center text-sm text-muted-foreground">
               <p>{t("testCredentials")}</p>
-              <p>Admin: <code>admin@rxmanager.com</code> / <code>admin123</code></p>
+              <p>Admin: <code>admin@qrx.com.bd</code> / <code>admin123</code></p>
               <p>Doctor: <code>amir@example.com</code> / <code>doctor123</code></p>
             </div>
             <div className="mt-4 text-center text-sm">

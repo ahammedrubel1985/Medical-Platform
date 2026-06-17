@@ -190,9 +190,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         try {
           if (localStorage.getItem("rxm_lang")) return;
         } catch {}
-        // Only switch to Bangla on a confirmed Bangladesh IP. Any undetected
-        // or failed lookup falls back to English (international default).
-        const detectedLang = d?.detected === true && d?.country === "BD" ? "bn" : "en";
+        // Bangladesh-focused app: default to Bangla whenever the country
+        // resolves to BD — this includes the backend's uncertain fallback
+        // ({ country: "BD", detected: false }). Only an explicitly resolved
+        // non-BD country switches to the international English default.
+        const detectedLang = d?.country === "BD" ? "bn" : "en";
         setLangState(detectedLang);
         // Persist the geo-derived default so returning visitors keep it without
         // re-detecting on every load.
@@ -200,7 +202,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           localStorage.setItem("rxm_lang", detectedLang);
         } catch {}
       })
-      .catch(() => {});
+      .catch(() => {
+        if (cancelled) return;
+        // Total lookup failure is an uncertain path: lean Bangla for this
+        // BD-focused product, but do NOT persist so a later successful detect
+        // can still correct an international visitor.
+        try {
+          if (localStorage.getItem("rxm_lang")) return;
+        } catch {}
+        setLangState("bn");
+      });
     return () => {
       cancelled = true;
     };

@@ -51,9 +51,9 @@ QRX (QRX.COM.BD) — a full-stack medical platform for Bangladesh: doctor direct
 
 ## Test Credentials
 
-- Admin: `admin@rxmanager.com` / `admin123`
+- Admin: `admin@qrx.com.bd` / `admin123`
 - Doctor: `amir@example.com` / `doctor123`
-- Assistant: `assistant@rxmanager.com` / `assist123` (scoped to Dr. Amir Hossain)
+- Assistant: `assistant@qrx.com.bd` / `assist123` (scoped to Dr. Amir Hossain)
 
 ## User preferences
 
