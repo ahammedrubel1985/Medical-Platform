@@ -35,7 +35,7 @@ export default function DoctorChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const attachInputRef = useRef<HTMLInputElement>(null);
   const { uploadFile, isUploading } = useUpload();
-  const [pending, setPending] = useState<{ objectPath: string; type: string; name: string; size: number } | null>(null);
+  const [pending, setPending] = useState<{ objectPath: string; type: string; name: string; size: number; previewUrl: string } | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
 
   const { data: conversations, refetch: refetchConvs } = useListConversations({ query: { queryKey: ["conversations"], refetchInterval: 5000 } });
@@ -67,10 +67,15 @@ export default function DoctorChatPage() {
     try {
       const res = await uploadFile(file);
       if (!res) throw new Error("upload failed");
-      setPending({ objectPath: res.objectPath, type: file.type || "application/octet-stream", name: file.name, size: file.size });
+      setPending({ objectPath: res.objectPath, type: file.type || "application/octet-stream", name: file.name, size: file.size, previewUrl: URL.createObjectURL(file) });
     } catch {
       toast({ title: "Failed to upload attachment", variant: "destructive" });
     }
+  };
+
+  const clearPending = () => {
+    if (pending) URL.revokeObjectURL(pending.previewUrl);
+    setPending(null);
   };
 
   const handleSend = async (e: React.FormEvent) => {
@@ -88,7 +93,7 @@ export default function DoctorChatPage() {
         },
       });
       setMessage("");
-      setPending(null);
+      clearPending();
       refetchMsgs();
       refetchConvs();
     } catch {
@@ -257,7 +262,7 @@ export default function DoctorChatPage() {
                     ) : pending ? (
                       <div className="inline-flex items-center gap-3 rounded-lg border bg-muted/50 p-2 pr-3">
                         {isImageType(pending.type) ? (
-                          <img src={storageUrl(pending.objectPath)} alt={pending.name} className="h-12 w-12 rounded object-cover" />
+                          <img src={pending.previewUrl} alt={pending.name} className="h-12 w-12 rounded object-cover" />
                         ) : (
                           <div className="flex h-12 w-12 items-center justify-center rounded bg-background">
                             <FileText className="h-6 w-6 text-muted-foreground" />
@@ -267,7 +272,7 @@ export default function DoctorChatPage() {
                           <p className="max-w-[12rem] truncate text-sm font-medium">{pending.name}</p>
                           <p className="text-xs text-muted-foreground">{formatBytes(pending.size)}</p>
                         </div>
-                        <button type="button" onClick={() => setPending(null)} className="text-muted-foreground hover:text-destructive">
+                        <button type="button" onClick={clearPending} className="text-muted-foreground hover:text-destructive">
                           <X className="h-4 w-4" />
                         </button>
                       </div>

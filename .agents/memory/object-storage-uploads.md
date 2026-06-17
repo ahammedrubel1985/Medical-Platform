@@ -21,6 +21,12 @@ Frontend serving helper: `artifacts/rxmanager/src/lib/storage.ts` → `storageUr
 
 **Chat conversation membership:** `GET`/`POST /chat/:conversationId/messages` MUST verify the authed doctor is `doctor1Id` or `doctor2Id` of the conversation, else 403 (IDOR otherwise). Use `getConversationForDoctor()`.
 
+**Storage endpoints are NOT public by default.** The copied skill scaffold leaves upload + object-serving open; both need explicit authz in this app:
+- `POST /storage/uploads/request-url` requires an authenticated doctor (else 401) — otherwise anyone can mint signed upload URLs (storage-abuse).
+- `GET /storage/objects/*` is authorized by DB reference, not ACL metadata: an object is public only if it is some `doctors.photoUrl` (profile photos must load for anonymous patients); otherwise it is private chat media, served only to a participant of the conversation whose `chatMessages.attachmentUrl` matches. Unreferenced objects are denied (403).
+- **Why DB-driven, not the skill's ACL metadata:** ACL must be set after the object exists (extra finalize round-trip), and chat membership can't be expressed as a static object owner. Reusing the existing booking-token auth + a membership query is simpler and keeps profile-photo publicity correct.
+- **Consequence for the client:** an object isn't readable until it's referenced in the DB, so the chat "pending attachment" preview (uploaded but not yet sent) must render from a local `URL.createObjectURL(file)`, not `storageUrl(objectPath)`.
+
 Copied infra files (`lib/objectStorage.ts`, `lib/objectAcl.ts`, `routes/storage.ts`) are from the object-storage skill — don't rewrite. The skill's `objectStorage.ts` needs a `(await response.json()) as {signed_url: string}` cast to pass strict TS.
 
 Project is React 19, so Uppy v5 (peer react>=19) installs cleanly — no pnpm react override needed (the `$react` override broke install; removed).

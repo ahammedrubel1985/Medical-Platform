@@ -1,14 +1,45 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
+import { eq, or, and } from "drizzle-orm";
+import { db, usersTable, doctorsTable, chatMessagesTable, chatConversationsTable } from "@workspace/db";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
 } from "@workspace/api-zod";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
-import { ObjectPermission } from "../lib/objectAcl";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
+
+async function getDoctorFromAuth(auth: string | undefined) {
+  if (!auth) return null;
+  try {
+    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
+    const [userId] = decoded.split(":");
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    if (!user?.doctorId) return null;
+    const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, user.doctorId));
+    return doc ?? null;
+  } catch { return null; }
+}
+
+// A stored object is publicly readable only if it is referenced as a doctor's
+// profile photo (shown to anonymous patients). Otherwise it is private chat
+// media, readable only by participants of the owning conversation.
+async function canReadObject(objectPath: string, doctorId: number | null): Promise<boolean> {
+  const [photoOwner] = await db.select({ id: doctorsTable.id }).from(doctorsTable)
+    .where(eq(doctorsTable.photoUrl, objectPath)).limit(1);
+  if (photoOwner) return true;
+  if (!doctorId) return false;
+  const [row] = await db.select({ convId: chatMessagesTable.conversationId })
+    .from(chatMessagesTable)
+    .innerJoin(chatConversationsTable, eq(chatMessagesTable.conversationId, chatConversationsTable.id))
+    .where(and(
+      eq(chatMessagesTable.attachmentUrl, objectPath),
+      or(eq(chatConversationsTable.doctor1Id, doctorId), eq(chatConversationsTable.doctor2Id, doctorId)),
+    )).limit(1);
+  return !!row;
+}
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const ALLOWED_CONTENT_TYPES = new Set([
@@ -29,6 +60,11 @@ const ALLOWED_CONTENT_TYPES = new Set([
  * Then uploads the file directly to the returned presigned URL.
  */
 router.post("/storage/uploads/request-url", async (req: Request, res: Response) => {
+  const doc = await getDoctorFromAuth(req.headers.authorization);
+  if (!doc) {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
   const parsed = RequestUploadUrlBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Missing or invalid required fields" });
@@ -108,23 +144,17 @@ router.get("/storage/objects/*path", async (req: Request, res: Response) => {
     const raw = req.params.path;
     const wildcardPath = Array.isArray(raw) ? raw.join("/") : raw;
     const objectPath = `/objects/${wildcardPath}`;
+
+    // Authorization: profile photos are public; chat media is restricted to
+    // participants of the owning conversation. Unreferenced objects are denied.
+    const doc = await getDoctorFromAuth(req.headers.authorization);
+    const allowed = await canReadObject(objectPath, doc?.id ?? null);
+    if (!allowed) {
+      res.status(403).json({ error: "Forbidden" });
+      return;
+    }
+
     const objectFile = await objectStorageService.getObjectEntityFile(objectPath);
-
-    // --- Protected route example (uncomment when using replit-auth) ---
-    // if (!req.isAuthenticated()) {
-    //   res.status(401).json({ error: "Unauthorized" });
-    //   return;
-    // }
-    // const canAccess = await objectStorageService.canAccessObjectEntity({
-    //   userId: req.user.id,
-    //   objectFile,
-    //   requestedPermission: ObjectPermission.READ,
-    // });
-    // if (!canAccess) {
-    //   res.status(403).json({ error: "Forbidden" });
-    //   return;
-    // }
-
     const response = await objectStorageService.downloadObject(objectFile);
 
     res.status(response.status);
