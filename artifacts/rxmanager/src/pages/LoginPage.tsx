@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function LoginPage() {
   const { login } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,7 +23,7 @@ export default function LoginPage() {
     try {
       await login({ email, password });
     } catch {
-      toast({ title: "Login failed", description: "Invalid email or password.", variant: "destructive" });
+      toast({ title: t("loginFailed"), description: t("invalidCredentials"), variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -38,13 +40,13 @@ export default function LoginPage() {
         </div>
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Sign In</CardTitle>
-            <CardDescription>Enter your credentials to access your dashboard</CardDescription>
+            <CardTitle className="text-2xl">{t("signIn")}</CardTitle>
+            <CardDescription>{t("signInDesc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -55,7 +57,7 @@ export default function LoginPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("password")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -66,18 +68,18 @@ export default function LoginPage() {
                 />
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Signing in..." : "Sign In"}
+                {loading ? t("signingIn") : t("signIn")}
               </Button>
             </form>
             <div className="mt-4 text-center text-sm text-muted-foreground">
-              <p>Test credentials:</p>
+              <p>{t("testCredentials")}</p>
               <p>Admin: <code>admin@rxmanager.com</code> / <code>admin123</code></p>
               <p>Doctor: <code>amir@example.com</code> / <code>doctor123</code></p>
             </div>
             <div className="mt-4 text-center text-sm">
-              Not registered?{" "}
+              {t("notRegistered")}{" "}
               <Link href="/doctor-register" className="text-primary hover:underline">
-                Register as Doctor
+                {t("registerAsDoctor")}
               </Link>
             </div>
           </CardContent>

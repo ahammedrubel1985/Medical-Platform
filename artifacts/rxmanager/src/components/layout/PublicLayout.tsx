@@ -148,7 +148,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <span className="text-xs text-muted-foreground">QRX.COM.BD</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} QRX.COM.BD. All rights reserved.
+              © {new Date().getFullYear()} QRX.COM.BD. {t("allRightsReserved")}
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Link href="/doctors" className="text-sm text-muted-foreground hover:text-foreground">{t("findDoctor")}</Link>

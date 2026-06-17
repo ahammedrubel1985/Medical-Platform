@@ -45,7 +45,7 @@ QRX (QRX.COM.BD) — a full-stack medical platform for Bangladesh: doctor direct
 ## Product
 
 - **Public**: Homepage with doctor search, `/doctors` directory with filters, `/doctors/:id` profile + appointment booking, `/track` queue tracker, `/doctor-register` BMDC registration
-- **Doctor Portal**: Dashboard, appointments management, live queue control, prescription writer with medicine autocomplete, patient history
+- **Doctor Workspace**: Dashboard, appointments management, live queue control, prescription writer with medicine autocomplete, patient history
 - **Admin Panel**: Stats dashboard, doctor approvals, subscription management, all-doctors management
 - **TV Display**: `/queue-display?doctorId=N` — fullscreen queue display for clinic waiting rooms
 

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useGetQueueDisplay } from "@workspace/api-client-react";
 import { Activity, Wifi, Coffee, Clock } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function QueueDisplayPage() {
+  const { t } = useLanguage();
   const [doctorId, setDoctorId] = useState<number | null>(null);
   const [now, setNow] = useState(new Date());
 
@@ -41,7 +43,7 @@ export default function QueueDisplayPage() {
           <Activity className="h-8 w-8 text-teal-400" />
           <div>
             <h1 className="text-xl font-bold">QRX</h1>
-            <p className="text-slate-400 text-sm">Patient Queue Display</p>
+            <p className="text-slate-400 text-sm">{t("patientQueueDisplay")}</p>
           </div>
         </div>
         <div className="text-right">
@@ -54,8 +56,8 @@ export default function QueueDisplayPage() {
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center text-slate-400">
             <Activity className="h-16 w-16 mx-auto mb-4 animate-pulse" />
-            <p className="text-xl">Connecting to queue...</p>
-            <p className="text-sm mt-2">Add ?doctorId=1 to the URL to show a specific doctor's queue</p>
+            <p className="text-xl">{t("connectingToQueue")}</p>
+            <p className="text-sm mt-2">{t("queueDisplayHint")}</p>
           </div>
         </div>
       ) : (
@@ -67,24 +69,24 @@ export default function QueueDisplayPage() {
                 <div className="flex items-center justify-center gap-4 mb-6">
                   <Coffee className="h-16 w-16 text-amber-400" />
                 </div>
-                <p className="text-amber-400 uppercase tracking-widest text-sm mb-3">Doctor on Break</p>
+                <p className="text-amber-400 uppercase tracking-widest text-sm mb-3">{t("doctorOnBreak")}</p>
                 <div className="text-6xl font-black text-amber-400 mb-4">
                   {breakMins > 0 ? `${breakMins}m ${String(breakSecs).padStart(2, "0")}s` : `${breakSecs}s`}
                 </div>
                 <div className="flex items-center justify-center gap-2 text-amber-200 text-xl mb-2">
                   <Clock className="h-5 w-5" />
-                  <span>Estimated return: {fmt12(breakUntilDate!)}</span>
+                  <span>{t("estimatedReturn")} {fmt12(breakUntilDate!)}</span>
                 </div>
                 {data.doctorName && (
                   <div className="mt-8 px-6 py-3 bg-slate-800 rounded-full text-sm text-slate-300">
                     {data.doctorName}
                   </div>
                 )}
-                <p className="text-slate-500 text-sm mt-6">Please wait — the doctor will return shortly</p>
+                <p className="text-slate-500 text-sm mt-6">{t("pleaseWaitReturn")}</p>
               </div>
             ) : (
               <>
-                <p className="text-slate-400 uppercase tracking-widest text-sm mb-4">Now Serving</p>
+                <p className="text-slate-400 uppercase tracking-widest text-sm mb-4">{t("serving")}</p>
                 {data.currentSerial != null ? (
                   <>
                     <div className="text-[12rem] font-black leading-none text-teal-400 drop-shadow-lg">
@@ -102,7 +104,7 @@ export default function QueueDisplayPage() {
                 ) : (
                   <div className="text-center text-slate-500">
                     <div className="text-8xl font-black text-slate-700">—</div>
-                    <p className="text-2xl mt-4">No patient currently</p>
+                    <p className="text-2xl mt-4">{t("noPatientCurrently")}</p>
                   </div>
                 )}
               </>
@@ -112,13 +114,13 @@ export default function QueueDisplayPage() {
           {/* Waiting List */}
           <div className="bg-slate-800 border-l border-slate-700 flex flex-col">
             <div className="p-6 border-b border-slate-700">
-              <h2 className="text-lg font-semibold text-slate-300 uppercase tracking-wider">Waiting Queue</h2>
-              <p className="text-slate-500 text-sm mt-1">{data.nextPatients?.length ?? 0} patient(s) waiting</p>
+              <h2 className="text-lg font-semibold text-slate-300 uppercase tracking-wider">{t("waitingQueue")}</h2>
+              <p className="text-slate-500 text-sm mt-1">{data.nextPatients?.length ?? 0} {t("patientsWaitingSuffix")}</p>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {(!data.nextPatients || data.nextPatients.length === 0) ? (
                 <div className="text-center text-slate-600 py-8">
-                  <p>No patients waiting</p>
+                  <p>{t("noPatientsWaiting")}</p>
                 </div>
               ) : (
                 data.nextPatients.map((entry, idx) => (
@@ -133,7 +135,7 @@ export default function QueueDisplayPage() {
                       <p className="text-slate-500 text-sm">{entry.patientPhone}</p>
                     </div>
                     {idx === 0 && (
-                      <span className="ml-auto text-xs text-teal-400 font-medium shrink-0">Next</span>
+                      <span className="ml-auto text-xs text-teal-400 font-medium shrink-0">{t("nextUp")}</span>
                     )}
                   </div>
                 ))
@@ -141,7 +143,7 @@ export default function QueueDisplayPage() {
             </div>
             <div className="p-4 border-t border-slate-700 flex items-center justify-center gap-2 text-slate-600 text-xs">
               <Wifi className="h-3.5 w-3.5" />
-              <span>Auto-refreshes every 10 seconds</span>
+              <span>{t("autoRefresh")}</span>
             </div>
           </div>
         </div>
