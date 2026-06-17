@@ -21,6 +21,8 @@ Frontend serving helper: `artifacts/rxmanager/src/lib/storage.ts` → `storageUr
 
 **Chat conversation membership:** `GET`/`POST /chat/:conversationId/messages` MUST verify the authed doctor is `doctor1Id` or `doctor2Id` of the conversation, else 403 (IDOR otherwise). Use `getConversationForDoctor()`.
 
+**Private objects can't be rendered with plain `<img src>`/`<a href>`.** Auth here is a localStorage bearer token, which the browser does NOT attach to image/link/navigation requests — so private chat media served behind the auth check 403s in those tags. Fetch them via `fetch()` with the `Authorization` header → `URL.createObjectURL(blob)` (see `lib/storage.ts` `fetchObjectBlobUrl`/`downloadObject` + the `AuthedImage` component). Public objects (doctor photos) are fine in a plain `<img src>` because their serving branch needs no auth.
+
 **Storage endpoints are NOT public by default.** The copied skill scaffold leaves upload + object-serving open; both need explicit authz in this app:
 - `POST /storage/uploads/request-url` requires an authenticated doctor (else 401) — otherwise anyone can mint signed upload URLs (storage-abuse).
 - `GET /storage/objects/*` is authorized by DB reference, not ACL metadata: an object is public only if it is some `doctors.photoUrl` (profile photos must load for anonymous patients); otherwise it is private chat media, served only to a participant of the conversation whose `chatMessages.attachmentUrl` matches. Unreferenced objects are denied (403).

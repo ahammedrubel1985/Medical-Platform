@@ -14,7 +14,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSearch } from "wouter";
 import { cn } from "@/lib/utils";
 import { useUpload } from "@workspace/object-storage-web";
-import { storageUrl, formatBytes, isImageType, MAX_UPLOAD_BYTES } from "@/lib/storage";
+import { formatBytes, isImageType, MAX_UPLOAD_BYTES, downloadObject } from "@/lib/storage";
+import { AuthedImage } from "@/components/AuthedImage";
 
 function OnlineDot({ status }: { status: string | null | undefined }) {
   if (!status || status === "offline") return <span className="h-2 w-2 rounded-full bg-gray-400" />;
@@ -205,23 +206,21 @@ export default function DoctorChatPage() {
                         {msg.attachmentUrl && isImageType(msg.attachmentType) && (
                           <button
                             type="button"
-                            onClick={() => setLightbox(storageUrl(msg.attachmentUrl) ?? null)}
+                            onClick={() => setLightbox(msg.attachmentUrl ?? null)}
                             className="block mb-1 overflow-hidden rounded-2xl border"
                           >
-                            <img
-                              src={storageUrl(msg.attachmentUrl)}
+                            <AuthedImage
+                              path={msg.attachmentUrl}
                               alt={msg.attachmentName ?? "attachment"}
-                              className="max-h-60 w-auto object-cover"
+                              className="max-h-60 w-60 object-cover"
                             />
                           </button>
                         )}
                         {msg.attachmentUrl && !isImageType(msg.attachmentType) && (
-                          <a
-                            href={storageUrl(msg.attachmentUrl)}
-                            download={msg.attachmentName ?? undefined}
-                            target="_blank"
-                            rel="noreferrer"
-                            className={cn("mb-1 flex items-center gap-3 rounded-2xl border px-3 py-2.5", isMe ? "bg-primary/10" : "bg-muted")}
+                          <button
+                            type="button"
+                            onClick={() => downloadObject(msg.attachmentUrl, msg.attachmentName)}
+                            className={cn("mb-1 flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-left", isMe ? "bg-primary/10" : "bg-muted")}
                           >
                             <FileText className="h-6 w-6 shrink-0 text-muted-foreground" />
                             <div className="min-w-0">
@@ -229,7 +228,7 @@ export default function DoctorChatPage() {
                               <p className="text-xs text-muted-foreground">{formatBytes(msg.attachmentSize)}</p>
                             </div>
                             <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
-                          </a>
+                          </button>
                         )}
                         {msg.message && (
                           <div className={cn("rounded-2xl px-4 py-2.5 text-sm", isMe ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-muted rounded-tl-sm")}>
@@ -318,10 +317,10 @@ export default function DoctorChatPage() {
         <DialogContent className="max-w-3xl p-2">
           {lightbox && (
             <div className="flex flex-col gap-2">
-              <img src={lightbox} alt="attachment" className="max-h-[75vh] w-full rounded object-contain" />
-              <a href={lightbox} download target="_blank" rel="noreferrer" className="self-end">
-                <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4" />Download</Button>
-              </a>
+              <AuthedImage path={lightbox} alt="attachment" className="max-h-[75vh] w-full rounded object-contain" />
+              <Button variant="outline" size="sm" className="self-end" onClick={() => downloadObject(lightbox)}>
+                <Download className="mr-2 h-4 w-4" />Download
+              </Button>
             </div>
           )}
         </DialogContent>
