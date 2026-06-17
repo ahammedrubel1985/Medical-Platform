@@ -149,7 +149,9 @@ function rxLabels(isBn: boolean) {
         hdrName: "ডাক্তারের নাম", hdrDegree: "ডিগ্রি", hdrDesignation: "পদবি", hdrBmdc: "BMDC নং",
         hdrHospital: "হাসপাতাল / চেম্বার", hdrAddress: "ঠিকানা", hdrPhone: "ফোন", hdrEmail: "ইমেইল",
         hdrSignature: "স্বাক্ষরের টেক্সট", hdrPlaceholderHint: "খালি রাখলে প্রোফাইল থেকে নেওয়া হবে",
+        hdrSignatureImage: "স্বাক্ষরের ছবি", remove: "সরান",
         psSize: "পেজ সাইজ", psMargins: "মার্জিন (mm)", psTop: "উপরে", psRight: "ডানে", psBottom: "নিচে", psLeft: "বামে",
+        psHeaderHeight: "হেডার উচ্চতা (mm)", psFooterHeight: "ফুটার উচ্চতা (mm)",
         psShowHeader: "হেডার দেখান", psShowQr: "QR কোড দেখান", psShowSignature: "স্বাক্ষর দেখান", psShowFooter: "ফুটার দেখান",
         psFooterText: "ফুটার টেক্সট", saveSettings: "সেটিংস সেভ",
         refNoLabel: "রেফ নং", scanToVerify: "যাচাই করতে স্ক্যান করুন", reprint: "পুনঃপ্রিন্ট",
@@ -208,6 +210,8 @@ function rxLabels(isBn: boolean) {
         hdrName: "Doctor Name", hdrDegree: "Degree", hdrDesignation: "Designation", hdrBmdc: "BMDC No",
         hdrHospital: "Hospital / Chamber", hdrAddress: "Address", hdrPhone: "Phone", hdrEmail: "Email",
         hdrSignature: "Signature Text", hdrPlaceholderHint: "Leave blank to use profile data",
+        hdrSignatureImage: "Signature Image", remove: "Remove",
+        psHeaderHeight: "Header Height (mm)", psFooterHeight: "Footer Height (mm)",
         psSize: "Page Size", psMargins: "Margins (mm)", psTop: "Top", psRight: "Right", psBottom: "Bottom", psLeft: "Left",
         psShowHeader: "Show Header", psShowQr: "Show QR Code", psShowSignature: "Show Signature", psShowFooter: "Show Footer",
         psFooterText: "Footer Text", saveSettings: "Save Settings",
@@ -241,9 +245,12 @@ function PrintView({ rx, doctor, settings, qrDataUrl, onNewRx, onBack, onDuplica
   const hPhone = s?.headerPhone || "";
   const hEmail = s?.headerEmail || "";
   const signatureText = s?.signatureText || L.doctorSignature;
+  const signatureImage = s?.signatureImage || "";
   const footerText = s?.footerText || "";
   const pageSize = s?.pageSize || "A4";
   const mt = s?.marginTop ?? 15, mr = s?.marginRight ?? 15, mb = s?.marginBottom ?? 15, ml = s?.marginLeft ?? 15;
+  const headerHeight = s?.headerHeight ?? 25;
+  const footerHeight = s?.footerHeight ?? 15;
   const refNo = rx.referenceNo || `#${rx.id}`;
   const isDraft = rx.status === "draft";
 
@@ -263,7 +270,7 @@ function PrintView({ rx, doctor, settings, qrDataUrl, onNewRx, onBack, onDuplica
       <div id="rxprint" className="max-w-3xl mx-auto bg-white rounded-xl border shadow-lg print:shadow-none print:border-none print:rounded-none">
         {/* Letterhead */}
         {showHeader && (
-          <div className="bg-teal-700 text-white p-5 print:p-4">
+          <div className="bg-teal-700 text-white p-5 print:p-4" style={{ minHeight: `${headerHeight}mm` }}>
             <div className="flex justify-between items-start">
               <div>
                 <h1 className="text-xl font-bold">{hName}</h1>
@@ -377,12 +384,21 @@ function PrintView({ rx, doctor, settings, qrDataUrl, onNewRx, onBack, onDuplica
             )}
             {showSignature && (
               <div className="text-center">
+                {signatureImage && (
+                  <img src={signatureImage} alt="signature" className="h-12 mx-auto object-contain mb-0.5" />
+                )}
                 <div className="border-t border-gray-400 pt-1 w-40 text-xs text-gray-500">{signatureText}</div>
               </div>
             )}
           </div>
-          {showFooter && footerText && (
-            <div className="text-center text-[10px] text-gray-400 border-t pt-2 whitespace-pre-wrap">{footerText}</div>
+          {showFooter && (
+            <div
+              className="text-center text-[10px] text-gray-400 border-t pt-2 whitespace-pre-wrap flex flex-col justify-end"
+              style={{ minHeight: `${footerHeight}mm` }}
+            >
+              {footerText && <span>{footerText}</span>}
+              <span className="font-medium text-teal-700">Powered by QRX.COM.BD</span>
+            </div>
           )}
         </div>
       </div>
@@ -842,12 +858,15 @@ export default function NewPrescriptionPage() {
       headerPhone: settingsForm.headerPhone ?? null,
       headerEmail: settingsForm.headerEmail ?? null,
       signatureText: settingsForm.signatureText ?? null,
+      signatureImage: settingsForm.signatureImage ?? null,
       footerText: settingsForm.footerText ?? null,
       pageSize: settingsForm.pageSize,
       marginTop: settingsForm.marginTop,
       marginRight: settingsForm.marginRight,
       marginBottom: settingsForm.marginBottom,
       marginLeft: settingsForm.marginLeft,
+      headerHeight: settingsForm.headerHeight,
+      footerHeight: settingsForm.footerHeight,
       showHeader: settingsForm.showHeader,
       showQr: settingsForm.showQr,
       showSignature: settingsForm.showSignature,
@@ -1504,6 +1523,29 @@ export default function NewPrescriptionPage() {
                 <Label className="text-xs">{L.hdrSignature}</Label>
                 <Input className="h-8 text-sm" value={settingsForm.signatureText ?? ""} onChange={e => setSettingsForm(s => s ? { ...s, signatureText: e.target.value } : s)} />
               </div>
+              <div className="space-y-1 col-span-2">
+                <Label className="text-xs">{L.hdrSignatureImage}</Label>
+                <div className="flex items-center gap-3">
+                  {settingsForm.signatureImage ? (
+                    <div className="flex items-center gap-2">
+                      <img src={settingsForm.signatureImage} alt="signature" className="h-10 object-contain border rounded bg-white p-1" />
+                      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setSettingsForm(s => s ? { ...s, signatureImage: null } : s)}>{L.remove}</Button>
+                    </div>
+                  ) : null}
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    className="h-8 text-xs file:text-xs"
+                    onChange={e => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => setSettingsForm(s => s ? { ...s, signatureImage: String(reader.result) } : s);
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                </div>
+              </div>
             </div>
           )}
           <DialogFooter>
@@ -1539,6 +1581,16 @@ export default function NewPrescriptionPage() {
                   <div><span className="text-[10px] text-muted-foreground">{L.psRight}</span><Input className="h-8 text-sm" type="number" value={settingsForm.marginRight ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, marginRight: Number(e.target.value) } : s)} /></div>
                   <div><span className="text-[10px] text-muted-foreground">{L.psBottom}</span><Input className="h-8 text-sm" type="number" value={settingsForm.marginBottom ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, marginBottom: Number(e.target.value) } : s)} /></div>
                   <div><span className="text-[10px] text-muted-foreground">{L.psLeft}</span><Input className="h-8 text-sm" type="number" value={settingsForm.marginLeft ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, marginLeft: Number(e.target.value) } : s)} /></div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <Label className="text-xs">{L.psHeaderHeight}</Label>
+                  <Input className="h-8 text-sm" type="number" value={settingsForm.headerHeight ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, headerHeight: Number(e.target.value) } : s)} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">{L.psFooterHeight}</Label>
+                  <Input className="h-8 text-sm" type="number" value={settingsForm.footerHeight ?? 0} onChange={e => setSettingsForm(s => s ? { ...s, footerHeight: Number(e.target.value) } : s)} />
                 </div>
               </div>
               <div className="space-y-2.5">

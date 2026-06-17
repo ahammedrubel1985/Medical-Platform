@@ -21,13 +21,17 @@ async function getDoctorId(auth: string | undefined): Promise<number | null> {
 }
 
 router.get("/prescriptions", async (req, res): Promise<void> => {
-  const { doctorId, patientPhone, page = "1", limit = "20" } = req.query as Record<string, string>;
+  // List returns full prescription payloads (patient PHI) — scope to the caller's
+  // own doctor id (assistants share it). Any ?doctorId query is ignored.
+  const authDoctorId = await getDoctorId(req.headers.authorization);
+  if (!authDoctorId) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const { patientPhone, page = "1", limit = "20" } = req.query as Record<string, string>;
   const pageNum = parseInt(page);
   const limitNum = Math.min(parseInt(limit), 100);
   const offset = (pageNum - 1) * limitNum;
 
   let all = await db.select().from(prescriptionsTable);
-  if (doctorId) all = all.filter(p => p.doctorId === parseInt(doctorId));
+  all = all.filter(p => p.doctorId === authDoctorId);
   if (patientPhone) all = all.filter(p => p.patientPhone === patientPhone);
   all.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 

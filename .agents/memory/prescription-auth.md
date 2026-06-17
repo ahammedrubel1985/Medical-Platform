@@ -5,10 +5,12 @@ description: Why prescription read/write endpoints are doctor-scoped despite the
 
 # Prescription endpoint auth
 
-`GET` and `PUT /prescriptions/:id` are scoped to the owning doctor via a
-`getDoctorId(token)` helper (base64 token → userId → `users.doctorId`).
-Returns 401 when no token, 403 when `presc.doctorId !== callerDoctorId`.
-Assistants share their doctor's id, so they pass the check.
+`GET /prescriptions` (list), `GET /prescriptions/:id`, and `PUT /prescriptions/:id`
+are scoped to the owning doctor via a `getDoctorId(token)` helper (base64 token →
+userId → `users.doctorId`). Return 401 when no token, 403 when
+`presc.doctorId !== callerDoctorId`. The list forces the filter to the caller's
+own doctorId and ignores any `?doctorId` query param. Assistants share their
+doctor's id, so they pass the check.
 
 **Why:** the full prescription payload contains patient PHI (name/phone/clinical
 detail/items) and ids are sequential/predictable, so leaving these reads public is

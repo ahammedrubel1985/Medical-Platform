@@ -619,11 +619,15 @@ export interface DoctorRxSettings {
   headerEmail?: string | null;
   /** @nullable */
   signatureText?: string | null;
+  /** @nullable */
+  signatureImage?: string | null;
   pageSize: string;
   marginTop: number;
   marginRight: number;
   marginBottom: number;
   marginLeft: number;
+  headerHeight?: number;
+  footerHeight?: number;
   showHeader: boolean;
   showQr: boolean;
   showSignature: boolean;
@@ -651,11 +655,15 @@ export interface DoctorRxSettingsInput {
   headerEmail?: string | null;
   /** @nullable */
   signatureText?: string | null;
+  /** @nullable */
+  signatureImage?: string | null;
   pageSize?: string;
   marginTop?: number;
   marginRight?: number;
   marginBottom?: number;
   marginLeft?: number;
+  headerHeight?: number;
+  footerHeight?: number;
   showHeader?: boolean;
   showQr?: boolean;
   showSignature?: boolean;

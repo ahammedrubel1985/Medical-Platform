@@ -2987,6 +2987,8 @@ components:
           type: ["string", "null"]
         signatureText:
           type: ["string", "null"]
+        signatureImage:
+          type: ["string", "null"]
         pageSize:
           type: string
         marginTop:
@@ -2996,6 +2998,10 @@ components:
         marginBottom:
           type: integer
         marginLeft:
+          type: integer
+        headerHeight:
+          type: integer
+        footerHeight:
           type: integer
         showHeader:
           type: boolean
@@ -3029,6 +3035,8 @@ components:
           type: ["string", "null"]
         signatureText:
           type: ["string", "null"]
+        signatureImage:
+          type: ["string", "null"]
         pageSize:
           type: string
         marginTop:
@@ -3038,6 +3046,10 @@ components:
         marginBottom:
           type: integer
         marginLeft:
+          type: integer
+        headerHeight:
+          type: integer
+        footerHeight:
           type: integer
         showHeader:
           type: boolean

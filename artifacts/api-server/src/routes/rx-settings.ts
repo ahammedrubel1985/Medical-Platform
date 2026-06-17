@@ -23,8 +23,8 @@ async function ensureSettings(doctorId: number) {
 
 const EDITABLE_FIELDS = [
   "headerName", "headerDegree", "headerDesignation", "headerBmdc", "hospitalName",
-  "headerAddress", "headerPhone", "headerEmail", "signatureText", "pageSize",
-  "marginTop", "marginRight", "marginBottom", "marginLeft",
+  "headerAddress", "headerPhone", "headerEmail", "signatureText", "signatureImage", "pageSize",
+  "marginTop", "marginRight", "marginBottom", "marginLeft", "headerHeight", "footerHeight",
   "showHeader", "showQr", "showSignature", "showFooter", "footerText",
 ] as const;
 
