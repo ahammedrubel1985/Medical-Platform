@@ -111,6 +111,15 @@ export default function DoctorDetailPage() {
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isOnVacation) {
+      toast({
+        title: "Doctor is currently unavailable",
+        description: nextAvailableDate ? `Next available from ${nextAvailableDate}.` : "Booking is closed during this period.",
+        variant: "destructive",
+      });
+      setShowForm(false);
+      return;
+    }
     try {
       const result = await createAppt.mutateAsync({
         data: {

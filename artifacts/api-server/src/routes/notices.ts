@@ -53,6 +53,8 @@ router.post("/doctor/notices", async (req, res): Promise<void> => {
 router.put("/doctor/notices/:id", async (req, res): Promise<void> => {
   const userId = getDoctorIdFromAuth(req.headers.authorization);
   if (!userId) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const doc = await getDoctorByUserId(userId);
+  if (!doc) { res.status(404).json({ error: "Doctor not found" }); return; }
   const noticeId = parseInt(req.params.id);
   const { title, message, type, fromDate, toDate, fromTime, toTime, isActive } = req.body;
   const updates: Record<string, unknown> = {};
@@ -64,14 +66,21 @@ router.put("/doctor/notices/:id", async (req, res): Promise<void> => {
   if (fromTime !== undefined) updates.fromTime = fromTime;
   if (toTime !== undefined) updates.toTime = toTime;
   if (isActive !== undefined) updates.isActive = isActive;
-  const [notice] = await db.update(doctorNoticesTable).set(updates).where(eq(doctorNoticesTable.id, noticeId)).returning();
+  const [notice] = await db.update(doctorNoticesTable).set(updates)
+    .where(and(eq(doctorNoticesTable.id, noticeId), eq(doctorNoticesTable.doctorId, doc.id))).returning();
   if (!notice) { res.status(404).json({ error: "Notice not found" }); return; }
   res.json(notice);
 });
 
 router.delete("/doctor/notices/:id", async (req, res): Promise<void> => {
+  const userId = getDoctorIdFromAuth(req.headers.authorization);
+  if (!userId) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const doc = await getDoctorByUserId(userId);
+  if (!doc) { res.status(404).json({ error: "Doctor not found" }); return; }
   const noticeId = parseInt(req.params.id);
-  await db.delete(doctorNoticesTable).where(eq(doctorNoticesTable.id, noticeId));
+  const [deleted] = await db.delete(doctorNoticesTable)
+    .where(and(eq(doctorNoticesTable.id, noticeId), eq(doctorNoticesTable.doctorId, doc.id))).returning();
+  if (!deleted) { res.status(404).json({ error: "Notice not found" }); return; }
   res.status(204).send();
 });
 

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, appointmentsTable, queueEntriesTable, doctorsTable, emailLogsTable, smsLogsTable, usersTable } from "@workspace/db";
+import { db, appointmentsTable, queueEntriesTable, doctorsTable, emailLogsTable, smsLogsTable, usersTable, doctorNoticesTable } from "@workspace/db";
 import crypto from "crypto";
 
 const router: IRouter = Router();
@@ -67,6 +67,28 @@ router.post("/appointments", async (req, res): Promise<void> => {
   const { doctorId, patientName, patientPhone, patientEmail, patientAge, patientGender, complaint, appointmentDate, appointmentTime, bp, pulse, temp, weight, height, bookingSource } = req.body;
   if (!doctorId || !patientName || !patientPhone || !appointmentDate) {
     res.status(400).json({ error: "Required fields missing" });
+    return;
+  }
+
+  // Reject bookings that fall within an active vacation / emergency-unavailable window.
+  const activeNotices = await db.select().from(doctorNoticesTable)
+    .where(and(eq(doctorNoticesTable.doctorId, parseInt(doctorId)), eq(doctorNoticesTable.isActive, true)));
+  const blocker = activeNotices.find((n) => {
+    if (n.type !== "vacation" && n.type !== "emergency_unavailable") return false;
+    if (n.fromDate && appointmentDate < n.fromDate) return false;
+    if (n.toDate && appointmentDate > n.toDate) return false;
+    return true;
+  });
+  if (blocker) {
+    let nextAvailableDate: string | null = null;
+    if (blocker.toDate) {
+      const d = new Date(`${blocker.toDate}T00:00:00`);
+      d.setDate(d.getDate() + 1);
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      nextAvailableDate = `${d.getFullYear()}-${m}-${day}`;
+    }
+    res.status(409).json({ error: "Doctor is unavailable on the selected date", nextAvailableDate });
     return;
   }
 
