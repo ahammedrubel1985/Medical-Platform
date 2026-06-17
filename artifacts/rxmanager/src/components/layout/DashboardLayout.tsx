@@ -45,6 +45,7 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children, role, hideSidebar = false }: DashboardLayoutProps) {
   const { user, logout, isLoading } = useAuth();
+  const { t } = useLanguage();
   const [location, setLocation] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -59,7 +60,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
   }, [user, role, isLoading, setLocation]);
 
   if (isLoading || !user) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return <div className="min-h-screen flex items-center justify-center">{t("loading")}</div>;
   }
 
   if (hideSidebar) {
@@ -70,7 +71,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
             <Link href="/doctor/dashboard">
               <Button variant="ghost" size="sm" className="gap-1.5 shrink-0 h-8 px-3 text-sm">
                 <ArrowLeft className="h-4 w-4" />
-                Dashboard
+                {t("dashboard")}
               </Button>
             </Link>
             <div className="h-5 w-px bg-border hidden sm:block" />
@@ -95,42 +96,42 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
   }
 
   const doctorNavItems = [
-    { name: "Dashboard", href: "/doctor/dashboard", icon: LayoutDashboard },
-    { name: "Appointments", href: "/doctor/appointments", icon: Calendar },
-    { name: "Live Queue", href: "/doctor/queue", icon: Activity },
-    { name: "New Prescription", href: "/doctor/new-prescription", icon: ClipboardPlus },
-    { name: "Notices", href: "/doctor/notices", icon: Bell },
-    { name: "Availability", href: "/doctor/availability", icon: Clock },
-    { name: "Friends", href: "/doctor/friends", icon: UserCheck },
-    { name: "Messages", href: "/doctor/chat", icon: MessageSquare },
-    { name: "Patients", href: "/doctor/patients", icon: Users },
-    { name: "Assistants", href: "/doctor/assistants", icon: UserCheck },
-    { name: "My Profile", href: "/doctor/profile", icon: Settings },
+    { name: t("dashboard"), href: "/doctor/dashboard", icon: LayoutDashboard },
+    { name: t("appointments"), href: "/doctor/appointments", icon: Calendar },
+    { name: t("liveQueue"), href: "/doctor/queue", icon: Activity },
+    { name: t("newPrescription"), href: "/doctor/new-prescription", icon: ClipboardPlus },
+    { name: t("notices"), href: "/doctor/notices", icon: Bell },
+    { name: t("availability"), href: "/doctor/availability", icon: Clock },
+    { name: t("friends"), href: "/doctor/friends", icon: UserCheck },
+    { name: t("messages"), href: "/doctor/chat", icon: MessageSquare },
+    { name: t("patients"), href: "/doctor/patients", icon: Users },
+    { name: t("assistants"), href: "/doctor/assistants", icon: UserCheck },
+    { name: t("myProfile"), href: "/doctor/profile", icon: Settings },
   ];
 
   const assistantNavItems = [
-    { name: "Bookings", href: "/assistant/dashboard", icon: Calendar },
+    { name: t("bookings"), href: "/assistant/dashboard", icon: Calendar },
   ];
 
   const adminNavItems = [
-    { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-    { name: "All Doctors", href: "/admin/doctors", icon: Users },
-    { name: "Pending Approvals", href: "/admin/pending-doctors", icon: ClipboardPlus },
-    { name: "Subscriptions", href: "/admin/subscriptions", icon: CreditCard },
-    { name: "Appointments", href: "/admin/appointments", icon: Calendar },
-    { name: "Reviews", href: "/admin/reviews", icon: Star },
-    { name: "Email Logs", href: "/admin/email-logs", icon: Mail },
-    { name: "SMS Logs", href: "/admin/sms-logs", icon: FileText },
-    { name: "Departments", href: "/admin/departments", icon: Building },
-    { name: "Specialties", href: "/admin/specialties", icon: List },
-    { name: "Locations", href: "/admin/locations", icon: MapPin },
-    { name: "Banners", href: "/admin/banners", icon: ImageIcon },
-    { name: "Settings", href: "/admin/settings", icon: Settings },
+    { name: t("dashboard"), href: "/admin/dashboard", icon: LayoutDashboard },
+    { name: t("allDoctors"), href: "/admin/doctors", icon: Users },
+    { name: t("pendingApprovals"), href: "/admin/pending-doctors", icon: ClipboardPlus },
+    { name: t("subscriptions"), href: "/admin/subscriptions", icon: CreditCard },
+    { name: t("appointments"), href: "/admin/appointments", icon: Calendar },
+    { name: t("reviews"), href: "/admin/reviews", icon: Star },
+    { name: t("emailLogs"), href: "/admin/email-logs", icon: Mail },
+    { name: t("smsLogs"), href: "/admin/sms-logs", icon: FileText },
+    { name: t("departments"), href: "/admin/departments", icon: Building },
+    { name: t("specialties"), href: "/admin/specialties", icon: List },
+    { name: t("locations"), href: "/admin/locations", icon: MapPin },
+    { name: t("banners"), href: "/admin/banners", icon: ImageIcon },
+    { name: t("settings"), href: "/admin/settings", icon: Settings },
   ];
 
   const navItems = role === "doctor" ? doctorNavItems : role === "assistant" ? assistantNavItems : adminNavItems;
   const portalTitle = role === "admin" ? "QRX Admin" : role === "assistant" ? "QRX Assistant" : "QRX";
-  const shortTitle = role === "admin" ? "Admin" : role === "assistant" ? "Assistant" : "Doctor";
+  const shortTitle = role === "admin" ? t("roleAdmin") : role === "assistant" ? t("roleAssistant") : t("roleDoctor");
   const unreadCount = notifData?.unreadCount ?? 0;
 
   const handleMarkAllRead = async () => {
@@ -181,7 +182,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
           </div>
           <Button variant="outline" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => logout()}>
             <LogOut className="mr-2 h-4 w-4" />
-            Log out
+            {t("logOut")}
           </Button>
         </div>
       </aside>
@@ -215,16 +216,16 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
             </PopoverTrigger>
             <PopoverContent className="w-80 p-0" align="end">
               <div className="flex items-center justify-between px-4 py-3 border-b">
-                <span className="font-semibold text-sm">Notifications</span>
+                <span className="font-semibold text-sm">{t("notifications")}</span>
                 {unreadCount > 0 && (
                   <Button variant="ghost" size="sm" className="h-auto p-0 text-xs text-primary" onClick={handleMarkAllRead}>
-                    Mark all read
+                    {t("markAllRead")}
                   </Button>
                 )}
               </div>
               <ScrollArea className="h-80">
                 {!notifData?.notifications?.length ? (
-                  <div className="py-8 text-center text-sm text-muted-foreground">No notifications</div>
+                  <div className="py-8 text-center text-sm text-muted-foreground">{t("noNotifications")}</div>
                 ) : (
                   notifData.notifications.map(n => (
                     <div key={n.id} className={cn("px-4 py-3 border-b last:border-0 hover:bg-muted/50 transition-colors", !n.isRead && "bg-primary/5")}>
@@ -276,7 +277,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
               <div className="p-4 border-t absolute bottom-0 left-0 right-0 bg-background">
                 <Button variant="outline" className="w-full justify-start text-destructive" onClick={() => logout()}>
                   <LogOut className="mr-2 h-4 w-4" />
-                  Log out
+                  {t("logOut")}
                 </Button>
               </div>
             </div>

@@ -218,7 +218,7 @@ export default function NewPrescriptionPage() {
   const [, setLoc] = useLocation();
   const { toast } = useToast();
   const { theme, toggleTheme } = useTheme();
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const isBn = lang === "bn";
 
   const { data: doctor } = useGetDoctorProfile();
@@ -500,7 +500,7 @@ export default function NewPrescriptionPage() {
           <Stethoscope className="h-4 w-4 text-primary" />
           <span className="font-bold text-sm text-primary hidden sm:inline">QRX</span>
           <span className="text-muted-foreground text-xs hidden md:inline">|</span>
-          <span className="text-xs font-semibold text-teal-700 dark:text-teal-400 hidden md:inline">নতুন প্রেসক্রিপশন</span>
+          <span className="text-xs font-semibold text-teal-700 dark:text-teal-400 hidden md:inline">{t("newPrescription")}</span>
         </div>
 
         {/* Center nav */}

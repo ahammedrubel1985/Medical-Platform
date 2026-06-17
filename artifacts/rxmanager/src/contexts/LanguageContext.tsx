@@ -31,6 +31,23 @@ const T = {
     queuePanel: "Queue Panel",
     // Subscription
     subFree: "Free (1–5 years BMDC)", sub500: "৳500 (6–10 years)", sub1000: "৳1000 (>10 years)",
+    // Auth / account menu
+    createAccount: "Create Account", myOrders: "My Orders",
+    adminDashboard: "Admin Dashboard", doctorDashboard: "Doctor Dashboard",
+    userMenu: "User", logOut: "Log out",
+    switchToLight: "Switch to Light Mode", switchToDark: "Switch to Dark Mode",
+    // Dashboard chrome
+    notifications: "Notifications", markAllRead: "Mark all read",
+    noNotifications: "No notifications", loading: "Loading...",
+    roleAdmin: "Admin", roleDoctor: "Doctor", roleAssistant: "Assistant",
+    // Dashboard nav
+    liveQueue: "Live Queue", notices: "Notices", availability: "Availability",
+    friends: "Friends", messages: "Messages", assistants: "Assistants",
+    myProfile: "My Profile", bookings: "Bookings", allDoctors: "All Doctors",
+    pendingApprovals: "Pending Approvals", subscriptions: "Subscriptions",
+    reviews: "Reviews", emailLogs: "Email Logs", smsLogs: "SMS Logs",
+    departments: "Departments", specialties: "Specialties",
+    locations: "Locations", banners: "Banners",
   },
   bn: {
     home: "হোম", findDoctor: "ডাক্তার খুঁজুন", shop: "শপ",
@@ -59,6 +76,23 @@ const T = {
     skip: "বাদ দিন", markSeen: "দেখা হয়েছে", recall: "ডাকুন",
     queuePanel: "কিউ প্যানেল",
     subFree: "বিনামূল্যে (১–৫ বছর)", sub500: "৳৫০০ (৬–১০ বছর)", sub1000: "৳১০০০ (>১০ বছর)",
+    // Auth / account menu
+    createAccount: "অ্যাকাউন্ট তৈরি করুন", myOrders: "আমার অর্ডার",
+    adminDashboard: "অ্যাডমিন ড্যাশবোর্ড", doctorDashboard: "ডাক্তার ড্যাশবোর্ড",
+    userMenu: "ব্যবহারকারী", logOut: "লগআউট",
+    switchToLight: "লাইট মোডে যান", switchToDark: "ডার্ক মোডে যান",
+    // Dashboard chrome
+    notifications: "নোটিফিকেশন", markAllRead: "সব পঠিত করুন",
+    noNotifications: "কোনো নোটিফিকেশন নেই", loading: "লোড হচ্ছে...",
+    roleAdmin: "অ্যাডমিন", roleDoctor: "ডাক্তার", roleAssistant: "সহকারী",
+    // Dashboard nav
+    liveQueue: "লাইভ কিউ", notices: "নোটিশ", availability: "সময়সূচী",
+    friends: "বন্ধু", messages: "বার্তা", assistants: "সহকারী",
+    myProfile: "আমার প্রোফাইল", bookings: "বুকিং", allDoctors: "সকল ডাক্তার",
+    pendingApprovals: "অনুমোদন বাকি", subscriptions: "সাবস্ক্রিপশন",
+    reviews: "রিভিউ", emailLogs: "ইমেইল লগ", smsLogs: "এসএমএস লগ",
+    departments: "বিভাগ", specialties: "বিশেষত্ব",
+    locations: "অবস্থান", banners: "ব্যানার",
   }
 } as const;
 
@@ -100,7 +134,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         } catch {}
         // Only switch to Bangla on a confirmed Bangladesh IP. Any undetected
         // or failed lookup falls back to English (international default).
-        setLangState(d?.detected === true && d?.country === "BD" ? "bn" : "en");
+        const detectedLang = d?.detected === true && d?.country === "BD" ? "bn" : "en";
+        setLangState(detectedLang);
+        // Persist the geo-derived default so returning visitors keep it without
+        // re-detecting on every load.
+        try {
+          localStorage.setItem("rxm_lang", detectedLang);
+        } catch {}
       })
       .catch(() => {});
     return () => {

@@ -49,8 +49,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                   <NavLinks />
                   {!user && (
                     <div className="flex flex-col gap-2 mt-2 pt-2 border-t">
-                      <Link href="/login" className="text-sm font-medium text-foreground hover:text-primary">Login</Link>
-                      <Link href="/register" className="text-sm font-medium text-primary hover:text-primary/80">Create Account</Link>
+                      <Link href="/login" className="text-sm font-medium text-foreground hover:text-primary">{t("login")}</Link>
+                      <Link href="/register" className="text-sm font-medium text-primary hover:text-primary/80">{t("createAccount")}</Link>
                     </div>
                   )}
                 </nav>
@@ -102,33 +102,33 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                   <DropdownMenuSeparator />
                   {user.role === "admin" && (
                     <DropdownMenuItem asChild>
-                      <Link href="/admin/dashboard" className="cursor-pointer">Admin Dashboard</Link>
+                      <Link href="/admin/dashboard" className="cursor-pointer">{t("adminDashboard")}</Link>
                     </DropdownMenuItem>
                   )}
                   {user.role === "doctor" && (
                     <DropdownMenuItem asChild>
-                      <Link href="/doctor/dashboard" className="cursor-pointer">Doctor Dashboard</Link>
+                      <Link href="/doctor/dashboard" className="cursor-pointer">{t("doctorDashboard")}</Link>
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem asChild>
-                    <Link href="/shop/orders" className="cursor-pointer">My Orders</Link>
+                    <Link href="/shop/orders" className="cursor-pointer">{t("myOrders")}</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive" onClick={() => logout()}>
                     <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
+                    <span>{t("logOut")}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
               <div className="flex items-center gap-2">
                 <Button asChild variant="ghost" size="sm" className="hidden sm:flex">
-                  <Link href="/login">Login</Link>
+                  <Link href="/login">{t("login")}</Link>
                 </Button>
                 <Button asChild size="sm" className="gap-1.5">
                   <Link href="/register">
                     <UserPlus className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Register</span>
+                    <span className="hidden sm:inline">{t("register")}</span>
                   </Link>
                 </Button>
               </div>
@@ -145,22 +145,23 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2">
               <Stethoscope className="h-6 w-6 text-primary" />
               <span className="font-bold text-lg">QRX</span>
+              <span className="text-xs text-muted-foreground">QRX.COM.BD</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} QRX. All rights reserved.
+              © {new Date().getFullYear()} QRX.COM.BD. All rights reserved.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Link href="/doctors" className="text-sm text-muted-foreground hover:text-foreground">Find a Doctor</Link>
-              <Link href="/shop" className="text-sm text-muted-foreground hover:text-foreground">Shop</Link>
-              <Link href="/doctor-register" className="text-sm text-muted-foreground hover:text-foreground">For Doctors</Link>
-              <Link href="/track" className="text-sm text-muted-foreground hover:text-foreground">Track Queue</Link>
+              <Link href="/doctors" className="text-sm text-muted-foreground hover:text-foreground">{t("findDoctor")}</Link>
+              <Link href="/shop" className="text-sm text-muted-foreground hover:text-foreground">{t("shop")}</Link>
+              <Link href="/doctor-register" className="text-sm text-muted-foreground hover:text-foreground">{t("forDoctors")}</Link>
+              <Link href="/track" className="text-sm text-muted-foreground hover:text-foreground">{t("trackQueue")}</Link>
             </div>
           </div>
           {/* Theme toggle in footer */}
           <div className="flex justify-center pt-4 border-t">
             <Button variant="outline" size="sm" onClick={toggleTheme} className="gap-2 text-xs">
               {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-              Switch to {theme === "dark" ? "Light" : "Dark"} Mode
+              {theme === "dark" ? t("switchToLight") : t("switchToDark")}
             </Button>
           </div>
         </div>
