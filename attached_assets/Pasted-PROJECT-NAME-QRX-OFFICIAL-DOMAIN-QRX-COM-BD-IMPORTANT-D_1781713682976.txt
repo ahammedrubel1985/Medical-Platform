@@ -1,0 +1,780 @@
+PROJECT NAME: QRX
+
+OFFICIAL DOMAIN: QRX.COM.BD
+
+IMPORTANT:
+
+DO NOT CREATE A NEW PROJECT.
+
+DO NOT REBUILD FROM SCRATCH.
+
+FIRST INSPECT THE ENTIRE EXISTING PROJECT, DATABASE, ROUTES, DASHBOARDS, APIS, FILES, COMPONENTS, PRESCRIPTION SOFTWARE, ADMIN PANELS, ASSISTANT PANELS, APPOINTMENT SYSTEM, QUEUE SYSTEM, SUBSCRIPTION SYSTEM, LANGUAGE SYSTEM, AND ALL EXISTING FEATURES.
+
+KEEP ALL WORKING FEATURES.
+
+FIX BROKEN FEATURES.
+
+COMPLETE ALL MISSING FEATURES.
+
+THE PLATFORM NAME MUST BE CHANGED TO:
+
+QRX
+
+DOMAIN:
+
+QRX.COM.BD
+
+REPLACE ALL OLD REFERENCES:
+
+RxManager
+Doctor Portal
+Medical Platform
+Prescription Manager Pro
+
+WITH:
+
+QRX
+
+==================================================
+CORE PLATFORM
+==================================================
+
+QRX is a complete healthcare ecosystem including:
+
+- Doctor Directory
+- Appointment Marketplace
+- Prescription Management Software
+- Queue Management Software
+- Doctor Networking
+- Doctor Chat
+- Doctor Assistant System
+- Subscription Management
+- Data Migration Center
+- International Multi Language Platform
+
+==================================================
+LANGUAGE SYSTEM
+==================================================
+
+Languages:
+
+Bangla
+English
+
+Rules:
+
+Bangladesh IP:
+Default Language = Bangla
+
+International IP:
+Default Language = English
+
+Language switch must work globally.
+
+Save preference in local storage.
+
+No mixed language labels.
+
+Example:
+
+English Mode:
+Patient Name
+Load Patient
+
+Bangla Mode:
+রোগীর নাম
+রোগী লোড করুন
+
+==================================================
+PRESCRIPTION SOFTWARE
+==================================================
+
+The uploaded Prescription Manager software is the source of truth.
+
+Replace the current prescription workflow with the uploaded software design and functionality.
+
+Keep:
+
+Patient Panel
+Vitals
+Chief Complaint
+O/E
+Investigation
+Drug History
+Medicine Section
+Dose Buttons
+Duration Buttons
+Timing Buttons
+Advice Section
+Treatment Note
+Template Panel
+Save
+Save & Print
+Preview
+
+==================================================
+PRESCRIPTION PAGE UI
+==================================================
+
+Hide left sidebar when doctor enters prescription page.
+
+Show only:
+
+Dashboard Button
+Theme Switch
+Language Switch
+Preview
+Save & Print
+Save Only
+
+Dashboard button returns doctor to dashboard.
+
+Create a clean professional prescription writing environment.
+
+Improve spacing.
+
+Improve typography.
+
+Improve template layout.
+
+Templates should not look compressed.
+
+Use proper white space.
+
+==================================================
+HEADER SETTINGS
+==================================================
+
+Add Header Settings.
+
+Doctor can configure:
+
+Name
+Degree
+Designation
+BMDC Number
+Hospital Name
+Address
+Phone
+Email
+Digital Signature
+
+==================================================
+PAGE SETUP
+==================================================
+
+Add Page Setup.
+
+Options:
+
+A4 Portrait
+Margins
+Header Height
+Footer Height
+Show QR Code
+Show Signature
+Without Header Print
+
+==================================================
+PRINT DESIGN
+==================================================
+
+Use professional prescription design.
+
+Reference style:
+
+Doctor Information
+Patient Information
+Chief Complaint
+Investigation
+Medicine List
+Advice
+Follow Up
+Signature
+
+Add:
+
+Prescription Reference Number
+
+Example:
+
+RX-2026-000001
+
+==================================================
+QR CODE
+==================================================
+
+Remove hospital logo requirement.
+
+Use QR Code instead.
+
+Prescription footer contains QR verification.
+
+QR code opens:
+
+Prescription Verification Page
+
+Show:
+
+Prescription Number
+Doctor Name
+Patient Name
+Date
+
+QR visibility control:
+
+Admin ON/OFF
+Doctor ON/OFF
+
+==================================================
+FOOTER BRANDING
+==================================================
+
+Default footer:
+
+Powered by QRX.COM.BD
+
+Admin can edit later.
+
+==================================================
+REALTIME MEDICINE SUGGESTION
+==================================================
+
+CRITICAL FEATURE.
+
+Must be implemented.
+
+Doctor types 2-3 letters.
+
+Instant suggestions appear.
+
+Search by:
+
+Brand Name
+Generic Name
+Strength
+Dosage Form
+
+Example:
+
+na
+
+Shows:
+
+Napa 500mg
+Napa Extra
+Napa Extend
+
+Example:
+
+par
+
+Shows:
+
+Paracetamol
+Napa
+Panadol
+Ace
+
+Display:
+
+Brand
+Generic
+Strength
+Form
+Manufacturer
+
+Use indexed database search.
+
+No demo-only hardcoded data.
+
+==================================================
+CUSTOM TEMPLATE SYSTEM
+==================================================
+
+Doctor can create:
+
+Dose Templates
+Advice Templates
+Investigation Templates
+Chief Complaint Templates
+Treatment Note Templates
+
+Department Templates:
+
+Medicine
+Cardiology
+Neurology
+ENT
+Orthopedics
+Gynecology
+Pediatrics
+Dermatology
+Psychiatry
+Surgery
+
+Doctor can:
+
+Create
+Edit
+Delete
+Favorite
+Reuse
+
+==================================================
+SAVE + EDIT PRESCRIPTION
+==================================================
+
+Support:
+
+Save
+Save Draft
+Save & Print
+Edit Old Prescription
+Duplicate Prescription
+Print Old Prescription
+
+All prescriptions permanently stored.
+
+==================================================
+LOAD PATIENT
+==================================================
+
+Load patient from:
+
+Queue
+Appointments
+Patient List
+
+Search by:
+
+Name
+Phone
+Serial Number
+
+Auto fill patient information.
+
+Auto fill assistant entered vitals.
+
+==================================================
+QUEUE SYSTEM
+==================================================
+
+Integrated Queue:
+
+Inside prescription page show:
+
+Current Patient
+Next Patient
+Waiting Count
+
+Buttons:
+
+Seen
+Skip
+Recall
+Next Patient
+
+After prescription save:
+
+Next patient auto load.
+
+==================================================
+LIVE QUEUE
+==================================================
+
+Doctor dashboard:
+
+Start Live
+
+End Day
+
+Take Break
+
+Break Options:
+
+5 Minutes
+10 Minutes
+20 Minutes
+30 Minutes
+1 Hour
+
+Queue display shows break status.
+
+==================================================
+STANDALONE QUEUE SOFTWARE
+==================================================
+
+Create complete standalone queue system.
+
+Doctors who do not use prescription software can still use queue module.
+
+==================================================
+DOCTOR PROFILE
+==================================================
+
+Doctor can:
+
+Upload Profile Picture
+Change Picture
+Crop Picture
+Remove Picture
+
+Supported:
+
+JPG
+PNG
+WEBP
+
+==================================================
+DOCTOR DETAIL PAGE
+==================================================
+
+Add:
+
+View Details Button
+
+Homepage doctor cards:
+
+View Details
+Book Appointment
+
+Doctor Detail Page:
+
+Passport Size Photo
+
+Show:
+
+Degree
+Department
+Specialty
+Experience
+BMDC
+Chamber
+Availability
+Vacation Notice
+Online Status
+
+==================================================
+VACATION SYSTEM
+==================================================
+
+Doctor can create:
+
+Vacation Title
+Message
+From Date
+To Date
+From Time
+To Time
+
+Show notice on profile.
+
+Make vacation notice mobile responsive.
+
+During vacation:
+
+Disable appointment booking.
+
+Suggest next available date.
+
+==================================================
+DOCTOR NETWORK
+==================================================
+
+Friend Request
+
+Accept
+
+Reject
+
+Remove Friend
+
+Notification System
+
+==================================================
+DOCTOR CHAT
+==================================================
+
+Support:
+
+Text
+Image
+File
+
+Image Upload:
+
+JPG
+PNG
+WEBP
+
+Max File Size:
+
+5 MB
+
+Image Preview
+
+Download
+
+Fullscreen
+
+Delete Own Message
+
+==================================================
+ASSISTANT PANEL
+==================================================
+
+Doctor can create assistants.
+
+Assistant can:
+
+Add Offline Booking
+Manage Queue
+Manage Appointments
+Add Serial
+Update Patient
+
+Enter:
+
+BP
+Weight
+Height
+Pulse
+Temperature
+Hb
+Sugar
+SpO2
+Medical History
+Lab Report
+Prescription Upload
+Notes
+
+Assistant Settings Panel required.
+
+==================================================
+PASSWORD RESET
+==================================================
+
+All Roles:
+
+Master Admin
+Doctor
+Assistant
+Patient
+
+Need:
+
+Forgot Password
+
+Email Reset
+
+Change Password
+
+Admin Manual Reset
+
+Doctor Reset Assistant Password
+
+==================================================
+SUBSCRIPTION SYSTEM
+==================================================
+
+Correct rules:
+
+1-5 Years = Free
+
+More than 5 years up to 10 years = 500 BDT
+
+More than 10 years = 1000 BDT
+
+Apply:
+
+Doctor Registration
+Subscription Page
+Admin Panel
+
+==================================================
+BANNER MANAGEMENT
+==================================================
+
+Admin can manage:
+
+Banner Image
+Banner Title
+Banner Link
+Priority
+Status
+
+Display Position:
+
+Homepage Hero
+Homepage Middle
+Homepage Bottom
+Doctor Listing
+Doctor Detail Page
+
+Banner Sizes:
+
+Full Width
+Hero
+Sidebar
+Mobile
+Custom
+
+==================================================
+ADVERTISEMENT SYSTEM
+==================================================
+
+Create Published Advertisement Blocks.
+
+Admin controls:
+
+Image
+Link
+Start Date
+End Date
+Priority
+
+Homepage Ad Locations:
+
+Hero
+Middle
+Bottom
+
+==================================================
+MASTER ADMIN PANEL
+==================================================
+
+Master Admin controls:
+
+Doctors
+Assistants
+Patients
+Appointments
+Queue
+Prescriptions
+Templates
+Medicines
+Subscriptions
+Reviews
+Vacation Notices
+Languages
+Themes
+Banners
+Advertisements
+
+==================================================
+EMAIL + SMS SETTINGS
+==================================================
+
+Admin can configure:
+
+SMTP Host
+SMTP Port
+SMTP User
+SMTP Password
+
+SMS Provider
+API Key
+Sender ID
+
+Future ready architecture.
+
+==================================================
+PRESCRIPTION REPOSITORY
+==================================================
+
+Store all prescriptions centrally.
+
+Master Admin can:
+
+View All Prescriptions
+
+Search:
+
+Doctor
+Patient
+Phone
+Date
+Department
+Prescription ID
+
+Export:
+
+CSV
+Excel
+PDF
+
+Doctor can export only own prescriptions.
+
+==================================================
+DATA MIGRATION CENTER
+==================================================
+
+Support:
+
+CSV
+Excel
+PDF
+Image
+SQL
+SQLite
+
+Import:
+
+Patients
+Medicines
+Appointments
+Prescription Archives
+
+Duplicate Detection
+
+Rollback
+
+Migration Logs
+
+==================================================
+AUDIT LOGS
+==================================================
+
+Track:
+
+Prescription Edit
+Doctor Actions
+Assistant Actions
+Admin Actions
+
+==================================================
+PATIENT TIMELINE
+==================================================
+
+Patient Timeline includes:
+
+Appointments
+Vitals
+Prescriptions
+Reports
+Images
+Notes
+
+==================================================
+FINAL GOAL
+==================================================
+
+Deliver a complete production-ready healthcare ecosystem called QRX.
+
+Modern UI
+Responsive Design
+Dark Mode
+Light Mode
+International Ready
+Bangladesh Ready
+Scalable Architecture
+Professional Medical Workflow
+
+Keep all working features.
+
+Fix all broken features.
+
+Complete all missing features.
+
+Nothing should be skipped.
