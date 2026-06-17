@@ -1640,6 +1640,26 @@ export const UpdateMyRxSettingsResponse = zod.object({
 
 
 /**
+ * @summary Get global app settings (public, non-sensitive)
+ */
+export const GetAppSettingsResponse = zod.object({
+  "prescriptionQrEnabled": zod.boolean()
+})
+
+
+/**
+ * @summary Update global app settings (admin only)
+ */
+export const UpdateAppSettingsBody = zod.object({
+  "prescriptionQrEnabled": zod.boolean().optional()
+})
+
+export const UpdateAppSettingsResponse = zod.object({
+  "prescriptionQrEnabled": zod.boolean()
+})
+
+
+/**
  * @summary List/search medicines (autocomplete)
  */
 export const ListMedicinesQueryParams = zod.object({

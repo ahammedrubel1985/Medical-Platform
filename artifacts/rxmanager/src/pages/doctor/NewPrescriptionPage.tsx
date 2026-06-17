@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   useCreatePrescription, useUpdatePrescription, useGetDoctorProfile,
   useGetMyRxSettings, useUpdateMyRxSettings, getPrescription,
-  useListQueue, useListAppointments,
+  useListQueue, useListAppointments, useListPrescriptions, useGetAppSettings,
   useCallNextPatient, useSkipPatient, useMarkPatientSeen,
   useRecallPatient, useServeQueueEntry,
 } from "@workspace/api-client-react";
@@ -104,7 +104,7 @@ function rxLabels(isBn: boolean) {
         navLogs: "লগ", navAppointments: "অ্যাপয়েন্টমেন্ট", navQueue: "কিউ",
         preview: "প্রিভিউ", savePrint: "সেভ ও প্রিন্ট", saveOnly: "শুধু সেভ", loading: "লোড হচ্ছে...",
         loadPatient: "রোগী লোড করুন", searchPlaceholder: "নাম / ফোন / সিরিয়াল...",
-        queueLabel: "কিউ", apptLabel: "অ্যাপয়েন্টমেন্ট", noPatientFound: "কোনো রোগী পাওয়া যায়নি",
+        queueLabel: "কিউ", apptLabel: "অ্যাপয়েন্টমেন্ট", patientsLabel: "রোগী তালিকা", noPatientFound: "কোনো রোগী পাওয়া যায়নি",
         patientName: "রোগীর নাম", typeNamePlaceholder: "নাম টাইপ করুন...",
         age: "বয়স", gender: "লিঙ্গ", male: "পুরুষ", female: "মহিলা", other: "অন্যান্য",
         mobile: "মোবাইল", address: "ঠিকানা", addressPlaceholder: "ঠিকানা...",
@@ -165,7 +165,7 @@ function rxLabels(isBn: boolean) {
         navLogs: "Logs", navAppointments: "Appointments", navQueue: "Queue",
         preview: "Preview", savePrint: "Save & Print", saveOnly: "Save Only", loading: "Loading...",
         loadPatient: "Load Patient", searchPlaceholder: "Name / Phone / Serial...",
-        queueLabel: "Queue", apptLabel: "Appointment", noPatientFound: "No patient found",
+        queueLabel: "Queue", apptLabel: "Appointment", patientsLabel: "Patient List", noPatientFound: "No patient found",
         patientName: "Patient Name", typeNamePlaceholder: "Type name...",
         age: "Age", gender: "Gender", male: "Male", female: "Female", other: "Other",
         mobile: "Mobile", address: "Address", addressPlaceholder: "Address...",
@@ -227,13 +227,15 @@ function rxLabels(isBn: boolean) {
    PRINT VIEW
 ══════════════════════════════════════════════════════════════════════ */
 
-function PrintView({ rx, doctor, settings, qrDataUrl, onNewRx, onBack, onDuplicate, L }: {
+function PrintView({ rx, doctor, settings, qrDataUrl, adminQrEnabled = true, nextPatientLabel, onNewRx, onBack, onDuplicate, L }: {
   rx: any; doctor: any; settings?: DoctorRxSettings | null; qrDataUrl?: string | null;
+  adminQrEnabled?: boolean; nextPatientLabel?: string | null;
   onNewRx: () => void; onBack: () => void; onDuplicate: () => void; L: RxLabels;
 }) {
   const s = settings;
   const showHeader = s ? s.showHeader : true;
-  const showQr = s ? s.showQr : true;
+  // Effective QR = admin global toggle AND per-doctor toggle.
+  const showQr = (s ? s.showQr : true) && adminQrEnabled;
   const showSignature = s ? s.showSignature : true;
   const showFooter = s ? s.showFooter : true;
   const hName = s?.headerName || doctor?.name || L.doctorFallback;
@@ -264,7 +266,7 @@ function PrintView({ rx, doctor, settings, qrDataUrl, onNewRx, onBack, onDuplica
           <Button variant="outline" size="sm" onClick={onBack}><ChevronRight className="h-4 w-4 rotate-180 mr-1" />{L.backToEdit}</Button>
           <Button variant="outline" size="sm" onClick={onDuplicate}><Copy className="h-4 w-4 mr-1.5" />{L.duplicate}</Button>
           <Button size="sm" onClick={() => window.print()}><Printer className="h-4 w-4 mr-1.5" />{L.printPdf}</Button>
-          <Button size="sm" onClick={onNewRx}><Plus className="h-4 w-4 mr-1.5" />{L.navNewRx}</Button>
+          <Button size="sm" onClick={onNewRx}><Plus className="h-4 w-4 mr-1.5" />{nextPatientLabel ? `${L.nextColon} ${nextPatientLabel}` : L.navNewRx}</Button>
         </div>
       </div>
       <div id="rxprint" className="max-w-3xl mx-auto bg-white rounded-xl border shadow-lg print:shadow-none print:border-none print:rounded-none">
@@ -428,6 +430,9 @@ export default function NewPrescriptionPage() {
   const today = new Date().toISOString().split("T")[0];
   const { data: queueData, refetch: refetchQ } = useListQueue({ doctorId: doctor?.id ?? 0, date: today });
   const { data: apptData } = useListAppointments({ date: today, limit: 100 });
+  const { data: rxHistory } = useListPrescriptions({ limit: 500 });
+  const { data: appSettings } = useGetAppSettings();
+  const adminQrEnabled = appSettings?.prescriptionQrEnabled ?? true;
   const callNext = useCallNextPatient();
   const skipMut = useSkipPatient();
   const seenMut = useMarkPatientSeen();
@@ -451,6 +456,7 @@ export default function NewPrescriptionPage() {
   const [savedRx, setSavedRx] = useState<any>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [loadedQueueId, setLoadedQueueId] = useState<number | null>(null);
+  const [pendingNext, setPendingNext] = useState<any>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   // ── Per-doctor Rx settings (header + page setup)
@@ -482,12 +488,25 @@ export default function NewPrescriptionPage() {
   const allQueue = [...(queueData?.serving ?? []), ...(queueData?.waiting ?? [])];
   const allAppts = apptData?.appointments ?? [];
 
+  // Patient list = unique patients from this doctor's prescription history.
+  const patientList = (() => {
+    const seen = new Map<string, Prescription>();
+    for (const p of rxHistory ?? []) {
+      const key = `${(p.patientName ?? "").toLowerCase()}|${p.patientPhone ?? ""}`;
+      if (!seen.has(key)) seen.set(key, p);
+    }
+    return Array.from(seen.values());
+  })();
+
   const filteredQ = patientSearch
     ? allQueue.filter(e => (e.patientName ?? "").toLowerCase().includes(patientSearch.toLowerCase()) || (e.patientPhone ?? "").includes(patientSearch) || String(e.serialNo).includes(patientSearch))
     : allQueue;
   const filteredA = patientSearch
     ? allAppts.filter(a => (a.patientName ?? "").toLowerCase().includes(patientSearch.toLowerCase()) || (a.patientPhone ?? "").includes(patientSearch))
     : allAppts;
+  const filteredP = patientSearch
+    ? patientList.filter(p => (p.patientName ?? "").toLowerCase().includes(patientSearch.toLowerCase()) || (p.patientPhone ?? "").includes(patientSearch))
+    : patientList.slice(0, 10);
 
   // ── Load templates
   const reloadTemplates = useCallback(() => {
@@ -584,6 +603,23 @@ export default function NewPrescriptionPage() {
     applyApptVitals(appt);
     setShowLoadPatient(false);
     toast({ title: `${appt.patientName} ${L.loaded}` });
+  };
+
+  // Load a returning patient's demographics from prescription history (no meds carried over).
+  const loadFromPatient = (p: Prescription) => {
+    setPatient(prev => ({
+      ...prev,
+      name: p.patientName ?? prev.name,
+      phone: p.patientPhone ?? prev.phone,
+      age: p.patientAge != null ? String(p.patientAge) : prev.age,
+      sex: p.patientGender === "Female" || p.patientGender === "F" ? "F"
+        : p.patientGender === "Male" || p.patientGender === "M" ? "M"
+        : prev.sex,
+      weight: p.patientWeight ?? prev.weight,
+      height: p.patientHeight ?? prev.height,
+    }));
+    setShowLoadPatient(false);
+    toast({ title: `${p.patientName} ${L.loaded}` });
   };
 
   // ── Queue actions
@@ -802,12 +838,14 @@ export default function NewPrescriptionPage() {
       setSavedRx(rxData);
       setMode("saved");
 
-      // Integrated queue: auto-advance after a finalised prescription
+      // Integrated queue: auto-advance after a finalised prescription, then
+      // stage the newly-serving patient so the next Rx auto-loads them.
       if (status === "final" && loadedQueueId) {
         try {
           await seenMut.mutateAsync({ id: loadedQueueId } as any);
           await callNext.mutateAsync({ data: { doctorId: doctor?.id ?? 0 } } as any);
-          refetchQ();
+          const fresh = await refetchQ();
+          setPendingNext(fresh.data?.serving?.[0] ?? null);
         } catch {}
         setLoadedQueueId(null);
       }
@@ -832,6 +870,10 @@ export default function NewPrescriptionPage() {
     setFollowUpDate("");
     setDiagnosis("");
     setLoc("/doctor/new-prescription");
+    // Auto-load the next patient that was staged when the queue advanced.
+    const next = pendingNext;
+    setPendingNext(null);
+    if (next) void loadFromQueue(next);
   };
 
   // ── Duplicate: keep current form data but save as a brand-new prescription
@@ -885,7 +927,7 @@ export default function NewPrescriptionPage() {
 
   // ── Print view
   if (mode === "saved" && savedRx) {
-    return <PrintView rx={savedRx} doctor={doctor} settings={settingsForm} qrDataUrl={qrDataUrl} onNewRx={handleNewRx} onBack={() => setMode("write")} onDuplicate={handleDuplicate} L={L} />;
+    return <PrintView rx={savedRx} doctor={doctor} settings={settingsForm} qrDataUrl={qrDataUrl} adminQrEnabled={adminQrEnabled} nextPatientLabel={pendingNext ? `#${pendingNext.serialNo} ${pendingNext.patientName}` : null} onNewRx={handleNewRx} onBack={() => setMode("write")} onDuplicate={handleDuplicate} L={L} />;
   }
 
   /* ── RENDER ──────────────────────────────────────────────────────── */
@@ -984,7 +1026,15 @@ export default function NewPrescriptionPage() {
                         {a.patientPhone && <p className="text-[10px] text-muted-foreground">{a.patientPhone}</p>}
                       </button>
                     ))}
-                    {filteredQ.length === 0 && filteredA.length === 0 && (
+                    {filteredP.length > 0 && <p className="text-[10px] text-muted-foreground font-semibold uppercase mt-1">{L.patientsLabel}</p>}
+                    {filteredP.slice(0, 8).map(p => (
+                      <button key={`p${p.id}`} type="button" onClick={() => loadFromPatient(p)}
+                        className="w-full text-left px-2 py-1 rounded hover:bg-primary/10 border border-transparent text-xs">
+                        <span className="font-medium">{p.patientName}</span>
+                        {p.patientPhone && <p className="text-[10px] text-muted-foreground">{p.patientPhone}</p>}
+                      </button>
+                    ))}
+                    {filteredQ.length === 0 && filteredA.length === 0 && filteredP.length === 0 && (
                       <p className="text-muted-foreground text-[10px] py-2 text-center">{L.noPatientFound}</p>
                     )}
                   </div>

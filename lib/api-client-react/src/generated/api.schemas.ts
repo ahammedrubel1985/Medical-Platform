@@ -636,6 +636,14 @@ export interface DoctorRxSettings {
   footerText?: string | null;
 }
 
+export interface AppSettings {
+  prescriptionQrEnabled: boolean;
+}
+
+export interface AppSettingsInput {
+  prescriptionQrEnabled?: boolean;
+}
+
 export interface DoctorRxSettingsInput {
   /** @nullable */
   headerName?: string | null;

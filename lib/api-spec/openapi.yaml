@@ -1253,6 +1253,40 @@ paths:
         "401":
           description: Not authenticated
 
+  /app-settings:
+    get:
+      operationId: getAppSettings
+      tags: [prescriptions]
+      summary: Get global app settings (public, non-sensitive)
+      responses:
+        "200":
+          description: App settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+
+  /admin/app-settings:
+    put:
+      operationId: updateAppSettings
+      tags: [admin]
+      summary: Update global app settings (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSettingsInput"
+      responses:
+        "200":
+          description: Updated app settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+        "403":
+          description: Forbidden
+
   # ---- MEDICINES ----
   /medicines:
     get:
@@ -3013,6 +3047,19 @@ components:
           type: boolean
         footerText:
           type: ["string", "null"]
+
+    AppSettings:
+      type: object
+      required: [prescriptionQrEnabled]
+      properties:
+        prescriptionQrEnabled:
+          type: boolean
+
+    AppSettingsInput:
+      type: object
+      properties:
+        prescriptionQrEnabled:
+          type: boolean
 
     DoctorRxSettingsInput:
       type: object

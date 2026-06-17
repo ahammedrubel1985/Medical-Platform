@@ -3,4 +3,5 @@
 - [Shop + Theme architecture](shop-theme-arch.md) — shop tables, auth middleware pattern, ThemeContext + dark/light setup
 - [Subscription fee thresholds](subscription-fee.md) — backend + frontend both use ≤5yr=free, ≤10yr=৳500, >10yr=৳1000 (NOT ≤3/≤6)
 - [LanguageContext pattern](language-context.md) — en/bn toggle in localStorage `rxm_lang`; use key-lookup tables, not full i18n rewrites; useListQueue takes NO second options arg
-- [Prescription endpoint auth](prescription-auth.md) — GET list + GET/PUT /prescriptions/:id are doctor-scoped (PHI exception to the permissive token model); /verify/:ref is the only public surface
+- [Prescription endpoint auth](prescription-auth.md) — POST + GET list + GET/PUT /prescriptions/:id are doctor-scoped (PHI exception to the permissive token model); /verify/:ref is the only public surface
+- [App settings & admin QR](app-settings-qr.md) — global app_settings table; effective Rx QR = admin toggle AND doctor toggle; admin guards must trust persisted users.role, not the unsigned token's role claim

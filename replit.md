@@ -38,7 +38,8 @@ QRX (QRX.COM.BD) — a full-stack medical platform for Bangladesh: doctor direct
 - **Simple token auth**: Token = base64(userId:role:timestamp), stored in localStorage, attached via `setAuthTokenGetter` in main.tsx
 - **Prescription PHI exception**: `GET`/`PUT /prescriptions/:id` are scoped to the owning doctor (assistants share the doctor id) — they return/modify patient PHI, so they are NOT public despite the otherwise-permissive token model. Public, non-PHI access is only via `GET /prescriptions/verify/:ref` (minimal info, final-only).
 - **Subscription fee structure**: BMDC ≤3 years → free, 4–6 years → ৳500, >6 years → ৳1000
-- **Queue management**: Doctors manage their own live queue; TV display page at `/queue-display?doctorId=N`
+- **Queue management**: Doctors manage their own live queue; TV display page at `/queue-display?doctorId=N`. On the prescription page, a final save from the queue auto-advances (seen + next) and stages the next serving patient, who auto-loads into the next Rx.
+- **Global app settings**: Single-row `app_settings` table holds platform-wide flags. `prescriptionQrEnabled` is an admin global QR toggle; effective Rx-print QR = admin toggle AND per-doctor `showQr`. Admin route guards trust persisted `users.role` (token role claim is unsigned/spoofable).
 - **Doctor↔user link**: A doctor user is linked to its profile via `users.doctorId → doctors.id` (set during `/doctor-register`). Seeded test doctors must have this set manually or the doctor portal / assistants break.
 - **Assistant sub-admin**: Doctors create assistant accounts (`role: "assistant"`, `users.doctorId` = doctor's profile id). Assistants are scoped to that doctor's bookings, can add offline/walk-in appointments, and record vitals (BP/pulse/temp/weight/height) that auto-fill into the doctor's prescription.
 - **Bangladesh-focused**: BDT (৳) currency, BMDC doctor verification, BD districts for locations

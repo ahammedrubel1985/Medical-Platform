@@ -46,13 +46,17 @@ router.get("/prescriptions", async (req, res): Promise<void> => {
 });
 
 router.post("/prescriptions", async (req, res): Promise<void> => {
-  const { doctorId, appointmentId, patientName, patientPhone, patientAge, patientGender, diagnosis, notes, items, status } = req.body;
-  if (!doctorId || !patientName) { res.status(400).json({ error: "Required fields missing" }); return; }
+  // Prescriptions contain patient PHI: the author is always the authenticated
+  // doctor (assistants share their doctor's id). The body doctorId is ignored.
+  const authDoctorId = await getDoctorId(req.headers.authorization);
+  if (!authDoctorId) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const { appointmentId, patientName, patientPhone, patientAge, patientGender, diagnosis, notes, items, status } = req.body;
+  if (!patientName) { res.status(400).json({ error: "Required fields missing" }); return; }
 
   const { patientWeight, patientHeight, chiefComplaint, vitals, examination, investigations, advice, followUpDate } = req.body;
   const resolvedStatus = status === "draft" ? "draft" : "final";
   const [presc] = await db.insert(prescriptionsTable).values({
-    doctorId: parseInt(doctorId), appointmentId: appointmentId ? parseInt(appointmentId) : null,
+    doctorId: authDoctorId, appointmentId: appointmentId ? parseInt(appointmentId) : null,
     status: resolvedStatus,
     patientName, patientPhone, patientAge: patientAge ? parseInt(patientAge) : null,
     patientGender, patientWeight: patientWeight ?? null, patientHeight: patientHeight ?? null,
@@ -82,7 +86,7 @@ router.post("/prescriptions", async (req, res): Promise<void> => {
     }
   }
 
-  const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, parseInt(doctorId)));
+  const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, authDoctorId));
   res.status(201).json({ ...finalPresc, doctorName: doc?.name ?? null, items: insertedItems, createdAt: finalPresc.createdAt.toISOString() });
 });
 

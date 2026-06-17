@@ -1,12 +1,21 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useGetEmailSettings } from "@workspace/api-client-react";
+import { useGetEmailSettings, useGetAppSettings, useUpdateAppSettings, getGetAppSettingsQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Mail, MessageSquare, ShieldCheck, Settings, Globe, Bell } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Mail, MessageSquare, ShieldCheck, Settings, Globe, Bell, QrCode } from "lucide-react";
 
 export default function AdminSettingsPage() {
   const { data: emailSettings } = useGetEmailSettings();
+  const { data: appSettings } = useGetAppSettings();
+  const queryClient = useQueryClient();
+  const updateAppSettings = useUpdateAppSettings({
+    mutation: {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetAppSettingsQueryKey() }),
+    },
+  });
+  const qrEnabled = appSettings?.prescriptionQrEnabled ?? true;
 
   const envVars = [
     { key: "SMTP_HOST", desc: "SMTP server hostname", example: "smtp.gmail.com", required: true },
@@ -64,6 +73,26 @@ export default function AdminSettingsPage() {
             <p className="text-xs text-muted-foreground">
               SMS logs are created for every appointment booking. Provider integration is triggered by setting SMS_PROVIDER and SMS_API_KEY environment variables.
             </p>
+          </CardContent>
+        </Card>
+
+        {/* Prescription QR Toggle */}
+        <Card>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><QrCode className="h-4 w-4 text-primary" />Prescription QR Code</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
+              <div className="pr-4">
+                <p className="font-medium text-sm">Show QR on printed prescriptions</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Global control. A QR only prints when both this and the doctor's own setting are on.
+                </p>
+              </div>
+              <Switch
+                checked={qrEnabled}
+                disabled={updateAppSettings.isPending}
+                onCheckedChange={v => updateAppSettings.mutate({ data: { prescriptionQrEnabled: v } })}
+              />
+            </div>
           </CardContent>
         </Card>
 
