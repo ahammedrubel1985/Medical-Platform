@@ -38,9 +38,9 @@ export default function DoctorNoticesPage() {
 
   const [showForm, setShowForm] = useState(false);
   const [editNotice, setEditNotice] = useState<DoctorNotice | null>(null);
-  const [form, setForm] = useState({ title: "", message: "", type: "general", fromDate: "", toDate: "", isActive: true });
+  const [form, setForm] = useState({ title: "", message: "", type: "general", fromDate: "", toDate: "", fromTime: "", toTime: "", isActive: true });
 
-  const resetForm = () => { setForm({ title: "", message: "", type: "general", fromDate: "", toDate: "", isActive: true }); setEditNotice(null); };
+  const resetForm = () => { setForm({ title: "", message: "", type: "general", fromDate: "", toDate: "", fromTime: "", toTime: "", isActive: true }); setEditNotice(null); };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +74,8 @@ export default function DoctorNoticesPage() {
     setEditNotice(notice);
     setForm({
       title: notice.title, message: notice.message, type: notice.type,
-      fromDate: notice.fromDate ?? "", toDate: notice.toDate ?? "", isActive: notice.isActive ?? true,
+      fromDate: notice.fromDate ?? "", toDate: notice.toDate ?? "",
+      fromTime: notice.fromTime ?? "", toTime: notice.toTime ?? "", isActive: notice.isActive ?? true,
     });
     setShowForm(true);
   };
@@ -169,7 +170,16 @@ export default function DoctorNoticesPage() {
                 <Label>To Date</Label>
                 <Input type="date" value={form.toDate} onChange={e => setForm(f => ({ ...f, toDate: e.target.value }))} />
               </div>
+              <div className="space-y-2">
+                <Label>From Time</Label>
+                <Input type="time" value={form.fromTime} onChange={e => setForm(f => ({ ...f, fromTime: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>To Time</Label>
+                <Input type="time" value={form.toTime} onChange={e => setForm(f => ({ ...f, toTime: e.target.value }))} />
+              </div>
             </div>
+            <p className="text-xs text-muted-foreground -mt-1">Leave times empty for an all-day notice. For vacations, booking is blocked during this window.</p>
             <div className="flex items-center justify-between">
               <Label htmlFor="isActive">Active (visible to patients)</Label>
               <Switch id="isActive" checked={form.isActive} onCheckedChange={v => setForm(f => ({ ...f, isActive: v }))} />

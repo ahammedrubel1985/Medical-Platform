@@ -1983,6 +1983,8 @@ export const GetDoctorNoticesResponseItem = zod.object({
   "type": zod.string(),
   "fromDate": zod.string().nullish(),
   "toDate": zod.string().nullish(),
+  "fromTime": zod.string().nullish(),
+  "toTime": zod.string().nullish(),
   "isActive": zod.boolean().optional(),
   "createdAt": zod.string().optional()
 })
@@ -2000,6 +2002,8 @@ export const GetMyNoticesResponseItem = zod.object({
   "type": zod.string(),
   "fromDate": zod.string().nullish(),
   "toDate": zod.string().nullish(),
+  "fromTime": zod.string().nullish(),
+  "toTime": zod.string().nullish(),
   "isActive": zod.boolean().optional(),
   "createdAt": zod.string().optional()
 })
@@ -2015,6 +2019,8 @@ export const CreateNoticeBody = zod.object({
   "type": zod.string().optional(),
   "fromDate": zod.string().optional(),
   "toDate": zod.string().optional(),
+  "fromTime": zod.string().optional(),
+  "toTime": zod.string().optional(),
   "isActive": zod.boolean().optional()
 })
 
@@ -2032,6 +2038,8 @@ export const UpdateNoticeBody = zod.object({
   "type": zod.string().optional(),
   "fromDate": zod.string().optional(),
   "toDate": zod.string().optional(),
+  "fromTime": zod.string().optional(),
+  "toTime": zod.string().optional(),
   "isActive": zod.boolean().optional()
 })
 
@@ -2043,6 +2051,8 @@ export const UpdateNoticeResponse = zod.object({
   "type": zod.string(),
   "fromDate": zod.string().nullish(),
   "toDate": zod.string().nullish(),
+  "fromTime": zod.string().nullish(),
+  "toTime": zod.string().nullish(),
   "isActive": zod.boolean().optional(),
   "createdAt": zod.string().optional()
 })

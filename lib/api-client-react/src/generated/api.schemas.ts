@@ -848,6 +848,10 @@ export interface DoctorNotice {
   fromDate?: string | null;
   /** @nullable */
   toDate?: string | null;
+  /** @nullable */
+  fromTime?: string | null;
+  /** @nullable */
+  toTime?: string | null;
   isActive?: boolean;
   createdAt?: string;
 }
@@ -858,6 +862,8 @@ export interface DoctorNoticeInput {
   type?: string;
   fromDate?: string;
   toDate?: string;
+  fromTime?: string;
+  toTime?: string;
   isActive?: boolean;
 }
 

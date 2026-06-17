@@ -129,8 +129,24 @@ export default function DoctorDashboardPage() {
                   );
                 })}
               </div>
-              {/* Break system */}
+              {/* Live session + Break controls */}
               <div className="flex items-center gap-2 mt-2.5 pt-2 border-t flex-wrap">
+                <Button
+                  variant="outline" size="sm"
+                  className="h-7 text-xs gap-1.5 text-green-700 border-green-300 hover:bg-green-50 dark:bg-transparent"
+                  disabled={doctor?.onlineStatus === "online" || updatingStatus === "online"}
+                  onClick={() => handleStatusChange("online")}
+                >
+                  <Play className="h-3 w-3" /> Start Live
+                </Button>
+                <Button
+                  variant="outline" size="sm"
+                  className="h-7 text-xs gap-1.5 text-gray-600 border-gray-300 hover:bg-gray-50 dark:bg-transparent"
+                  disabled={doctor?.onlineStatus === "offline" || updatingStatus === "offline"}
+                  onClick={() => handleStatusChange("offline")}
+                >
+                  <Square className="h-3 w-3" /> End Day
+                </Button>
                 {breakEndTime ? (
                   <>
                     <Badge variant="outline" className="text-amber-700 border-amber-300 bg-amber-50 gap-1 text-xs">

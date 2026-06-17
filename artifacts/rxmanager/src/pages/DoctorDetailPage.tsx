@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams } from "wouter";
 import { storageUrl } from "@/lib/storage";
 import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews, useSubmitReview } from "@workspace/api-client-react";
@@ -55,15 +55,36 @@ export default function DoctorDetailPage() {
   });
 
   const today = new Date().toISOString().split("T")[0];
+  const now = new Date();
   const activeNotices = (notices ?? []).filter(n => {
     if (!n.isActive) return false;
-    if (n.fromDate && n.toDate) {
-      return today >= n.fromDate && today <= n.toDate;
-    }
+    if (!n.fromDate && !n.toDate) return true;
+    const start = n.fromDate ? new Date(`${n.fromDate}T${n.fromTime || "00:00"}`) : null;
+    const end = n.toDate ? new Date(`${n.toDate}T${n.toTime || "23:59"}`) : null;
+    if (start && now < start) return false;
+    if (end && now > end) return false;
     return true;
   });
 
-  const isOnVacation = activeNotices.some(n => n.type === "vacation" || n.type === "emergency_unavailable");
+  const blockingVacation = activeNotices.find(n => n.type === "vacation" || n.type === "emergency_unavailable");
+  const isOnVacation = !!blockingVacation;
+  const nextAvailableDate = (() => {
+    if (!blockingVacation?.toDate) return null;
+    const d = new Date(`${blockingVacation.toDate}T00:00:00`);
+    d.setDate(d.getDate() + 1);
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${m}-${day}`;
+  })();
+
+  const autoBookRef = useRef(false);
+  useEffect(() => {
+    if (autoBookRef.current || notices === undefined) return;
+    if (new URLSearchParams(window.location.search).get("book") === "1" && !isOnVacation) {
+      setShowForm(true);
+      autoBookRef.current = true;
+    }
+  }, [notices, isOnVacation]);
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,7 +155,9 @@ export default function DoctorDetailPage() {
                 <AlertDescription className="text-sm">
                   <strong>{notice.title}:</strong> {notice.message}
                   {notice.fromDate && notice.toDate && (
-                    <span className="text-muted-foreground ml-1">({notice.fromDate} to {notice.toDate})</span>
+                    <span className="text-muted-foreground ml-1">
+                      ({notice.fromDate}{notice.fromTime ? ` ${notice.fromTime}` : ""} to {notice.toDate}{notice.toTime ? ` ${notice.toTime}` : ""})
+                    </span>
                   )}
                 </AlertDescription>
               </Alert>
@@ -146,15 +169,15 @@ export default function DoctorDetailPage() {
         <Card className="mb-6">
           <CardContent className="p-6 md:p-8">
             <div className="flex flex-col sm:flex-row gap-6">
-              <div className="flex-shrink-0 relative">
-                <div className="h-24 w-24 overflow-hidden rounded-full bg-primary/10 flex items-center justify-center">
+              <div className="flex-shrink-0 relative mx-auto sm:mx-0">
+                <div className="h-36 w-28 overflow-hidden rounded-lg border bg-primary/10 flex items-center justify-center shadow-sm">
                   {storageUrl(doctor.photoUrl) ? (
                     <img src={storageUrl(doctor.photoUrl)} alt={doctor.name} className="h-full w-full object-cover" />
                   ) : (
-                    <Stethoscope className="h-12 w-12 text-primary" />
+                    <Stethoscope className="h-14 w-14 text-primary" />
                   )}
                 </div>
-                <div className="absolute bottom-1 right-1">
+                <div className="absolute bottom-1.5 right-1.5">
                   <OnlineStatusDot status={doctor.onlineStatus ?? null} />
                 </div>
               </div>
@@ -197,17 +220,17 @@ export default function DoctorDetailPage() {
                       <Calendar className="mr-2 h-4 w-4" />
                       {isOnVacation ? "Unavailable" : "Book Appointment"}
                     </Button>
-                    {isOnVacation && (() => {
-                      const vac = activeNotices.find(n => n.type === "vacation" || n.type === "emergency_unavailable");
-                      return (
-                        <p className="text-xs text-orange-600 flex items-center gap-1">
+                    {isOnVacation && (
+                      <div className="text-xs text-right space-y-0.5">
+                        <p className="text-orange-600 flex items-center justify-end gap-1">
                           <UmbrellaOff className="h-3 w-3" />
-                          {vac?.fromDate && vac?.toDate
-                            ? `Unavailable ${vac.fromDate} – ${vac.toDate}`
+                          {blockingVacation?.fromDate && blockingVacation?.toDate
+                            ? `Unavailable ${blockingVacation.fromDate} – ${blockingVacation.toDate}`
                             : "Appointments not available"}
                         </p>
-                      );
-                    })()}
+                        {nextAvailableDate && <p className="text-green-600 font-medium">Next available: {nextAvailableDate}</p>}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm text-muted-foreground">
@@ -383,6 +406,9 @@ export default function DoctorDetailPage() {
                   <Calendar className="mr-2 h-4 w-4" />
                   {isOnVacation ? "Unavailable" : "Book Appointment"}
                 </Button>
+                {isOnVacation && nextAvailableDate && (
+                  <p className="text-xs text-center text-green-600 font-medium mt-2">Next available: {nextAvailableDate}</p>
+                )}
                 <Button variant="outline" className="w-full mt-2" asChild>
                   <a href={`/queue-display?doctorId=${doctor.id}`} target="_blank" rel="noreferrer">
                     View Live Queue (TV)

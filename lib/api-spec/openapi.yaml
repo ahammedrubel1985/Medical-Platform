@@ -3500,6 +3500,10 @@ components:
           type: ["string", "null"]
         toDate:
           type: ["string", "null"]
+        fromTime:
+          type: ["string", "null"]
+        toTime:
+          type: ["string", "null"]
         isActive:
           type: boolean
         createdAt:
@@ -3518,6 +3522,10 @@ components:
         fromDate:
           type: string
         toDate:
+          type: string
+        fromTime:
+          type: string
+        toTime:
           type: string
         isActive:
           type: boolean

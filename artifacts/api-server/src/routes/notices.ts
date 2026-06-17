@@ -44,9 +44,9 @@ router.post("/doctor/notices", async (req, res): Promise<void> => {
   if (!userId) { res.status(401).json({ error: "Not authenticated" }); return; }
   const doc = await getDoctorByUserId(userId);
   if (!doc) { res.status(404).json({ error: "Doctor not found" }); return; }
-  const { title, message, type = "general", fromDate, toDate } = req.body;
+  const { title, message, type = "general", fromDate, toDate, fromTime, toTime } = req.body;
   if (!title || !message) { res.status(400).json({ error: "title and message required" }); return; }
-  const [notice] = await db.insert(doctorNoticesTable).values({ doctorId: doc.id, title, message, type, fromDate, toDate }).returning();
+  const [notice] = await db.insert(doctorNoticesTable).values({ doctorId: doc.id, title, message, type, fromDate, toDate, fromTime, toTime }).returning();
   res.status(201).json(notice);
 });
 
@@ -54,13 +54,15 @@ router.put("/doctor/notices/:id", async (req, res): Promise<void> => {
   const userId = getDoctorIdFromAuth(req.headers.authorization);
   if (!userId) { res.status(401).json({ error: "Not authenticated" }); return; }
   const noticeId = parseInt(req.params.id);
-  const { title, message, type, fromDate, toDate, isActive } = req.body;
+  const { title, message, type, fromDate, toDate, fromTime, toTime, isActive } = req.body;
   const updates: Record<string, unknown> = {};
   if (title !== undefined) updates.title = title;
   if (message !== undefined) updates.message = message;
   if (type !== undefined) updates.type = type;
   if (fromDate !== undefined) updates.fromDate = fromDate;
   if (toDate !== undefined) updates.toDate = toDate;
+  if (fromTime !== undefined) updates.fromTime = fromTime;
+  if (toTime !== undefined) updates.toTime = toTime;
   if (isActive !== undefined) updates.isActive = isActive;
   const [notice] = await db.update(doctorNoticesTable).set(updates).where(eq(doctorNoticesTable.id, noticeId)).returning();
   if (!notice) { res.status(404).json({ error: "Notice not found" }); return; }

@@ -245,11 +245,16 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="text-primary font-bold">৳{doctor.consultationFee ?? "N/A"}</span>
-          <Link href={`/doctors/${doctor.id}`}>
-            <Button size="sm">Book Now</Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link href={`/doctors/${doctor.id}`}>
+              <Button size="sm" variant="outline">View Details</Button>
+            </Link>
+            <Link href={`/doctors/${doctor.id}?book=1`}>
+              <Button size="sm">Book Appointment</Button>
+            </Link>
+          </div>
         </div>
       </CardContent>
     </Card>

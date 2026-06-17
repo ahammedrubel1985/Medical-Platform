@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import { useListQueue, useCallNextPatient, useMarkPatientSeen, useSkipPatient, useRecallPatient, useGetDoctorProfile } from "@workspace/api-client-react";
+import { useListQueue, useCallNextPatient, useMarkPatientSeen, useSkipPatient, useRecallPatient, useGetDoctorProfile, useUpdateDoctorStatus } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Activity, ChevronRight, SkipForward, CheckCircle, RotateCcw, Tv } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Activity, ChevronRight, SkipForward, CheckCircle, RotateCcw, Tv, Play, Square, Coffee, Timer } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function DoctorQueuePage() {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const today = new Date().toISOString().split("T")[0];
   const { data: profileData } = useGetDoctorProfile();
   const { data, isLoading, refetch } = useListQueue({ doctorId: profileData?.id ?? 0, date: today });
@@ -16,6 +19,22 @@ export default function DoctorQueuePage() {
   const markSeen = useMarkPatientSeen();
   const skip = useSkipPatient();
   const recall = useRecallPatient();
+  const updateStatus = useUpdateDoctorStatus();
+
+  const refreshProfile = () => queryClient.invalidateQueries({ queryKey: ["doctor", "profile"] });
+
+  const handleStatus = async (status: "online" | "offline", breakUntil?: string) => {
+    try {
+      await updateStatus.mutateAsync({ data: breakUntil ? { status: "busy", breakUntil } : { status } });
+      await refreshProfile();
+      toast({ title: breakUntil ? "Break started" : status === "online" ? "You are now live" : "Day ended" });
+    } catch {
+      toast({ title: "Failed to update status", variant: "destructive" });
+    }
+  };
+
+  const handleBreak = (minutes: number) =>
+    handleStatus("offline", new Date(Date.now() + minutes * 60 * 1000).toISOString());
 
   useEffect(() => {
     const interval = setInterval(() => refetch(), 15000);
@@ -78,11 +97,46 @@ export default function DoctorQueuePage() {
             <h1 className="text-2xl font-bold">Live Queue</h1>
             <p className="text-muted-foreground mt-1">Manage today's patient queue — {today}</p>
           </div>
-          <Button variant="outline" size="sm" asChild>
-            <a href={`/queue-display?doctorId=${doctorId}`} target="_blank" rel="noreferrer">
-              <Tv className="mr-2 h-4 w-4" />TV Display
-            </a>
-          </Button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              variant="outline" size="sm"
+              className="text-green-700 border-green-300 hover:bg-green-50 dark:bg-transparent"
+              disabled={profileData?.onlineStatus === "online" || updateStatus.isPending}
+              onClick={() => handleStatus("online")}
+            >
+              <Play className="mr-1.5 h-4 w-4" /> Start Live
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="text-amber-700 border-amber-300 hover:bg-amber-50 dark:bg-transparent">
+                  <Coffee className="mr-1.5 h-4 w-4" /> Take Break
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel className="text-xs">Break Duration</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {[5, 10, 20, 30, 60].map(m => (
+                  <DropdownMenuItem key={m} className="text-sm gap-2" onClick={() => handleBreak(m)}>
+                    <Timer className="h-3.5 w-3.5 text-muted-foreground" />
+                    {m < 60 ? `${m} minutes` : "1 hour"}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button
+              variant="outline" size="sm"
+              className="text-gray-600 border-gray-300 hover:bg-gray-50 dark:bg-transparent"
+              disabled={profileData?.onlineStatus === "offline" || updateStatus.isPending}
+              onClick={() => handleStatus("offline")}
+            >
+              <Square className="mr-1.5 h-4 w-4" /> End Day
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <a href={`/queue-display?doctorId=${doctorId}`} target="_blank" rel="noreferrer">
+                <Tv className="mr-2 h-4 w-4" />TV Display
+              </a>
+            </Button>
+          </div>
         </div>
 
         {/* Currently Serving */}

@@ -220,11 +220,16 @@ export default function HomePage() {
                       {doc.visitingTime && <div className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /><span>{doc.visitingTime}</span></div>}
                       {doc.experience != null && <div className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" /><span>{doc.experience} yrs experience</span></div>}
                     </div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="text-primary font-bold text-lg">৳{doc.consultationFee}</span>
-                      <Link href={`/doctors/${doc.id}`}>
-                        <Button size="sm">Book Now</Button>
-                      </Link>
+                      <div className="flex gap-2">
+                        <Link href={`/doctors/${doc.id}`}>
+                          <Button size="sm" variant="outline">View Details</Button>
+                        </Link>
+                        <Link href={`/doctors/${doc.id}?book=1`}>
+                          <Button size="sm">Book Appointment</Button>
+                        </Link>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
