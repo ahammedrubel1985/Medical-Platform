@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useGetEmailSettings, useGetAppSettings, useUpdateAppSettings, getGetAppSettingsQueryKey, useAdminResetPassword } from "@workspace/api-client-react";
+import {
+  useGetAdminSettings, useUpdateAdminSettings, getGetAdminSettingsQueryKey,
+  useGetAppSettings, useUpdateAppSettings, getGetAppSettingsQueryKey,
+  useAdminResetPassword,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,16 +13,86 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, MessageSquare, ShieldCheck, Settings, Globe, Bell, QrCode, KeyRound } from "lucide-react";
+import { Mail, MessageSquare, Settings, QrCode, KeyRound } from "lucide-react";
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
-  const { data: emailSettings } = useGetEmailSettings();
-  const { data: appSettings } = useGetAppSettings();
   const queryClient = useQueryClient();
+  const { data: adminSettings } = useGetAdminSettings();
+  const { data: appSettings } = useGetAppSettings();
+
+  const updateAdminSettings = useUpdateAdminSettings({
+    mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetAdminSettingsQueryKey() }) },
+  });
+  const updateAppSettings = useUpdateAppSettings({
+    mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetAppSettingsQueryKey() }) },
+  });
   const adminResetMut = useAdminResetPassword();
+
   const [resetEmail, setResetEmail] = useState("");
   const [resetNewPassword, setResetNewPassword] = useState("");
+
+  const [smtp, setSmtp] = useState({
+    smtpHost: "", smtpPort: "587", smtpUser: "", smtpPassword: "",
+    smtpFromEmail: "", smtpFromName: "", smtpEnabled: false,
+  });
+  const [sms, setSms] = useState({ smsProvider: "", smsApiKey: "", smsSenderId: "", smsEnabled: false });
+
+  useEffect(() => {
+    if (!adminSettings) return;
+    setSmtp({
+      smtpHost: adminSettings.smtpHost ?? "",
+      smtpPort: adminSettings.smtpPort != null ? String(adminSettings.smtpPort) : "587",
+      smtpUser: adminSettings.smtpUser ?? "",
+      smtpPassword: "",
+      smtpFromEmail: adminSettings.smtpFromEmail ?? "",
+      smtpFromName: adminSettings.smtpFromName ?? "",
+      smtpEnabled: adminSettings.smtpEnabled,
+    });
+    setSms({
+      smsProvider: adminSettings.smsProvider ?? "",
+      smsApiKey: "",
+      smsSenderId: adminSettings.smsSenderId ?? "",
+      smsEnabled: adminSettings.smsEnabled,
+    });
+  }, [adminSettings]);
+
+  const qrEnabled = appSettings?.prescriptionQrEnabled ?? true;
+
+  const handleSaveSmtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await updateAdminSettings.mutateAsync({
+        data: {
+          smtpHost: smtp.smtpHost || undefined,
+          smtpPort: smtp.smtpPort ? Number(smtp.smtpPort) : undefined,
+          smtpUser: smtp.smtpUser || undefined,
+          ...(smtp.smtpPassword ? { smtpPassword: smtp.smtpPassword } : {}),
+          smtpFromEmail: smtp.smtpFromEmail || undefined,
+          smtpFromName: smtp.smtpFromName || undefined,
+          smtpEnabled: smtp.smtpEnabled,
+        },
+      });
+      setSmtp(s => ({ ...s, smtpPassword: "" }));
+      toast({ title: "Email settings saved" });
+    } catch { toast({ title: "Failed to save email settings", variant: "destructive" }); }
+  };
+
+  const handleSaveSms = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await updateAdminSettings.mutateAsync({
+        data: {
+          smsProvider: sms.smsProvider || undefined,
+          ...(sms.smsApiKey ? { smsApiKey: sms.smsApiKey } : {}),
+          smsSenderId: sms.smsSenderId || undefined,
+          smsEnabled: sms.smsEnabled,
+        },
+      });
+      setSms(s => ({ ...s, smsApiKey: "" }));
+      toast({ title: "SMS settings saved" });
+    } catch { toast({ title: "Failed to save SMS settings", variant: "destructive" }); }
+  };
 
   const handleAdminReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,76 +112,86 @@ export default function AdminSettingsPage() {
       });
     }
   };
-  const updateAppSettings = useUpdateAppSettings({
-    mutation: {
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetAppSettingsQueryKey() }),
-    },
-  });
-  const qrEnabled = appSettings?.prescriptionQrEnabled ?? true;
-
-  const envVars = [
-    { key: "SMTP_HOST", desc: "SMTP server hostname", example: "smtp.gmail.com", required: true },
-    { key: "SMTP_PORT", desc: "SMTP port", example: "587", required: true },
-    { key: "SMTP_USER", desc: "SMTP username / email", example: "noreply@yourdomain.com", required: true },
-    { key: "SMTP_PASS", desc: "SMTP password or app password", example: "••••••••", required: true },
-    { key: "SMTP_FROM_EMAIL", desc: "From email address", example: "noreply@qrx.com.bd", required: false },
-    { key: "SMTP_FROM_NAME", desc: "Display name for sent emails", example: "QRX", required: false },
-    { key: "SMTP_ENABLED", desc: "Enable email sending (set to 'true')", example: "true", required: false },
-    { key: "SMS_PROVIDER", desc: "SMS provider name", example: "twilio / infobip / ssl_commerz", required: false },
-    { key: "SMS_API_KEY", desc: "SMS provider API key", example: "••••••••", required: false },
-    { key: "SESSION_SECRET", desc: "Express session secret (set and keep secure)", example: "••••••••", required: true },
-  ];
 
   return (
     <DashboardLayout role="admin">
       <div className="space-y-6 max-w-3xl">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2"><Settings className="h-6 w-6" />System Settings</h1>
-          <p className="text-muted-foreground text-sm mt-1">Platform configuration and integration status</p>
+          <p className="text-muted-foreground text-sm mt-1">Platform configuration — email, SMS, prescription QR, and user access</p>
         </div>
 
-        {/* Email Status */}
+        {/* Email / SMTP */}
         <Card>
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><Mail className="h-4 w-4 text-primary" />Email Notifications</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
-              <div>
-                <p className="font-medium text-sm">SMTP Status</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {emailSettings?.configured ? `Configured — From: ${emailSettings.fromEmail}` : "Not configured — Set SMTP_HOST environment variable"}
-                </p>
-              </div>
-              <Badge variant={emailSettings?.configured ? (emailSettings.enabled ? "default" : "secondary") : "destructive"}>
-                {emailSettings?.configured ? (emailSettings.enabled ? "Active" : "Disabled") : "Not Set"}
+          <CardHeader>
+            <CardTitle className="text-base flex items-center justify-between">
+              <span className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary" />Email (SMTP)</span>
+              <Badge variant={adminSettings?.smtpConfigured ? (adminSettings.smtpEnabled ? "default" : "secondary") : "destructive"}>
+                {adminSettings?.smtpConfigured ? (adminSettings.smtpEnabled ? "Active" : "Disabled") : "Not configured"}
               </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              When configured, appointment confirmation emails are automatically sent to patients who provide an email address during booking.
-            </p>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSaveSmtp} className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5"><Label>SMTP Host</Label><Input value={smtp.smtpHost} onChange={e => setSmtp(s => ({ ...s, smtpHost: e.target.value }))} placeholder="smtp.gmail.com" /></div>
+                <div className="space-y-1.5"><Label>SMTP Port</Label><Input type="number" value={smtp.smtpPort} onChange={e => setSmtp(s => ({ ...s, smtpPort: e.target.value }))} placeholder="587" /></div>
+                <div className="space-y-1.5"><Label>Username</Label><Input value={smtp.smtpUser} onChange={e => setSmtp(s => ({ ...s, smtpUser: e.target.value }))} placeholder="noreply@yourdomain.com" /></div>
+                <div className="space-y-1.5">
+                  <Label>Password {adminSettings?.smtpConfigured && <span className="text-xs text-muted-foreground">(leave blank to keep)</span>}</Label>
+                  <Input type="password" value={smtp.smtpPassword} onChange={e => setSmtp(s => ({ ...s, smtpPassword: e.target.value }))} placeholder="••••••••" autoComplete="new-password" />
+                </div>
+                <div className="space-y-1.5"><Label>From Email</Label><Input type="email" value={smtp.smtpFromEmail} onChange={e => setSmtp(s => ({ ...s, smtpFromEmail: e.target.value }))} placeholder="noreply@qrx.com.bd" /></div>
+                <div className="space-y-1.5"><Label>From Name</Label><Input value={smtp.smtpFromName} onChange={e => setSmtp(s => ({ ...s, smtpFromName: e.target.value }))} placeholder="QRX" /></div>
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <Label htmlFor="smtpEnabled" className="flex flex-col gap-0.5">
+                  <span>Enable email sending</span>
+                  <span className="text-xs font-normal text-muted-foreground">When off, emails are logged only</span>
+                </Label>
+                <Switch id="smtpEnabled" checked={smtp.smtpEnabled} onCheckedChange={v => setSmtp(s => ({ ...s, smtpEnabled: v }))} />
+              </div>
+              <Button type="submit" disabled={updateAdminSettings.isPending}>Save Email Settings</Button>
+            </form>
           </CardContent>
         </Card>
 
-        {/* SMS Status */}
+        {/* SMS */}
         <Card>
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><MessageSquare className="h-4 w-4 text-primary" />SMS Notifications</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
-              <div>
-                <p className="font-medium text-sm">SMS Status</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Architecture ready — set SMS_PROVIDER and SMS_API_KEY to enable</p>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center justify-between">
+              <span className="flex items-center gap-2"><MessageSquare className="h-4 w-4 text-primary" />SMS</span>
+              <Badge variant={adminSettings?.smsConfigured ? (adminSettings.smsEnabled ? "default" : "secondary") : "destructive"}>
+                {adminSettings?.smsConfigured ? (adminSettings.smsEnabled ? "Active" : "Disabled") : "Not configured"}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSaveSms} className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5"><Label>Provider</Label><Input value={sms.smsProvider} onChange={e => setSms(s => ({ ...s, smsProvider: e.target.value }))} placeholder="twilio / infobip / ssl" /></div>
+                <div className="space-y-1.5"><Label>Sender ID</Label><Input value={sms.smsSenderId} onChange={e => setSms(s => ({ ...s, smsSenderId: e.target.value }))} placeholder="QRX" /></div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label>API Key {adminSettings?.smsConfigured && <span className="text-xs text-muted-foreground">(leave blank to keep)</span>}</Label>
+                  <Input type="password" value={sms.smsApiKey} onChange={e => setSms(s => ({ ...s, smsApiKey: e.target.value }))} placeholder="••••••••" autoComplete="new-password" />
+                </div>
               </div>
-              <Badge variant="secondary">Architecture Ready</Badge>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              SMS logs are created for every appointment booking. Provider integration is triggered by setting SMS_PROVIDER and SMS_API_KEY environment variables.
-            </p>
+              <div className="flex items-center justify-between pt-1">
+                <Label htmlFor="smsEnabled" className="flex flex-col gap-0.5">
+                  <span>Enable SMS sending</span>
+                  <span className="text-xs font-normal text-muted-foreground">When off, messages are logged only</span>
+                </Label>
+                <Switch id="smsEnabled" checked={sms.smsEnabled} onCheckedChange={v => setSms(s => ({ ...s, smsEnabled: v }))} />
+              </div>
+              <Button type="submit" disabled={updateAdminSettings.isPending}>Save SMS Settings</Button>
+            </form>
           </CardContent>
         </Card>
 
         {/* Prescription QR Toggle */}
         <Card>
           <CardHeader><CardTitle className="text-base flex items-center gap-2"><QrCode className="h-4 w-4 text-primary" />Prescription QR Code</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent>
             <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
               <div className="pr-4">
                 <p className="font-medium text-sm">Show QR on printed prescriptions</p>
@@ -146,59 +230,6 @@ export default function AdminSettingsPage() {
                 <KeyRound className="h-4 w-4 mr-1.5" /> Reset
               </Button>
             </form>
-          </CardContent>
-        </Card>
-
-        {/* Environment Variables Guide */}
-        <Card>
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><Globe className="h-4 w-4 text-primary" />Environment Variables</CardTitle></CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground mb-4">
-              Configure these in the Replit Secrets panel (Tools → Secrets) or via your deployment environment:
-            </p>
-            <div className="space-y-2">
-              {envVars.map(v => (
-                <div key={v.key} className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border">
-                  <code className="text-xs font-mono bg-background px-2 py-1 rounded border text-primary shrink-0 mt-0.5">{v.key}</code>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium">{v.desc}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Example: <code className="text-xs">{v.example}</code></p>
-                  </div>
-                  <Badge variant={v.required ? "destructive" : "outline"} className="text-xs shrink-0">
-                    {v.required ? "Required" : "Optional"}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Features Overview */}
-        <Card>
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bell className="h-4 w-4 text-primary" />Platform Features</CardTitle></CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                { name: "Doctor Directory", status: "active", desc: "International search with filters" },
-                { name: "Online Booking", status: "active", desc: "No-account appointment booking" },
-                { name: "Live Queue", status: "active", desc: "Real-time queue display" },
-                { name: "Doctor Network", status: "active", desc: "Connect & chat between doctors" },
-                { name: "Prescription Writer", status: "active", desc: "Professional Rx management" },
-                { name: "Reviews System", status: "active", desc: "Patient reviews with moderation" },
-                { name: "Email Notifications", status: emailSettings?.configured ? "active" : "setup_required", desc: "Appointment confirmations" },
-                { name: "SMS Notifications", status: "architecture_ready", desc: "Requires provider API key" },
-                { name: "Shop", status: "active", desc: "Medical products store" },
-                { name: "Admin Panel", status: "active", desc: "Full platform management" },
-              ].map(f => (
-                <div key={f.name} className="flex items-center gap-3 p-2.5 border rounded-lg">
-                  <ShieldCheck className={`h-4 w-4 shrink-0 ${f.status === "active" ? "text-green-500" : f.status === "architecture_ready" ? "text-blue-500" : "text-amber-500"}`} />
-                  <div>
-                    <p className="text-xs font-medium">{f.name}</p>
-                    <p className="text-xs text-muted-foreground">{f.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
           </CardContent>
         </Card>
       </div>

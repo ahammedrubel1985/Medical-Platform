@@ -1,4 +1,4 @@
-import { pgTable, serial, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -7,6 +7,19 @@ export const appSettingsTable = pgTable("app_settings", {
   // Admin-level global toggle for prescription QR display. Effective QR on a
   // printout is this AND the per-doctor showQr flag.
   prescriptionQrEnabled: boolean("prescription_qr_enabled").notNull().default(true),
+  // SMTP email config (admin-managed; falls back to env when null).
+  smtpHost: text("smtp_host"),
+  smtpPort: integer("smtp_port"),
+  smtpUser: text("smtp_user"),
+  smtpPassword: text("smtp_password"),
+  smtpFromEmail: text("smtp_from_email"),
+  smtpFromName: text("smtp_from_name"),
+  smtpEnabled: boolean("smtp_enabled").notNull().default(false),
+  // SMS provider config (admin-managed).
+  smsProvider: text("sms_provider"),
+  smsApiKey: text("sms_api_key"),
+  smsSenderId: text("sms_sender_id"),
+  smsEnabled: boolean("sms_enabled").notNull().default(false),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 

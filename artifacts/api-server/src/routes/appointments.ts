@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, appointmentsTable, queueEntriesTable, doctorsTable, emailLogsTable, smsLogsTable, usersTable, doctorNoticesTable } from "@workspace/db";
+import { db, appointmentsTable, queueEntriesTable, doctorsTable, usersTable, doctorNoticesTable } from "@workspace/db";
 import crypto from "crypto";
+import { sendEmail, sendSms } from "../lib/messaging";
 
 const router: IRouter = Router();
 
@@ -22,13 +23,12 @@ async function sendAppointmentNotification(appt: typeof appointmentsTable.$infer
   if (appt.patientEmail) {
     const subject = `Appointment Confirmed — Serial #${appt.serialNo}`;
     const body = `Dear ${appt.patientName},\n\nYour appointment has been booked successfully.\n\nDoctor: Dr. ${doctorName}\nDate: ${appt.appointmentDate}\nTime: ${appt.appointmentTime || "As scheduled"}\nSerial No: ${appt.serialNo}\nChamber: ${chamberAddress || "N/A"}\n\nTrack your appointment: ${trackingUrl}\n\nThank you for using QRX.`;
-    await db.insert(emailLogsTable).values({ recipientEmail: appt.patientEmail, subject, body, status: "pending" });
+    await sendEmail(appt.patientEmail, subject, body);
   }
-  await db.insert(smsLogsTable).values({
-    phone: appt.patientPhone,
-    message: `Appointment confirmed with Dr. ${doctorName} on ${appt.appointmentDate}. Serial: #${appt.serialNo}. Track: ${trackingUrl}`,
-    status: "pending", provider: "unset",
-  });
+  await sendSms(
+    appt.patientPhone,
+    `Appointment confirmed with Dr. ${doctorName} on ${appt.appointmentDate}. Serial: #${appt.serialNo}. Track: ${trackingUrl}`,
+  );
 }
 
 router.get("/appointments", async (req, res): Promise<void> => {

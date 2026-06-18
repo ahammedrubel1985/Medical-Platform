@@ -3,6 +3,7 @@ import { useParams } from "wouter";
 import { storageUrl } from "@/lib/storage";
 import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews, useSubmitReview } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
+import { BannerSlot } from "@/components/PromoSlots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -154,6 +155,7 @@ export default function DoctorDetailPage() {
 
   return (
     <PublicLayout>
+      <BannerSlot position="doctor_detail" className="pt-8" />
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         {/* Active Notice Banner */}
         {activeNotices.length > 0 && (

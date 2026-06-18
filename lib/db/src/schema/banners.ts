@@ -1,4 +1,4 @@
-import { pgTable, text, serial, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -7,7 +7,12 @@ export const bannersTable = pgTable("banners", {
   title: text("title").notNull(),
   imageUrl: text("image_url"),
   linkUrl: text("link_url"),
-  position: text("position"),
+  description: text("description"),
+  // homepage_top | homepage_middle | homepage_bottom | doctors_listing | doctor_detail
+  position: text("position").default("homepage_top"),
+  // small | medium | large
+  size: text("size").default("medium"),
+  displayOrder: integer("display_order").default(0),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

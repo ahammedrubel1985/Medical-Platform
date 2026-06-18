@@ -832,7 +832,13 @@ export interface Banner {
   /** @nullable */
   linkUrl?: string | null;
   /** @nullable */
+  description?: string | null;
+  /** @nullable */
   position?: string | null;
+  /** @nullable */
+  size?: string | null;
+  /** @nullable */
+  displayOrder?: number | null;
   isActive: boolean;
   createdAt?: string;
 }
@@ -841,8 +847,168 @@ export interface BannerInput {
   title: string;
   imageUrl?: string;
   linkUrl?: string;
+  description?: string;
   position?: string;
+  size?: string;
+  displayOrder?: number;
   isActive?: boolean;
+}
+
+export interface Advertisement {
+  id: number;
+  title: string;
+  imageUrl: string;
+  /** @nullable */
+  linkUrl?: string | null;
+  location: string;
+  priority?: number;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  endDate?: string | null;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface AdvertisementInput {
+  title: string;
+  imageUrl: string;
+  linkUrl?: string;
+  location?: string;
+  priority?: number;
+  startDate?: string;
+  endDate?: string;
+  isActive?: boolean;
+}
+
+export interface AdminSettings {
+  prescriptionQrEnabled: boolean;
+  /** @nullable */
+  smtpHost?: string | null;
+  /** @nullable */
+  smtpPort?: number | null;
+  /** @nullable */
+  smtpUser?: string | null;
+  /** @nullable */
+  smtpFromEmail?: string | null;
+  /** @nullable */
+  smtpFromName?: string | null;
+  smtpEnabled: boolean;
+  /** @nullable */
+  smsProvider?: string | null;
+  /** @nullable */
+  smsSenderId?: string | null;
+  smsEnabled: boolean;
+  smtpConfigured: boolean;
+  smsConfigured: boolean;
+}
+
+export interface AdminSettingsInput {
+  prescriptionQrEnabled?: boolean;
+  smtpHost?: string;
+  smtpPort?: number;
+  smtpUser?: string;
+  smtpPassword?: string;
+  smtpFromEmail?: string;
+  smtpFromName?: string;
+  smtpEnabled?: boolean;
+  smsProvider?: string;
+  smsApiKey?: string;
+  smsSenderId?: string;
+  smsEnabled?: boolean;
+}
+
+export interface AuditLog {
+  id: number;
+  /** @nullable */
+  actorUserId?: number | null;
+  /** @nullable */
+  actorRole?: string | null;
+  /** @nullable */
+  actorName?: string | null;
+  action: string;
+  entityType: string;
+  /** @nullable */
+  entityId?: number | null;
+  /** @nullable */
+  details?: string | null;
+  createdAt: string;
+}
+
+export interface AdminPrescriptionList {
+  total: number;
+  prescriptions: Prescription[];
+}
+
+export interface TimelineEvent {
+  id: number;
+  type: string;
+  date: string;
+  /** @nullable */
+  title?: string | null;
+  /** @nullable */
+  doctorName?: string | null;
+  /** @nullable */
+  summary?: string | null;
+  /** @nullable */
+  bp?: string | null;
+  /** @nullable */
+  pulse?: string | null;
+  /** @nullable */
+  temp?: string | null;
+  /** @nullable */
+  weight?: string | null;
+  /** @nullable */
+  height?: string | null;
+  /** @nullable */
+  diagnosis?: string | null;
+  /** @nullable */
+  labReportUrl?: string | null;
+  /** @nullable */
+  prescriptionUploadUrl?: string | null;
+  /** @nullable */
+  referenceNo?: string | null;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface PatientTimeline {
+  patientPhone: string;
+  /** @nullable */
+  patientName?: string | null;
+  events: TimelineEvent[];
+}
+
+export interface MigrationBatch {
+  id: number;
+  entityType: string;
+  /** @nullable */
+  fileName?: string | null;
+  /** @nullable */
+  format?: string | null;
+  totalRows: number;
+  importedRows: number;
+  skippedRows: number;
+  status: string;
+  createdAt: string;
+}
+
+export type MigrationImportInputRowsItem = { [key: string]: unknown };
+
+export interface MigrationImportInput {
+  entityType: string;
+  fileName?: string;
+  format?: string;
+  rows: MigrationImportInputRowsItem[];
+}
+
+export interface ImportResult {
+  batchId: number;
+  totalRows: number;
+  importedRows: number;
+  skippedRows: number;
+  duplicates?: string[];
+  errors?: string[];
 }
 
 export interface AdminStats {
@@ -1196,6 +1362,40 @@ limit?: number;
 export type ListSubscriptionsParams = {
 status?: string;
 doctorId?: number;
+};
+
+export type ListBannersParams = {
+position?: string;
+/**
+ * Admin only — include inactive banners
+ */
+all?: string;
+};
+
+export type ListAdvertisementsParams = {
+location?: string;
+};
+
+export type ListAdminPrescriptionsParams = {
+doctorId?: number;
+departmentId?: number;
+patientName?: string;
+patientPhone?: string;
+referenceNo?: string;
+dateFrom?: string;
+dateTo?: string;
+page?: number;
+limit?: number;
+};
+
+export type ListAuditLogsParams = {
+entityType?: string;
+action?: string;
+page?: number;
+};
+
+export type GetPatientTimelineParams = {
+phone: string;
 };
 
 export type ListAllDoctorsParams = {

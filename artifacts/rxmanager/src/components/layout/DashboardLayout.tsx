@@ -6,7 +6,7 @@ import {
   Stethoscope, LogOut, Menu, LayoutDashboard, Users, Calendar, Settings, 
   ClipboardPlus, Activity, MapPin, List, Building, CreditCard, Image as ImageIcon,
   Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon, Languages,
-  ArrowLeft, Pill
+  ArrowLeft, Pill, ShieldCheck, ClipboardList, Megaphone, Database
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -116,12 +116,15 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
   ];
 
   const adminNavItems = [
+    { name: t("adminHub"), href: "/admin/hub", icon: ShieldCheck },
     { name: t("dashboard"), href: "/admin/dashboard", icon: LayoutDashboard },
     { name: t("allDoctors"), href: "/admin/doctors", icon: Users },
     { name: t("pendingApprovals"), href: "/admin/pending-doctors", icon: ClipboardPlus },
     { name: t("subscriptions"), href: "/admin/subscriptions", icon: CreditCard },
     { name: t("medicines"), href: "/admin/medicines", icon: Pill },
     { name: t("appointments"), href: "/admin/appointments", icon: Calendar },
+    { name: t("prescriptionRepo"), href: "/admin/prescriptions", icon: ClipboardList },
+    { name: t("patientTimeline"), href: "/admin/patient-timeline", icon: Activity },
     { name: t("reviews"), href: "/admin/reviews", icon: Star },
     { name: t("emailLogs"), href: "/admin/email-logs", icon: Mail },
     { name: t("smsLogs"), href: "/admin/sms-logs", icon: FileText },
@@ -129,6 +132,9 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
     { name: t("specialties"), href: "/admin/specialties", icon: List },
     { name: t("locations"), href: "/admin/locations", icon: MapPin },
     { name: t("banners"), href: "/admin/banners", icon: ImageIcon },
+    { name: t("advertisements"), href: "/admin/advertisements", icon: Megaphone },
+    { name: t("dataMigration"), href: "/admin/migrations", icon: Database },
+    { name: t("auditLogs"), href: "/admin/audit-logs", icon: ShieldCheck },
     { name: t("settings"), href: "/admin/settings", icon: Settings },
   ];
 

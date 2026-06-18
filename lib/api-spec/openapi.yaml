@@ -37,6 +37,12 @@ tags:
     description: Admin panel operations
   - name: banners
     description: Banner/Advertisement operations
+  - name: advertisements
+    description: Advertisement block operations
+  - name: migrations
+    description: Data migration center operations
+  - name: audit
+    description: Audit log operations
 
 paths:
   /healthz:
@@ -1550,6 +1556,16 @@ paths:
       operationId: listBanners
       tags: [banners]
       summary: List active banners (public)
+      parameters:
+        - name: position
+          in: query
+          schema:
+            type: string
+        - name: all
+          in: query
+          description: Admin only — include inactive banners
+          schema:
+            type: string
       responses:
         "200":
           description: Banner list
@@ -1614,6 +1630,304 @@ paths:
       responses:
         "204":
           description: Deleted
+
+  # ---- ADVERTISEMENTS ----
+  /advertisements:
+    get:
+      operationId: listAdvertisements
+      tags: [advertisements]
+      summary: List active advertisements (public)
+      parameters:
+        - name: location
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Advertisement list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Advertisement"
+
+  /admin/advertisements:
+    get:
+      operationId: listAdminAdvertisements
+      tags: [advertisements]
+      summary: List all advertisements (admin)
+      responses:
+        "200":
+          description: Advertisement list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Advertisement"
+        "403":
+          description: Forbidden
+    post:
+      operationId: createAdvertisement
+      tags: [advertisements]
+      summary: Create advertisement (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvertisementInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Advertisement"
+        "403":
+          description: Forbidden
+
+  /admin/advertisements/{id}:
+    patch:
+      operationId: updateAdvertisement
+      tags: [advertisements]
+      summary: Update advertisement (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvertisementInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Advertisement"
+        "403":
+          description: Forbidden
+    delete:
+      operationId: deleteAdvertisement
+      tags: [advertisements]
+      summary: Delete advertisement (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Forbidden
+
+  # ---- ADMIN SETTINGS (SMTP / SMS) ----
+  /admin/settings:
+    get:
+      operationId: getAdminSettings
+      tags: [admin]
+      summary: Get admin settings incl. SMTP/SMS config (secrets masked)
+      responses:
+        "200":
+          description: Admin settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSettings"
+        "403":
+          description: Forbidden
+    put:
+      operationId: updateAdminSettings
+      tags: [admin]
+      summary: Update admin settings incl. SMTP/SMS config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminSettingsInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSettings"
+        "403":
+          description: Forbidden
+
+  # ---- ADMIN PRESCRIPTION REPOSITORY ----
+  /admin/prescriptions:
+    get:
+      operationId: listAdminPrescriptions
+      tags: [prescriptions]
+      summary: Search all prescriptions (admin repository)
+      parameters:
+        - name: doctorId
+          in: query
+          schema:
+            type: integer
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: patientName
+          in: query
+          schema:
+            type: string
+        - name: patientPhone
+          in: query
+          schema:
+            type: string
+        - name: referenceNo
+          in: query
+          schema:
+            type: string
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Prescription repository results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPrescriptionList"
+        "403":
+          description: Forbidden
+
+  # ---- AUDIT LOGS ----
+  /admin/audit-logs:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List audit logs (admin)
+      parameters:
+        - name: entityType
+          in: query
+          schema:
+            type: string
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+        "403":
+          description: Forbidden
+
+  # ---- PATIENT TIMELINE ----
+  /admin/patient-timeline:
+    get:
+      operationId: getPatientTimeline
+      tags: [admin]
+      summary: Aggregated timeline for a patient (admin/doctor)
+      parameters:
+        - name: phone
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Patient timeline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientTimeline"
+        "403":
+          description: Forbidden
+
+  # ---- DATA MIGRATION CENTER ----
+  /admin/migrations:
+    get:
+      operationId: listMigrations
+      tags: [migrations]
+      summary: List migration batches (admin)
+      responses:
+        "200":
+          description: Migration batches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MigrationBatch"
+        "403":
+          description: Forbidden
+    post:
+      operationId: importMigration
+      tags: [migrations]
+      summary: Import parsed rows for an entity (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MigrationImportInput"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+        "403":
+          description: Forbidden
+
+  /admin/migrations/{id}/rollback:
+    post:
+      operationId: rollbackMigration
+      tags: [migrations]
+      summary: Roll back a migration batch (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rollback result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MigrationBatch"
+        "403":
+          description: Forbidden
 
   # ---- ADMIN STATS ----
   /admin/stats:
@@ -3580,8 +3894,14 @@ components:
           type: ["string", "null"]
         linkUrl:
           type: ["string", "null"]
+        description:
+          type: ["string", "null"]
         position:
           type: ["string", "null"]
+        size:
+          type: ["string", "null"]
+        displayOrder:
+          type: ["integer", "null"]
         isActive:
           type: boolean
         createdAt:
@@ -3597,10 +3917,265 @@ components:
           type: string
         linkUrl:
           type: string
+        description:
+          type: string
         position:
+          type: string
+        size:
+          type: string
+        displayOrder:
+          type: integer
+        isActive:
+          type: boolean
+
+    Advertisement:
+      type: object
+      required: [id, title, imageUrl, location, isActive]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        imageUrl:
+          type: string
+        linkUrl:
+          type: ["string", "null"]
+        location:
+          type: string
+        priority:
+          type: integer
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    AdvertisementInput:
+      type: object
+      required: [title, imageUrl]
+      properties:
+        title:
+          type: string
+        imageUrl:
+          type: string
+        linkUrl:
+          type: string
+        location:
+          type: string
+        priority:
+          type: integer
+        startDate:
+          type: string
+        endDate:
           type: string
         isActive:
           type: boolean
+
+    AdminSettings:
+      type: object
+      required: [prescriptionQrEnabled, smtpEnabled, smsEnabled, smtpConfigured, smsConfigured]
+      properties:
+        prescriptionQrEnabled:
+          type: boolean
+        smtpHost:
+          type: ["string", "null"]
+        smtpPort:
+          type: ["integer", "null"]
+        smtpUser:
+          type: ["string", "null"]
+        smtpFromEmail:
+          type: ["string", "null"]
+        smtpFromName:
+          type: ["string", "null"]
+        smtpEnabled:
+          type: boolean
+        smsProvider:
+          type: ["string", "null"]
+        smsSenderId:
+          type: ["string", "null"]
+        smsEnabled:
+          type: boolean
+        smtpConfigured:
+          type: boolean
+        smsConfigured:
+          type: boolean
+
+    AdminSettingsInput:
+      type: object
+      properties:
+        prescriptionQrEnabled:
+          type: boolean
+        smtpHost:
+          type: string
+        smtpPort:
+          type: integer
+        smtpUser:
+          type: string
+        smtpPassword:
+          type: string
+        smtpFromEmail:
+          type: string
+        smtpFromName:
+          type: string
+        smtpEnabled:
+          type: boolean
+        smsProvider:
+          type: string
+        smsApiKey:
+          type: string
+        smsSenderId:
+          type: string
+        smsEnabled:
+          type: boolean
+
+    AuditLog:
+      type: object
+      required: [id, action, entityType, createdAt]
+      properties:
+        id:
+          type: integer
+        actorUserId:
+          type: ["integer", "null"]
+        actorRole:
+          type: ["string", "null"]
+        actorName:
+          type: ["string", "null"]
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: ["integer", "null"]
+        details:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AdminPrescriptionList:
+      type: object
+      required: [prescriptions, total]
+      properties:
+        total:
+          type: integer
+        prescriptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Prescription"
+
+    TimelineEvent:
+      type: object
+      required: [id, type, date]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        date:
+          type: string
+        title:
+          type: ["string", "null"]
+        doctorName:
+          type: ["string", "null"]
+        summary:
+          type: ["string", "null"]
+        bp:
+          type: ["string", "null"]
+        pulse:
+          type: ["string", "null"]
+        temp:
+          type: ["string", "null"]
+        weight:
+          type: ["string", "null"]
+        height:
+          type: ["string", "null"]
+        diagnosis:
+          type: ["string", "null"]
+        labReportUrl:
+          type: ["string", "null"]
+        prescriptionUploadUrl:
+          type: ["string", "null"]
+        referenceNo:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    PatientTimeline:
+      type: object
+      required: [patientPhone, events]
+      properties:
+        patientPhone:
+          type: string
+        patientName:
+          type: ["string", "null"]
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineEvent"
+
+    MigrationBatch:
+      type: object
+      required: [id, entityType, status, totalRows, importedRows, skippedRows, createdAt]
+      properties:
+        id:
+          type: integer
+        entityType:
+          type: string
+        fileName:
+          type: ["string", "null"]
+        format:
+          type: ["string", "null"]
+        totalRows:
+          type: integer
+        importedRows:
+          type: integer
+        skippedRows:
+          type: integer
+        status:
+          type: string
+        createdAt:
+          type: string
+
+    MigrationImportInput:
+      type: object
+      required: [entityType, rows]
+      properties:
+        entityType:
+          type: string
+        fileName:
+          type: string
+        format:
+          type: string
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+    ImportResult:
+      type: object
+      required: [batchId, totalRows, importedRows, skippedRows]
+      properties:
+        batchId:
+          type: integer
+        totalRows:
+          type: integer
+        importedRows:
+          type: integer
+        skippedRows:
+          type: integer
+        duplicates:
+          type: array
+          items:
+            type: string
+        errors:
+          type: array
+          items:
+            type: string
+
+    # ADMIN STATS
 
     # ADMIN STATS
     AdminStats:

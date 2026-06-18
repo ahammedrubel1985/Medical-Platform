@@ -48,6 +48,9 @@ const T = {
     reviews: "Reviews", emailLogs: "Email Logs", smsLogs: "SMS Logs",
     departments: "Departments", specialties: "Specialties",
     locations: "Locations", banners: "Banners",
+    adminHub: "Admin Hub", advertisements: "Advertisements",
+    prescriptionRepo: "Prescriptions", auditLogs: "Audit Logs",
+    dataMigration: "Data Migration", patientTimeline: "Patient Timeline",
     allRightsReserved: "All rights reserved.",
     // Login page
     signIn: "Sign In", signInDesc: "Enter your credentials to access your dashboard",
@@ -147,6 +150,9 @@ const T = {
     reviews: "রিভিউ", emailLogs: "ইমেইল লগ", smsLogs: "এসএমএস লগ",
     departments: "বিভাগ", specialties: "বিশেষত্ব",
     locations: "অবস্থান", banners: "ব্যানার",
+    adminHub: "অ্যাডমিন হাব", advertisements: "বিজ্ঞাপন",
+    prescriptionRepo: "প্রেসক্রিপশন", auditLogs: "অডিট লগ",
+    dataMigration: "ডেটা মাইগ্রেশন", patientTimeline: "রোগীর টাইমলাইন",
     allRightsReserved: "সর্বস্বত্ব সংরক্ষিত।",
     // Login page
     signIn: "সাইন ইন", signInDesc: "আপনার ড্যাশবোর্ডে প্রবেশ করতে তথ্য দিন",

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useListDepartments, useListDoctors, useListCountries, useDetectLocation } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
+import { BannerSlot, AdSlot } from "@/components/PromoSlots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -120,6 +121,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      <BannerSlot position="homepage_top" className="pt-8" />
+      <AdSlot location="homepage_hero" className="pt-4" />
+
       {/* Online Doctors Now */}
       {onlineDoctors && onlineDoctors.doctors.length > 0 && (
         <section className="py-12 bg-green-50/50">
@@ -176,6 +180,9 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <BannerSlot position="homepage_middle" className="pb-4" />
+      <AdSlot location="homepage_middle" className="pb-4" />
 
       {/* Featured Doctors */}
       {featuredData && featuredData.doctors.length > 0 && (
@@ -259,6 +266,9 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <BannerSlot position="homepage_bottom" className="pb-8" />
+      <AdSlot location="homepage_bottom" className="pb-8" />
 
       {/* Doctor Registration CTA */}
       <section className="py-16 bg-primary text-primary-foreground">

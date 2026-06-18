@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, usersTable, passwordResetTokensTable } from "@workspace/db";
 import crypto from "crypto";
-import { saveEmailLog } from "./email-settings";
+import { sendEmail } from "../lib/messaging";
 
 const router: IRouter = Router();
 
@@ -79,7 +79,7 @@ router.post("/auth/forgot-password", async (req, res): Promise<void> => {
   const resetLink = `${APP_URL}/reset-password?token=${token}`;
   const subject = "QRX Password Reset";
   const body = `Hello ${user.name},\n\nWe received a request to reset your QRX password. Click the link below to set a new password. This link expires in 1 hour.\n\n${resetLink}\n\nIf you did not request this, you can safely ignore this email.\n\n— QRX`;
-  await saveEmailLog(user.email, subject, body, "pending");
+  await sendEmail(user.email, subject, body);
 
   res.json(generic);
 });

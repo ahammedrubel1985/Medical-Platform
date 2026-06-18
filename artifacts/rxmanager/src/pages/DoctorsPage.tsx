@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { useListDoctors, useListDepartments, useListLocations, useListCountries, useListCities } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
+import { BannerSlot } from "@/components/PromoSlots";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -67,6 +68,7 @@ export default function DoctorsPage() {
 
   return (
     <PublicLayout>
+      <BannerSlot position="doctors_listing" className="pt-8" />
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Find a Doctor</h1>

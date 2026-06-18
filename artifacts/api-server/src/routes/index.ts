@@ -24,6 +24,10 @@ import rxTemplatesRouter from "./rx-templates";
 import rxSettingsRouter from "./rx-settings";
 import appSettingsRouter from "./app-settings";
 import storageRouter from "./storage";
+import advertisementsRouter from "./advertisements";
+import adminSettingsRouter from "./admin-settings";
+import auditLogsRouter from "./audit-logs";
+import migrationsRouter from "./migrations";
 
 const router: IRouter = Router();
 
@@ -52,5 +56,9 @@ router.use(rxTemplatesRouter);
 router.use(rxSettingsRouter);
 router.use(appSettingsRouter);
 router.use(storageRouter);
+router.use(advertisementsRouter);
+router.use(adminSettingsRouter);
+router.use(auditLogsRouter);
+router.use(migrationsRouter);
 
 export default router;

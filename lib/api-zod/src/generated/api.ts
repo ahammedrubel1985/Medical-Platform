@@ -1881,12 +1881,20 @@ export const UpdateSubscriptionResponse = zod.object({
 /**
  * @summary List active banners (public)
  */
+export const ListBannersQueryParams = zod.object({
+  "position": zod.coerce.string().optional(),
+  "all": zod.coerce.string().optional().describe('Admin only — include inactive banners')
+})
+
 export const ListBannersResponseItem = zod.object({
   "id": zod.number(),
   "title": zod.string(),
   "imageUrl": zod.string().nullish(),
   "linkUrl": zod.string().nullish(),
+  "description": zod.string().nullish(),
   "position": zod.string().nullish(),
+  "size": zod.string().nullish(),
+  "displayOrder": zod.number().nullish(),
   "isActive": zod.boolean(),
   "createdAt": zod.string().optional()
 })
@@ -1900,7 +1908,10 @@ export const CreateBannerBody = zod.object({
   "title": zod.string(),
   "imageUrl": zod.string().optional(),
   "linkUrl": zod.string().optional(),
+  "description": zod.string().optional(),
   "position": zod.string().optional(),
+  "size": zod.string().optional(),
+  "displayOrder": zod.number().optional(),
   "isActive": zod.boolean().optional()
 })
 
@@ -1916,7 +1927,10 @@ export const UpdateBannerBody = zod.object({
   "title": zod.string(),
   "imageUrl": zod.string().optional(),
   "linkUrl": zod.string().optional(),
+  "description": zod.string().optional(),
   "position": zod.string().optional(),
+  "size": zod.string().optional(),
+  "displayOrder": zod.number().optional(),
   "isActive": zod.boolean().optional()
 })
 
@@ -1925,7 +1939,10 @@ export const UpdateBannerResponse = zod.object({
   "title": zod.string(),
   "imageUrl": zod.string().nullish(),
   "linkUrl": zod.string().nullish(),
+  "description": zod.string().nullish(),
   "position": zod.string().nullish(),
+  "size": zod.string().nullish(),
+  "displayOrder": zod.number().nullish(),
   "isActive": zod.boolean(),
   "createdAt": zod.string().optional()
 })
@@ -1936,6 +1953,320 @@ export const UpdateBannerResponse = zod.object({
  */
 export const DeleteBannerParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List active advertisements (public)
+ */
+export const ListAdvertisementsQueryParams = zod.object({
+  "location": zod.coerce.string().optional()
+})
+
+export const ListAdvertisementsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "imageUrl": zod.string(),
+  "linkUrl": zod.string().nullish(),
+  "location": zod.string(),
+  "priority": zod.number().optional(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
+})
+export const ListAdvertisementsResponse = zod.array(ListAdvertisementsResponseItem)
+
+
+/**
+ * @summary List all advertisements (admin)
+ */
+export const ListAdminAdvertisementsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "imageUrl": zod.string(),
+  "linkUrl": zod.string().nullish(),
+  "location": zod.string(),
+  "priority": zod.number().optional(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
+})
+export const ListAdminAdvertisementsResponse = zod.array(ListAdminAdvertisementsResponseItem)
+
+
+/**
+ * @summary Create advertisement (admin)
+ */
+export const CreateAdvertisementBody = zod.object({
+  "title": zod.string(),
+  "imageUrl": zod.string(),
+  "linkUrl": zod.string().optional(),
+  "location": zod.string().optional(),
+  "priority": zod.number().optional(),
+  "startDate": zod.string().optional(),
+  "endDate": zod.string().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update advertisement (admin)
+ */
+export const UpdateAdvertisementParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdvertisementBody = zod.object({
+  "title": zod.string(),
+  "imageUrl": zod.string(),
+  "linkUrl": zod.string().optional(),
+  "location": zod.string().optional(),
+  "priority": zod.number().optional(),
+  "startDate": zod.string().optional(),
+  "endDate": zod.string().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+export const UpdateAdvertisementResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "imageUrl": zod.string(),
+  "linkUrl": zod.string().nullish(),
+  "location": zod.string(),
+  "priority": zod.number().optional(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete advertisement (admin)
+ */
+export const DeleteAdvertisementParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get admin settings incl. SMTP/SMS config (secrets masked)
+ */
+export const GetAdminSettingsResponse = zod.object({
+  "prescriptionQrEnabled": zod.boolean(),
+  "smtpHost": zod.string().nullish(),
+  "smtpPort": zod.number().nullish(),
+  "smtpUser": zod.string().nullish(),
+  "smtpFromEmail": zod.string().nullish(),
+  "smtpFromName": zod.string().nullish(),
+  "smtpEnabled": zod.boolean(),
+  "smsProvider": zod.string().nullish(),
+  "smsSenderId": zod.string().nullish(),
+  "smsEnabled": zod.boolean(),
+  "smtpConfigured": zod.boolean(),
+  "smsConfigured": zod.boolean()
+})
+
+
+/**
+ * @summary Update admin settings incl. SMTP/SMS config
+ */
+export const UpdateAdminSettingsBody = zod.object({
+  "prescriptionQrEnabled": zod.boolean().optional(),
+  "smtpHost": zod.string().optional(),
+  "smtpPort": zod.number().optional(),
+  "smtpUser": zod.string().optional(),
+  "smtpPassword": zod.string().optional(),
+  "smtpFromEmail": zod.string().optional(),
+  "smtpFromName": zod.string().optional(),
+  "smtpEnabled": zod.boolean().optional(),
+  "smsProvider": zod.string().optional(),
+  "smsApiKey": zod.string().optional(),
+  "smsSenderId": zod.string().optional(),
+  "smsEnabled": zod.boolean().optional()
+})
+
+export const UpdateAdminSettingsResponse = zod.object({
+  "prescriptionQrEnabled": zod.boolean(),
+  "smtpHost": zod.string().nullish(),
+  "smtpPort": zod.number().nullish(),
+  "smtpUser": zod.string().nullish(),
+  "smtpFromEmail": zod.string().nullish(),
+  "smtpFromName": zod.string().nullish(),
+  "smtpEnabled": zod.boolean(),
+  "smsProvider": zod.string().nullish(),
+  "smsSenderId": zod.string().nullish(),
+  "smsEnabled": zod.boolean(),
+  "smtpConfigured": zod.boolean(),
+  "smsConfigured": zod.boolean()
+})
+
+
+/**
+ * @summary Search all prescriptions (admin repository)
+ */
+export const ListAdminPrescriptionsQueryParams = zod.object({
+  "doctorId": zod.coerce.number().optional(),
+  "departmentId": zod.coerce.number().optional(),
+  "patientName": zod.coerce.string().optional(),
+  "patientPhone": zod.coerce.string().optional(),
+  "referenceNo": zod.coerce.string().optional(),
+  "dateFrom": zod.coerce.string().optional(),
+  "dateTo": zod.coerce.string().optional(),
+  "page": zod.coerce.number().optional(),
+  "limit": zod.coerce.number().optional()
+})
+
+export const ListAdminPrescriptionsResponse = zod.object({
+  "total": zod.number(),
+  "prescriptions": zod.array(zod.object({
+  "id": zod.number(),
+  "referenceNo": zod.string().nullish(),
+  "status": zod.enum(['draft', 'final']).optional(),
+  "doctorId": zod.number(),
+  "doctorName": zod.string().nullish(),
+  "appointmentId": zod.number().nullish(),
+  "patientName": zod.string(),
+  "patientPhone": zod.string().nullish(),
+  "patientAge": zod.number().nullish(),
+  "patientGender": zod.string().nullish(),
+  "patientWeight": zod.string().nullish(),
+  "patientHeight": zod.string().nullish(),
+  "chiefComplaint": zod.string().nullish(),
+  "vitals": zod.string().nullish(),
+  "examination": zod.string().nullish(),
+  "diagnosis": zod.string().nullish(),
+  "investigations": zod.string().nullish(),
+  "advice": zod.string().nullish(),
+  "followUpDate": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "medicineId": zod.number().nullish(),
+  "medicineName": zod.string(),
+  "genericName": zod.string().nullish(),
+  "strength": zod.string().nullish(),
+  "dosageForm": zod.string().nullish(),
+  "dose": zod.string().nullish(),
+  "duration": zod.string().nullish(),
+  "mealTiming": zod.string().nullish(),
+  "instruction": zod.string().nullish()
+})).optional(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary List audit logs (admin)
+ */
+export const ListAuditLogsQueryParams = zod.object({
+  "entityType": zod.coerce.string().optional(),
+  "action": zod.coerce.string().optional(),
+  "page": zod.coerce.number().optional()
+})
+
+export const ListAuditLogsResponseItem = zod.object({
+  "id": zod.number(),
+  "actorUserId": zod.number().nullish(),
+  "actorRole": zod.string().nullish(),
+  "actorName": zod.string().nullish(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.number().nullish(),
+  "details": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListAuditLogsResponse = zod.array(ListAuditLogsResponseItem)
+
+
+/**
+ * @summary Aggregated timeline for a patient (admin/doctor)
+ */
+export const GetPatientTimelineQueryParams = zod.object({
+  "phone": zod.coerce.string()
+})
+
+export const GetPatientTimelineResponse = zod.object({
+  "patientPhone": zod.string(),
+  "patientName": zod.string().nullish(),
+  "events": zod.array(zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "date": zod.string(),
+  "title": zod.string().nullish(),
+  "doctorName": zod.string().nullish(),
+  "summary": zod.string().nullish(),
+  "bp": zod.string().nullish(),
+  "pulse": zod.string().nullish(),
+  "temp": zod.string().nullish(),
+  "weight": zod.string().nullish(),
+  "height": zod.string().nullish(),
+  "diagnosis": zod.string().nullish(),
+  "labReportUrl": zod.string().nullish(),
+  "prescriptionUploadUrl": zod.string().nullish(),
+  "referenceNo": zod.string().nullish(),
+  "notes": zod.string().nullish()
+}))
+})
+
+
+/**
+ * @summary List migration batches (admin)
+ */
+export const ListMigrationsResponseItem = zod.object({
+  "id": zod.number(),
+  "entityType": zod.string(),
+  "fileName": zod.string().nullish(),
+  "format": zod.string().nullish(),
+  "totalRows": zod.number(),
+  "importedRows": zod.number(),
+  "skippedRows": zod.number(),
+  "status": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListMigrationsResponse = zod.array(ListMigrationsResponseItem)
+
+
+/**
+ * @summary Import parsed rows for an entity (admin)
+ */
+export const ImportMigrationBody = zod.object({
+  "entityType": zod.string(),
+  "fileName": zod.string().optional(),
+  "format": zod.string().optional(),
+  "rows": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+export const ImportMigrationResponse = zod.object({
+  "batchId": zod.number(),
+  "totalRows": zod.number(),
+  "importedRows": zod.number(),
+  "skippedRows": zod.number(),
+  "duplicates": zod.array(zod.string()).optional(),
+  "errors": zod.array(zod.string()).optional()
+})
+
+
+/**
+ * @summary Roll back a migration batch (admin)
+ */
+export const RollbackMigrationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const RollbackMigrationResponse = zod.object({
+  "id": zod.number(),
+  "entityType": zod.string(),
+  "fileName": zod.string().nullish(),
+  "format": zod.string().nullish(),
+  "totalRows": zod.number(),
+  "importedRows": zod.number(),
+  "skippedRows": zod.number(),
+  "status": zod.string(),
+  "createdAt": zod.string()
 })
 
 

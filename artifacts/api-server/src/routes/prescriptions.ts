@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, prescriptionsTable, prescriptionItemsTable, doctorsTable, usersTable } from "@workspace/db";
+import { db, prescriptionsTable, prescriptionItemsTable, doctorsTable, usersTable, appointmentsTable } from "@workspace/db";
+import { getActor } from "../lib/admin";
 
 const router: IRouter = Router();
 
@@ -171,6 +172,85 @@ router.put("/prescriptions/:id", async (req, res): Promise<void> => {
 
   const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, presc.doctorId));
   res.json({ ...presc, doctorName: doc?.name ?? null, items: insertedItems, createdAt: presc.createdAt.toISOString() });
+});
+
+// ---- ADMIN PRESCRIPTION REPOSITORY (admin-only, searches across all doctors) ----
+router.get("/admin/prescriptions", async (req, res): Promise<void> => {
+  const actor = await getActor(req.headers.authorization);
+  if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
+  const { doctorId, departmentId, patientName, patientPhone, referenceNo, dateFrom, dateTo, page = "1", limit = "20" } =
+    req.query as Record<string, string>;
+  const pageNum = parseInt(page);
+  const limitNum = Math.min(parseInt(limit), 200);
+
+  const doctors = await db.select().from(doctorsTable);
+  const docById = new Map(doctors.map(d => [d.id, d]));
+
+  let all = await db.select().from(prescriptionsTable);
+  if (doctorId) all = all.filter(p => p.doctorId === parseInt(doctorId));
+  if (departmentId) all = all.filter(p => docById.get(p.doctorId)?.departmentId === parseInt(departmentId));
+  if (patientName) all = all.filter(p => (p.patientName || "").toLowerCase().includes(patientName.toLowerCase()));
+  if (patientPhone) all = all.filter(p => (p.patientPhone || "").includes(patientPhone));
+  if (referenceNo) all = all.filter(p => (p.referenceNo || "").toLowerCase().includes(referenceNo.toLowerCase()));
+  if (dateFrom) all = all.filter(p => p.createdAt.toISOString().slice(0, 10) >= dateFrom);
+  if (dateTo) all = all.filter(p => p.createdAt.toISOString().slice(0, 10) <= dateTo);
+  all.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+  const total = all.length;
+  const paged = all.slice((pageNum - 1) * limitNum, pageNum * limitNum);
+  const prescriptions = await Promise.all(paged.map(async (p) => {
+    const items = await db.select().from(prescriptionItemsTable).where(eq(prescriptionItemsTable.prescriptionId, p.id));
+    return { ...p, doctorName: docById.get(p.doctorId)?.name ?? null, items, createdAt: p.createdAt.toISOString() };
+  }));
+  res.json({ total, prescriptions });
+});
+
+// ---- PATIENT TIMELINE (admin sees all; doctor/assistant scoped to own patients) ----
+router.get("/admin/patient-timeline", async (req, res): Promise<void> => {
+  const actor = await getActor(req.headers.authorization);
+  if (!actor.userId) { res.status(401).json({ error: "Not authenticated" }); return; }
+  if (!["admin", "doctor", "assistant"].includes(actor.role ?? "")) { res.status(403).json({ error: "Forbidden" }); return; }
+  const phone = (req.query.phone as string | undefined)?.trim();
+  if (!phone) { res.status(400).json({ error: "phone required" }); return; }
+  const scopeDoctorId = actor.role === "admin" ? null : actor.doctorId;
+  if (actor.role !== "admin" && scopeDoctorId == null) { res.status(403).json({ error: "Forbidden" }); return; }
+
+  const doctors = await db.select().from(doctorsTable);
+  const docById = new Map(doctors.map(d => [d.id, d]));
+
+  let appts = (await db.select().from(appointmentsTable)).filter(a => a.patientPhone === phone);
+  let prescs = (await db.select().from(prescriptionsTable)).filter(p => p.patientPhone === phone);
+  if (scopeDoctorId !== null) {
+    appts = appts.filter(a => a.doctorId === scopeDoctorId);
+    prescs = prescs.filter(p => p.doctorId === scopeDoctorId);
+  }
+
+  let patientName: string | null = null;
+  const events = [
+    ...appts.map(a => {
+      patientName ??= a.patientName;
+      return {
+        id: a.id, type: "appointment", date: a.createdAt.toISOString(),
+        title: `Appointment — Serial #${a.serialNo}`, doctorName: docById.get(a.doctorId)?.name ?? null,
+        summary: a.complaint ?? null, bp: a.bp ?? null, pulse: a.pulse ?? null, temp: a.temp ?? null,
+        weight: a.weight ?? null, height: a.height ?? null, diagnosis: null,
+        labReportUrl: a.labReportUrl ?? null, prescriptionUploadUrl: a.prescriptionUploadUrl ?? null,
+        referenceNo: null, notes: a.notes ?? null,
+      };
+    }),
+    ...prescs.map(p => {
+      patientName ??= p.patientName;
+      return {
+        id: p.id, type: "prescription", date: p.createdAt.toISOString(),
+        title: p.referenceNo ?? "Prescription", doctorName: docById.get(p.doctorId)?.name ?? null,
+        summary: p.chiefComplaint ?? null, bp: null, pulse: null, temp: null,
+        weight: p.patientWeight ?? null, height: p.patientHeight ?? null, diagnosis: p.diagnosis ?? null,
+        labReportUrl: null, prescriptionUploadUrl: null, referenceNo: p.referenceNo ?? null, notes: p.notes ?? null,
+      };
+    }),
+  ];
+  events.sort((a, b) => b.date.localeCompare(a.date));
+  res.json({ patientPhone: phone, patientName, events });
 });
 
 export default router;

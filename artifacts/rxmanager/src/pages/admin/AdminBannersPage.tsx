@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useCreateBanner, useUpdateBanner, useDeleteBanner } from "@workspace/api-client-react";
+import {
+  useListBanners, useCreateBanner, useUpdateBanner, useDeleteBanner, getListBannersQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,40 +11,51 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Image, Plus, Pencil, Trash2, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery } from "@tanstack/react-query";
 
 interface Banner {
   id: number;
   title: string;
-  imageUrl: string;
+  imageUrl?: string | null;
   linkUrl?: string | null;
   description?: string | null;
+  position?: string | null;
+  size?: string | null;
   isActive: boolean;
   displayOrder?: number | null;
 }
 
-function useListBanners() {
-  return useQuery<Banner[]>({
-    queryKey: ["banners"],
-    queryFn: async () => {
-      const res = await fetch("/api/banners");
-      if (!res.ok) throw new Error("Failed to fetch banners");
-      return res.json();
-    },
-  });
-}
+const POSITIONS = [
+  { value: "homepage_top", label: "Homepage — Top" },
+  { value: "homepage_middle", label: "Homepage — Middle" },
+  { value: "homepage_bottom", label: "Homepage — Bottom" },
+  { value: "doctors_listing", label: "Doctors — Listing" },
+  { value: "doctor_detail", label: "Doctor — Detail" },
+];
+const SIZES = [
+  { value: "small", label: "Small" },
+  { value: "medium", label: "Medium" },
+  { value: "large", label: "Large" },
+];
 
-const emptyForm = { title: "", imageUrl: "", linkUrl: "", description: "", isActive: true, displayOrder: "" };
+const positionLabel = (v?: string | null) => POSITIONS.find(p => p.value === v)?.label ?? v ?? "—";
+
+const emptyForm = {
+  title: "", imageUrl: "", linkUrl: "", description: "",
+  position: "homepage_top", size: "medium", isActive: true, displayOrder: "",
+};
 
 export default function AdminBannersPage() {
   const { toast } = useToast();
-  const { data: banners, refetch } = useListBanners();
-  const createBanner = useCreateBanner();
-  const updateBanner = useUpdateBanner();
-  const deleteBanner = useDeleteBanner();
+  const queryClient = useQueryClient();
+  const { data: banners } = useListBanners({ all: "true" });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: getListBannersQueryKey({ all: "true" }) });
+  const createBanner = useCreateBanner({ mutation: { onSuccess: invalidate } });
+  const updateBanner = useUpdateBanner({ mutation: { onSuccess: invalidate } });
+  const deleteBanner = useDeleteBanner({ mutation: { onSuccess: invalidate } });
 
   const [dialog, setDialog] = useState(false);
   const [editBanner, setEditBanner] = useState<Banner | null>(null);
@@ -51,8 +65,9 @@ export default function AdminBannersPage() {
     if (banner) {
       setEditBanner(banner);
       setForm({
-        title: banner.title, imageUrl: banner.imageUrl,
+        title: banner.title, imageUrl: banner.imageUrl ?? "",
         linkUrl: banner.linkUrl ?? "", description: banner.description ?? "",
+        position: banner.position ?? "homepage_top", size: banner.size ?? "medium",
         isActive: banner.isActive, displayOrder: banner.displayOrder?.toString() ?? "",
       });
     } else {
@@ -67,6 +82,7 @@ export default function AdminBannersPage() {
     const payload = {
       title: form.title, imageUrl: form.imageUrl,
       linkUrl: form.linkUrl || undefined, description: form.description || undefined,
+      position: form.position, size: form.size,
       isActive: form.isActive, displayOrder: form.displayOrder ? Number(form.displayOrder) : undefined,
     };
     try {
@@ -77,14 +93,13 @@ export default function AdminBannersPage() {
         await createBanner.mutateAsync({ data: payload });
         toast({ title: "Banner created" });
       }
-      refetch();
       setDialog(false);
     } catch { toast({ title: "Failed to save banner", variant: "destructive" }); }
   };
 
   const handleDelete = async (id: number) => {
     if (!confirm("Delete this banner?")) return;
-    try { await deleteBanner.mutateAsync({ id }); toast({ title: "Deleted" }); refetch(); }
+    try { await deleteBanner.mutateAsync({ id }); toast({ title: "Deleted" }); }
     catch { toast({ title: "Failed to delete", variant: "destructive" }); }
   };
 
@@ -94,7 +109,7 @@ export default function AdminBannersPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Banners</h1>
-            <p className="text-muted-foreground text-sm mt-1">Manage homepage promotional banners</p>
+            <p className="text-muted-foreground text-sm mt-1">Manage promotional banners across the site</p>
           </div>
           <Button size="sm" onClick={() => handleOpen()}>
             <Plus className="mr-1.5 h-3.5 w-3.5" />Add Banner
@@ -104,14 +119,14 @@ export default function AdminBannersPage() {
         {!banners?.length ? (
           <Card><CardContent className="py-16 text-center">
             <Image className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-40" />
-            <p className="text-muted-foreground">No banners yet. Create one to display on the homepage.</p>
+            <p className="text-muted-foreground">No banners yet. Create one to display on the site.</p>
           </CardContent></Card>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {banners.map(banner => (
               <Card key={banner.id} className={!banner.isActive ? "opacity-60" : ""}>
                 <div className="aspect-[16/6] bg-muted rounded-t-lg overflow-hidden">
-                  <img src={banner.imageUrl} alt={banner.title} className="w-full h-full object-cover"
+                  <img src={banner.imageUrl ?? ""} alt={banner.title} className="w-full h-full object-cover"
                     onError={e => { (e.target as HTMLImageElement).src = "https://placehold.co/400x150?text=Banner"; }} />
                 </div>
                 <CardContent className="p-4">
@@ -120,6 +135,11 @@ export default function AdminBannersPage() {
                     <Badge variant={banner.isActive ? "default" : "secondary"} className="text-xs shrink-0 ml-2">
                       {banner.isActive ? "Active" : "Hidden"}
                     </Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    <Badge variant="outline" className="text-xs">{positionLabel(banner.position)}</Badge>
+                    {banner.size && <Badge variant="outline" className="text-xs capitalize">{banner.size}</Badge>}
+                    {banner.displayOrder != null && <Badge variant="outline" className="text-xs">Order {banner.displayOrder}</Badge>}
                   </div>
                   {banner.description && <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{banner.description}</p>}
                   {banner.linkUrl && (
@@ -148,6 +168,22 @@ export default function AdminBannersPage() {
             <div className="space-y-1.5"><Label>Image URL *</Label><Input required type="url" value={form.imageUrl} onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))} placeholder="https://..." /></div>
             <div className="space-y-1.5"><Label>Link URL</Label><Input type="url" value={form.linkUrl} onChange={e => setForm(f => ({ ...f, linkUrl: e.target.value }))} placeholder="https://..." /></div>
             <div className="space-y-1.5"><Label>Description</Label><Textarea rows={2} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Short description..." /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Position</Label>
+                <Select value={form.position} onValueChange={v => setForm(f => ({ ...f, position: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{POSITIONS.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Size</Label>
+                <Select value={form.size} onValueChange={v => setForm(f => ({ ...f, size: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{SIZES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5"><Label>Display Order</Label><Input type="number" value={form.displayOrder} onChange={e => setForm(f => ({ ...f, displayOrder: e.target.value }))} placeholder="1" /></div>
               <div className="flex items-center justify-between pt-6">

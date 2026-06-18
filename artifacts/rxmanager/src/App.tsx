@@ -47,6 +47,12 @@ import AdminCountriesPage from "@/pages/admin/AdminCountriesPage";
 import AdminBannersPage from "@/pages/admin/AdminBannersPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdminMedicinesPage from "@/pages/admin/AdminMedicinesPage";
+import AdminHubPage from "@/pages/admin/AdminHubPage";
+import AdminAdvertisementsPage from "@/pages/admin/AdminAdvertisementsPage";
+import AdminPrescriptionsPage from "@/pages/admin/AdminPrescriptionsPage";
+import AdminAuditLogsPage from "@/pages/admin/AdminAuditLogsPage";
+import AdminPatientTimelinePage from "@/pages/admin/AdminPatientTimelinePage";
+import AdminMigrationsPage from "@/pages/admin/AdminMigrationsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -98,6 +104,8 @@ function Router() {
       <Route path="/assistant/settings" component={AssistantSettingsPage} />
 
       {/* Admin Panel */}
+      <Route path="/admin" component={AdminHubPage} />
+      <Route path="/admin/hub" component={AdminHubPage} />
       <Route path="/admin/dashboard" component={AdminDashboardPage} />
       <Route path="/admin/doctors" component={AdminDoctorsPage} />
       <Route path="/admin/pending-doctors" component={AdminPendingDoctorsPage} />
@@ -111,6 +119,11 @@ function Router() {
       <Route path="/admin/specialties" component={AdminDepartmentsPage} />
       <Route path="/admin/locations" component={AdminCountriesPage} />
       <Route path="/admin/banners" component={AdminBannersPage} />
+      <Route path="/admin/advertisements" component={AdminAdvertisementsPage} />
+      <Route path="/admin/prescriptions" component={AdminPrescriptionsPage} />
+      <Route path="/admin/patient-timeline" component={AdminPatientTimelinePage} />
+      <Route path="/admin/migrations" component={AdminMigrationsPage} />
+      <Route path="/admin/audit-logs" component={AdminAuditLogsPage} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
 
       <Route component={NotFound} />
