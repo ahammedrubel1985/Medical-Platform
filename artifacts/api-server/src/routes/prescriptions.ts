@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, prescriptionsTable, prescriptionItemsTable, doctorsTable, usersTable, appointmentsTable } from "@workspace/db";
-import { getActor } from "../lib/admin";
+import { getActor, writeAudit } from "../lib/admin";
 
 const router: IRouter = Router();
 
@@ -88,6 +88,8 @@ router.post("/prescriptions", async (req, res): Promise<void> => {
   }
 
   const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, authDoctorId));
+  const actor = await getActor(req.headers.authorization);
+  await writeAudit(actor, "create", "prescription", finalPresc.id, `${patientName} (${resolvedStatus})`);
   res.status(201).json({ ...finalPresc, doctorName: doc?.name ?? null, items: insertedItems, createdAt: finalPresc.createdAt.toISOString() });
 });
 
@@ -171,6 +173,8 @@ router.put("/prescriptions/:id", async (req, res): Promise<void> => {
   }
 
   const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, presc.doctorId));
+  const actor = await getActor(req.headers.authorization);
+  await writeAudit(actor, "update", "prescription", id, `${presc.patientName} (${resolvedStatus})`);
   res.json({ ...presc, doctorName: doc?.name ?? null, items: insertedItems, createdAt: presc.createdAt.toISOString() });
 });
 
