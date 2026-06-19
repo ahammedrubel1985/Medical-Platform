@@ -51,6 +51,7 @@ const T = {
     adminHub: "Admin Hub", advertisements: "Advertisements",
     prescriptionRepo: "Prescriptions", auditLogs: "Audit Logs",
     dataMigration: "Data Migration", patientTimeline: "Patient Timeline",
+    dataImport: "Data Import",
     allRightsReserved: "All rights reserved.",
     // Login page
     signIn: "Sign In", signInDesc: "Enter your credentials to access your dashboard",
@@ -153,6 +154,7 @@ const T = {
     adminHub: "অ্যাডমিন হাব", advertisements: "বিজ্ঞাপন",
     prescriptionRepo: "প্রেসক্রিপশন", auditLogs: "অডিট লগ",
     dataMigration: "ডেটা মাইগ্রেশন", patientTimeline: "রোগীর টাইমলাইন",
+    dataImport: "ডেটা ইম্পোর্ট",
     allRightsReserved: "সর্বস্বত্ব সংরক্ষিত।",
     // Login page
     signIn: "সাইন ইন", signInDesc: "আপনার ড্যাশবোর্ডে প্রবেশ করতে তথ্য দিন",

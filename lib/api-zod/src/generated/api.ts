@@ -1187,7 +1187,8 @@ export const TrackAppointmentResponse = zod.object({
   "doctorName": zod.string(),
   "appointmentDate": zod.string(),
   "currentServingSerial": zod.number().nullish(),
-  "patientsAhead": zod.number().optional()
+  "patientsAhead": zod.number().optional(),
+  "waitingCount": zod.number().nullish()
 }))
 })
 
@@ -1895,6 +1896,9 @@ export const ListBannersResponseItem = zod.object({
   "position": zod.string().nullish(),
   "size": zod.string().nullish(),
   "displayOrder": zod.number().nullish(),
+  "priority": zod.number().nullish(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
   "isActive": zod.boolean(),
   "createdAt": zod.string().optional()
 })
@@ -1912,6 +1916,9 @@ export const CreateBannerBody = zod.object({
   "position": zod.string().optional(),
   "size": zod.string().optional(),
   "displayOrder": zod.number().optional(),
+  "priority": zod.number().optional(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
   "isActive": zod.boolean().optional()
 })
 
@@ -1931,6 +1938,9 @@ export const UpdateBannerBody = zod.object({
   "position": zod.string().optional(),
   "size": zod.string().optional(),
   "displayOrder": zod.number().optional(),
+  "priority": zod.number().optional(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
   "isActive": zod.boolean().optional()
 })
 
@@ -1943,6 +1953,9 @@ export const UpdateBannerResponse = zod.object({
   "position": zod.string().nullish(),
   "size": zod.string().nullish(),
   "displayOrder": zod.number().nullish(),
+  "priority": zod.number().nullish(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
   "isActive": zod.boolean(),
   "createdAt": zod.string().optional()
 })
@@ -2110,6 +2123,8 @@ export const UpdateAdminSettingsResponse = zod.object({
 export const ListAdminPrescriptionsQueryParams = zod.object({
   "doctorId": zod.coerce.number().optional(),
   "departmentId": zod.coerce.number().optional(),
+  "countryId": zod.coerce.number().optional(),
+  "locationId": zod.coerce.number().optional(),
   "patientName": zod.coerce.string().optional(),
   "patientPhone": zod.coerce.string().optional(),
   "referenceNo": zod.coerce.string().optional(),

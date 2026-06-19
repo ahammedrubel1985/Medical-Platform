@@ -1780,6 +1780,14 @@ paths:
           in: query
           schema:
             type: integer
+        - name: countryId
+          in: query
+          schema:
+            type: integer
+        - name: locationId
+          in: query
+          schema:
+            type: integer
         - name: patientName
           in: query
           schema:
@@ -3466,6 +3474,8 @@ components:
           type: ["integer", "null"]
         patientsAhead:
           type: integer
+        waitingCount:
+          type: ["integer", "null"]
 
     # QUEUE
     QueueEntry:
@@ -3902,6 +3912,12 @@ components:
           type: ["string", "null"]
         displayOrder:
           type: ["integer", "null"]
+        priority:
+          type: ["integer", "null"]
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
         isActive:
           type: boolean
         createdAt:
@@ -3925,6 +3941,12 @@ components:
           type: string
         displayOrder:
           type: integer
+        priority:
+          type: integer
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
         isActive:
           type: boolean
 

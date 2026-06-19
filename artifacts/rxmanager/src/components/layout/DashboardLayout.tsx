@@ -106,6 +106,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
     { name: t("messages"), href: "/doctor/chat", icon: MessageSquare },
     { name: t("patients"), href: "/doctor/patients", icon: Users },
     { name: t("assistants"), href: "/doctor/assistants", icon: UserCheck },
+    { name: t("dataImport"), href: "/doctor/import", icon: Database },
     { name: t("myProfile"), href: "/doctor/profile", icon: Settings },
   ];
 

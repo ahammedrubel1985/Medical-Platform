@@ -26,7 +26,19 @@ interface Banner {
   size?: string | null;
   isActive: boolean;
   displayOrder?: number | null;
+  priority?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
 }
+
+// Convert an ISO timestamp into the value a datetime-local input expects.
+const toLocalInput = (iso?: string | null) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16);
+};
 
 const POSITIONS = [
   { value: "homepage_top", label: "Homepage — Top" },
@@ -46,6 +58,7 @@ const positionLabel = (v?: string | null) => POSITIONS.find(p => p.value === v)?
 const emptyForm = {
   title: "", imageUrl: "", linkUrl: "", description: "",
   position: "homepage_top", size: "medium", isActive: true, displayOrder: "",
+  priority: "", startDate: "", endDate: "",
 };
 
 export default function AdminBannersPage() {
@@ -69,6 +82,8 @@ export default function AdminBannersPage() {
         linkUrl: banner.linkUrl ?? "", description: banner.description ?? "",
         position: banner.position ?? "homepage_top", size: banner.size ?? "medium",
         isActive: banner.isActive, displayOrder: banner.displayOrder?.toString() ?? "",
+        priority: banner.priority?.toString() ?? "",
+        startDate: toLocalInput(banner.startDate), endDate: toLocalInput(banner.endDate),
       });
     } else {
       setEditBanner(null);
@@ -84,6 +99,9 @@ export default function AdminBannersPage() {
       linkUrl: form.linkUrl || undefined, description: form.description || undefined,
       position: form.position, size: form.size,
       isActive: form.isActive, displayOrder: form.displayOrder ? Number(form.displayOrder) : undefined,
+      priority: form.priority ? Number(form.priority) : undefined,
+      startDate: form.startDate ? new Date(form.startDate).toISOString() : null,
+      endDate: form.endDate ? new Date(form.endDate).toISOString() : null,
     };
     try {
       if (editBanner) {
@@ -140,6 +158,12 @@ export default function AdminBannersPage() {
                     <Badge variant="outline" className="text-xs">{positionLabel(banner.position)}</Badge>
                     {banner.size && <Badge variant="outline" className="text-xs capitalize">{banner.size}</Badge>}
                     {banner.displayOrder != null && <Badge variant="outline" className="text-xs">Order {banner.displayOrder}</Badge>}
+                    {banner.priority ? <Badge variant="outline" className="text-xs">Priority {banner.priority}</Badge> : null}
+                    {(banner.startDate || banner.endDate) && (
+                      <Badge variant="outline" className="text-xs">
+                        {banner.startDate ? new Date(banner.startDate).toLocaleDateString() : "…"} – {banner.endDate ? new Date(banner.endDate).toLocaleDateString() : "…"}
+                      </Badge>
+                    )}
                   </div>
                   {banner.description && <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{banner.description}</p>}
                   {banner.linkUrl && (
@@ -186,10 +210,15 @@ export default function AdminBannersPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5"><Label>Display Order</Label><Input type="number" value={form.displayOrder} onChange={e => setForm(f => ({ ...f, displayOrder: e.target.value }))} placeholder="1" /></div>
-              <div className="flex items-center justify-between pt-6">
-                <Label htmlFor="bannerActive">Active</Label>
-                <Switch id="bannerActive" checked={form.isActive} onCheckedChange={v => setForm(f => ({ ...f, isActive: v }))} />
-              </div>
+              <div className="space-y-1.5"><Label>Priority</Label><Input type="number" value={form.priority} onChange={e => setForm(f => ({ ...f, priority: e.target.value }))} placeholder="0" /></div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5"><Label>Start date</Label><Input type="datetime-local" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} /></div>
+              <div className="space-y-1.5"><Label>End date</Label><Input type="datetime-local" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} /></div>
+            </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="bannerActive">Active</Label>
+              <Switch id="bannerActive" checked={form.isActive} onCheckedChange={v => setForm(f => ({ ...f, isActive: v }))} />
             </div>
             <Button type="submit" className="w-full" disabled={createBanner.isPending || updateBanner.isPending}>
               {editBanner ? "Update Banner" : "Create Banner"}

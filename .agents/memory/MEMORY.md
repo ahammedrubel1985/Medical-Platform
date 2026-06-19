@@ -8,3 +8,5 @@
 - [Medicine database & search](medicine-search.md) — idempotent seed (re-seed wipes admin edits) + pg_trgm GIN indexes; ranked ILIKE search; admin-gated CRUD
 - [Password reset & account flows](password-reset-flow.md) — single-use token table, anti-enumeration forgot, role-based reset endpoints; forgeable-token auth caveat (a real fix is its own task, not feature work)
 - [Object storage uploads](object-storage-uploads.md) — presigned flow, /objects/ path + storageUrl() serving helper, required server-side 5MB/type/membership validation
+- [Data import scoping](data-import-scoping.md) — migrations import is doctor/assistant-scoped server-side; bulk exports must paginate (page limit capped at 200), not single-shot
+- [Print without header](print-without-header.md) — toggle header off then print via rAF+afterprint, never a fixed setTimeout (race-prone)

@@ -25,6 +25,7 @@ import DoctorQueuePage from "@/pages/doctor/DoctorQueuePage";
 import NewPrescriptionPage from "@/pages/doctor/NewPrescriptionPage";
 import DoctorPatientsPage from "@/pages/doctor/DoctorPatientsPage";
 import DoctorProfilePage from "@/pages/doctor/DoctorProfilePage";
+import DoctorImportPage from "@/pages/doctor/DoctorImportPage";
 import DoctorNoticesPage from "@/pages/doctor/DoctorNoticesPage";
 import DoctorAvailabilityPage from "@/pages/doctor/DoctorAvailabilityPage";
 import DoctorFriendsPage from "@/pages/doctor/DoctorFriendsPage";
@@ -97,6 +98,7 @@ function Router() {
       <Route path="/doctor/patients" component={DoctorPatientsPage} />
       <Route path="/doctor/assistants" component={DoctorAssistantsPage} />
       <Route path="/doctor/profile" component={DoctorProfilePage} />
+      <Route path="/doctor/import" component={DoctorImportPage} />
 
       {/* Assistant Portal */}
       <Route path="/assistant/dashboard" component={AssistantDashboardPage} />

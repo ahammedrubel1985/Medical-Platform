@@ -1,0 +1,121 @@
+QRX CORRECTION ONLY
+
+Do not rebuild anything.
+
+Do not modify working features.
+
+Do not redesign pages that already work.
+
+Only fix the following issues.
+
+1. Medicine autocomplete is not working on New Prescription page.
+
+* When typing 2–3 letters, show realtime medicine suggestions.
+* Search by brand name, generic name, strength and dosage form.
+* If medicine database is empty, seed sample medicine data.
+* Test autocomplete before marking complete.
+
+2. Prescription output format must match the uploaded reference prescription PDF.
+
+* Use the reference layout for print/PDF.
+* Add QR verification code.
+* Add footer: Powered by QRX.COM.BD
+* Add "Without Header Print" option.
+* Save full prescription with header/footer.
+
+3. Add Edit Previous Prescription.
+
+* Doctor can open, edit and reprint old prescriptions.
+
+4. Add Data Import option inside Doctor Admin Panel.
+
+* CSV/Excel import.
+* Patients.
+* Medicines.
+* Appointments.
+* Preview before import.
+* Duplicate detection.
+
+5. Master Admin prescription repository.
+
+* Filter by:
+
+  * Country
+  * Division
+  * Department
+  * Doctor
+  * Patient Phone
+  * Date Range
+* Add PDF export.
+* Add bulk PDF export.
+
+6. Track Queue page.
+
+* Mobile search must show realtime queue information.
+* Show:
+
+  * Doctor Name
+  * Patient Serial
+  * Current Serving Serial
+  * Waiting Count
+  * Queue Status
+* Add View Details button.
+* Auto refresh queue information.
+
+7. Doctor profile.
+
+* Add Upload / Change Profile Picture.
+* Doctor detail page photo must be passport-size.
+* Fix mobile responsive unavailable/vacation notice.
+
+8. Vacation system.
+
+* Disable appointment booking during vacation dates.
+
+9. Doctor chat.
+
+* Add image/file upload support.
+* Max file size: 5 MB.
+
+10. Password reset.
+
+* Add forgot password/change password for:
+
+  * Master Admin
+  * Doctor
+  * Assistant
+
+11. Subscription rule correction.
+
+* 1–5 years = Free
+* More than 5–10 years = 500 BDT
+* More than 10 years = 1000 BDT
+
+12. Banner system.
+
+* Add display position.
+* Add banner size.
+* Add start/end date.
+* Add priority.
+* Add homepage advertisement blocks.
+
+13. Language issue.
+
+* English mode:
+
+  * Patient Name
+  * Load Patient
+* Bangla mode:
+
+  * রোগীর নাম
+  * রোগী লোড করুন
+
+Only fix these items.
+
+Do not touch any other working QRX modules.
+
+After completion provide:
+
+* Changed files
+* Test result
+* Remaining issues

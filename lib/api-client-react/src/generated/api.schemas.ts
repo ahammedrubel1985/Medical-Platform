@@ -503,6 +503,8 @@ export interface AppointmentTrackItem {
   /** @nullable */
   currentServingSerial?: number | null;
   patientsAhead?: number;
+  /** @nullable */
+  waitingCount?: number | null;
 }
 
 export interface AppointmentTrackResponse {
@@ -839,6 +841,12 @@ export interface Banner {
   size?: string | null;
   /** @nullable */
   displayOrder?: number | null;
+  /** @nullable */
+  priority?: number | null;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  endDate?: string | null;
   isActive: boolean;
   createdAt?: string;
 }
@@ -851,6 +859,11 @@ export interface BannerInput {
   position?: string;
   size?: string;
   displayOrder?: number;
+  priority?: number;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  endDate?: string | null;
   isActive?: boolean;
 }
 
@@ -1379,6 +1392,8 @@ location?: string;
 export type ListAdminPrescriptionsParams = {
 doctorId?: number;
 departmentId?: number;
+countryId?: number;
+locationId?: number;
 patientName?: string;
 patientPhone?: string;
 referenceNo?: string;

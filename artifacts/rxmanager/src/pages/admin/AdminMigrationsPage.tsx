@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 const ENTITY_TYPES = [
   { value: "medicines", label: "Medicines", hint: "Columns: name, genericName, strength, dosageForm, manufacturer, price" },
   { value: "appointments", label: "Appointments", hint: "Columns: patientName, patientPhone, doctorId, appointmentDate, status" },
+  { value: "patients", label: "Patients", hint: "Columns: patientName, patientPhone, doctorId, patientAge, patientGender (dedup by phone+doctor)" },
 ];
 
 function statusVariant(status: string): "default" | "secondary" | "destructive" {

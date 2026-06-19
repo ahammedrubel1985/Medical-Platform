@@ -182,7 +182,7 @@ router.put("/prescriptions/:id", async (req, res): Promise<void> => {
 router.get("/admin/prescriptions", async (req, res): Promise<void> => {
   const actor = await getActor(req.headers.authorization);
   if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
-  const { doctorId, departmentId, patientName, patientPhone, referenceNo, dateFrom, dateTo, page = "1", limit = "20" } =
+  const { doctorId, departmentId, countryId, locationId, patientName, patientPhone, referenceNo, dateFrom, dateTo, page = "1", limit = "20" } =
     req.query as Record<string, string>;
   const pageNum = parseInt(page);
   const limitNum = Math.min(parseInt(limit), 200);
@@ -193,6 +193,8 @@ router.get("/admin/prescriptions", async (req, res): Promise<void> => {
   let all = await db.select().from(prescriptionsTable);
   if (doctorId) all = all.filter(p => p.doctorId === parseInt(doctorId));
   if (departmentId) all = all.filter(p => docById.get(p.doctorId)?.departmentId === parseInt(departmentId));
+  if (countryId) all = all.filter(p => docById.get(p.doctorId)?.countryId === parseInt(countryId));
+  if (locationId) all = all.filter(p => docById.get(p.doctorId)?.locationId === parseInt(locationId));
   if (patientName) all = all.filter(p => (p.patientName || "").toLowerCase().includes(patientName.toLowerCase()));
   if (patientPhone) all = all.filter(p => (p.patientPhone || "").includes(patientPhone));
   if (referenceNo) all = all.filter(p => (p.referenceNo || "").toLowerCase().includes(referenceNo.toLowerCase()));

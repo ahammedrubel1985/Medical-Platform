@@ -225,15 +225,15 @@ export default function DoctorDetailPage() {
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <Button size="lg" onClick={() => setShowForm(true)} disabled={isOnVacation}
+                  <div className="flex flex-col items-stretch sm:items-end gap-1.5 w-full sm:w-auto shrink-0">
+                    <Button size="lg" className="w-full sm:w-auto" onClick={() => setShowForm(true)} disabled={isOnVacation}
                       title={isOnVacation ? "Doctor is currently on vacation" : undefined}>
                       <Calendar className="mr-2 h-4 w-4" />
                       {isOnVacation ? "Unavailable" : "Book Appointment"}
                     </Button>
                     {isOnVacation && (
-                      <div className="text-xs text-right space-y-0.5">
-                        <p className="text-orange-600 flex items-center justify-end gap-1">
+                      <div className="text-xs text-center sm:text-right space-y-0.5">
+                        <p className="text-orange-600 flex items-center justify-center sm:justify-end gap-1">
                           <UmbrellaOff className="h-3 w-3" />
                           {blockingVacation?.fromDate && blockingVacation?.toDate
                             ? `Unavailable ${blockingVacation.fromDate} – ${blockingVacation.toDate}`

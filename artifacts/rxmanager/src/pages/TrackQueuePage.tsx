@@ -2,39 +2,54 @@ import { useState } from "react";
 import { useTrackAppointment } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Phone, Clock, MapPin, Activity } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Phone, Clock, MapPin, Activity, Users, RefreshCw } from "lucide-react";
+
+type TrackItem = {
+  id: number;
+  serialNo: number;
+  status: string;
+  doctorName: string;
+  appointmentDate: string;
+  currentServingSerial?: number | null;
+  patientsAhead?: number;
+  waitingCount?: number | null;
+};
 
 export default function TrackQueuePage() {
-  const { toast } = useToast();
   const [phone, setPhone] = useState("");
-  const [searched, setSearched] = useState(false);
+  const [appliedPhone, setAppliedPhone] = useState("");
+  const [detail, setDetail] = useState<TrackItem | null>(null);
 
-  const { data, isLoading, refetch } = useTrackAppointment({ phone }, {
-    query: { queryKey: ["track", phone], enabled: false }
-  });
+  const { data, isLoading, isFetching, refetch } = useTrackAppointment(
+    { phone: appliedPhone },
+    {
+      query: {
+        queryKey: ["track", appliedPhone],
+        enabled: !!appliedPhone,
+        // Live queue updates: poll while the tracker is open.
+        refetchInterval: appliedPhone ? 10000 : false,
+      },
+    },
+  );
 
-  const handleSearch = async (e: React.FormEvent) => {
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!phone.trim()) return;
-    setSearched(true);
-    try {
-      await refetch();
-    } catch {
-      toast({ title: "Error", description: "Could not find appointments for this number.", variant: "destructive" });
-    }
+    setAppliedPhone(phone.trim());
   };
 
   const statusColor: Record<string, string> = {
     pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
     confirmed: "bg-blue-100 text-blue-800 border-blue-200",
+    serving: "bg-purple-100 text-purple-800 border-purple-200",
     completed: "bg-green-100 text-green-800 border-green-200",
     cancelled: "bg-red-100 text-red-800 border-red-200",
   };
+  const fmtStatus = (s: string) => (s || "pending").charAt(0).toUpperCase() + (s || "pending").slice(1);
 
   return (
     <PublicLayout>
@@ -69,9 +84,11 @@ export default function TrackQueuePage() {
           </CardContent>
         </Card>
 
-        {searched && !isLoading && (
+        {appliedPhone && (
           <>
-            {!data || data.appointments.length === 0 ? (
+            {isLoading ? (
+              <Card><CardContent className="p-8 text-center text-muted-foreground">Loading…</CardContent></Card>
+            ) : !data || data.appointments.length === 0 ? (
               <Card>
                 <CardContent className="p-8 text-center text-muted-foreground">
                   <p className="text-lg font-medium">No appointments found</p>
@@ -80,8 +97,14 @@ export default function TrackQueuePage() {
               </Card>
             ) : (
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">{data.appointments.length} appointment(s) found</p>
-                {data.appointments.map((appt, idx) => (
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                  <span>{data.appointments.length} appointment(s) found</span>
+                  <span className="flex items-center gap-1.5">
+                    <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
+                    <button type="button" onClick={() => refetch()} className="hover:text-foreground">Live · refresh</button>
+                  </span>
+                </div>
+                {(data.appointments as TrackItem[]).map((appt, idx) => (
                   <Card key={idx} className="overflow-hidden">
                     <div className="h-1 bg-primary" />
                     <CardContent className="p-5">
@@ -107,16 +130,25 @@ export default function TrackQueuePage() {
                             <span>Patients ahead: {appt.patientsAhead}</span>
                           </div>
                         )}
+                        {appt.waitingCount != null && (
+                          <div className="flex items-center gap-2">
+                            <Users className="h-3.5 w-3.5 shrink-0" />
+                            <span>Total waiting: {appt.waitingCount}</span>
+                          </div>
+                        )}
                       </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className={`text-xs font-medium px-2 py-1 rounded-full border ${statusColor[appt.status || "pending"]}`}>
-                          {(appt.status || "pending").charAt(0).toUpperCase() + (appt.status || "pending").slice(1)}
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <span className={`text-xs font-medium px-2 py-1 rounded-full border ${statusColor[appt.status || "pending"] ?? statusColor.pending}`}>
+                          {fmtStatus(appt.status)}
                         </span>
                         {appt.currentServingSerial != null && (
                           <span className="text-sm text-muted-foreground">
                             Now serving: <strong>#{appt.currentServingSerial}</strong>
                           </span>
                         )}
+                      </div>
+                      <div className="mt-3">
+                        <Button variant="outline" size="sm" className="w-full" onClick={() => setDetail(appt)}>View Details</Button>
                       </div>
                     </CardContent>
                   </Card>
@@ -126,6 +158,25 @@ export default function TrackQueuePage() {
           </>
         )}
       </div>
+
+      <Dialog open={!!detail} onOpenChange={o => !o && setDetail(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>Queue Details</DialogTitle></DialogHeader>
+          {detail && (
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Doctor</span><span className="font-medium">{detail.doctorName}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Your serial</span><span className="font-medium">#{detail.serialNo}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Now serving</span><span className="font-medium">{detail.currentServingSerial != null ? `#${detail.currentServingSerial}` : "—"}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Patients ahead</span><span className="font-medium">{detail.patientsAhead ?? "—"}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Total waiting</span><span className="font-medium">{detail.waitingCount ?? "—"}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Date</span><span className="font-medium">{detail.appointmentDate}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Status</span>
+                <span className={`text-xs font-medium px-2 py-1 rounded-full border ${statusColor[detail.status || "pending"] ?? statusColor.pending}`}>{fmtStatus(detail.status)}</span>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </PublicLayout>
   );
 }

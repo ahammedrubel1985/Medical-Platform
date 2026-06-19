@@ -4,11 +4,18 @@ import {
   db, migrationBatchesTable, migrationRecordsTable,
   medicinesTable, appointmentsTable,
 } from "@workspace/db";
-import { getActor, writeAudit } from "../lib/admin";
+import { getActor, writeAudit, type Actor } from "../lib/admin";
 
 const router: IRouter = Router();
 
-const SUPPORTED = ["medicines", "appointments"];
+const SUPPORTED = ["medicines", "appointments", "patients"];
+
+// Importers must be admin (full access) or a doctor/assistant (scoped to own doctorId).
+function canImport(actor: Actor): boolean {
+  if (actor.role === "admin") return true;
+  if ((actor.role === "doctor" || actor.role === "assistant") && actor.doctorId != null) return true;
+  return false;
+}
 
 function str(row: Record<string, unknown>, ...keys: string[]): string | null {
   for (const k of keys) {
@@ -20,15 +27,17 @@ function str(row: Record<string, unknown>, ...keys: string[]): string | null {
 
 router.get("/admin/migrations", async (req, res): Promise<void> => {
   const actor = await getActor(req.headers.authorization);
-  if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
-  const rows = await db.select().from(migrationBatchesTable);
+  if (!canImport(actor)) { res.status(403).json({ error: "Forbidden" }); return; }
+  let rows = await db.select().from(migrationBatchesTable);
+  // Non-admins only see their own import batches.
+  if (actor.role !== "admin") rows = rows.filter(r => r.createdByUserId === actor.userId);
   rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   res.json(rows.map(r => ({ ...r, createdAt: r.createdAt.toISOString() })));
 });
 
 router.post("/admin/migrations", async (req, res): Promise<void> => {
   const actor = await getActor(req.headers.authorization);
-  if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
+  if (!canImport(actor)) { res.status(403).json({ error: "Forbidden" }); return; }
   const { entityType, fileName, format, rows } = req.body as {
     entityType: string; fileName?: string; format?: string; rows: Record<string, unknown>[];
   };
@@ -37,6 +46,8 @@ router.post("/admin/migrations", async (req, res): Promise<void> => {
     return;
   }
   if (!Array.isArray(rows)) { res.status(400).json({ error: "rows must be an array" }); return; }
+  // Doctors/assistants are scoped to their own doctorId; admins may set it per-row.
+  const scopeDoctorId = actor.role === "admin" ? null : actor.doctorId;
 
   const [batch] = await db.insert(migrationBatchesTable).values({
     entityType, fileName: fileName ?? null, format: format ?? null,
@@ -82,11 +93,11 @@ router.post("/admin/migrations", async (req, res): Promise<void> => {
       const patientName = str(row, "patientName", "patient_name", "name");
       const patientPhone = str(row, "patientPhone", "patient_phone", "phone");
       const appointmentDate = str(row, "appointmentDate", "appointment_date", "date");
-      if (!doctorIdRaw || !patientName || !patientPhone || !appointmentDate) {
+      if (!patientName || !patientPhone || !appointmentDate || (scopeDoctorId == null && !doctorIdRaw)) {
         errors.push(`Row ${i + 1}: missing doctorId/patientName/patientPhone/appointmentDate`);
         continue;
       }
-      const doctorId = parseInt(doctorIdRaw);
+      const doctorId = scopeDoctorId ?? parseInt(doctorIdRaw!);
       if (Number.isNaN(doctorId)) { errors.push(`Row ${i + 1}: invalid doctorId`); continue; }
       const dupKey = `${patientPhone}|${appointmentDate}|${doctorId}`;
       if (seen.has(dupKey)) { duplicates.push(`${patientName} ${appointmentDate}`); continue; }
@@ -110,6 +121,48 @@ router.post("/admin/migrations", async (req, res): Promise<void> => {
       await db.insert(migrationRecordsTable).values({ batchId: batch.id, entityType, entityId: appt.id });
       imported++;
     }
+  } else if (entityType === "patients") {
+    // Patients have no dedicated table — represent each as a lightweight completed
+    // appointment so they surface in the doctor's patient list. Dedup by phone+doctor.
+    const existing = await db.select().from(appointmentsTable);
+    const existingKeys = new Set(existing.map(a => `${a.patientPhone}|${a.doctorId}`));
+    const seen = new Set<string>();
+    const serialMax = new Map<string, number>();
+    const today = new Date().toISOString().slice(0, 10);
+    for (const a of existing) {
+      const k = `${a.doctorId}|${a.appointmentDate}`;
+      serialMax.set(k, Math.max(serialMax.get(k) ?? 0, a.serialNo));
+    }
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const doctorIdRaw = str(row, "doctorId", "doctor_id");
+      const patientName = str(row, "patientName", "patient_name", "name");
+      const patientPhone = str(row, "patientPhone", "patient_phone", "phone");
+      if (!patientName || !patientPhone || (scopeDoctorId == null && !doctorIdRaw)) {
+        errors.push(`Row ${i + 1}: missing doctorId/patientName/patientPhone`);
+        continue;
+      }
+      const doctorId = scopeDoctorId ?? parseInt(doctorIdRaw!);
+      if (Number.isNaN(doctorId)) { errors.push(`Row ${i + 1}: invalid doctorId`); continue; }
+      const dupKey = `${patientPhone}|${doctorId}`;
+      if (existingKeys.has(dupKey) || seen.has(dupKey)) { duplicates.push(`${patientName} (${patientPhone})`); continue; }
+      seen.add(dupKey);
+      const appointmentDate = str(row, "appointmentDate", "appointment_date", "date") ?? today;
+      const serialKey = `${doctorId}|${appointmentDate}`;
+      const serialNo = (serialMax.get(serialKey) ?? 0) + 1;
+      serialMax.set(serialKey, serialNo);
+      const ageRaw = str(row, "patientAge", "patient_age", "age");
+      const [appt] = await db.insert(appointmentsTable).values({
+        doctorId, patientName, patientPhone, appointmentDate, serialNo,
+        patientEmail: str(row, "patientEmail", "patient_email", "email"),
+        patientAge: ageRaw ? parseInt(ageRaw) : null,
+        patientGender: str(row, "patientGender", "patient_gender", "gender"),
+        status: "completed",
+        bookingSource: "migration",
+      }).returning();
+      await db.insert(migrationRecordsTable).values({ batchId: batch.id, entityType, entityId: appt.id });
+      imported++;
+    }
   }
 
   const skipped = rows.length - imported;
@@ -126,17 +179,19 @@ router.post("/admin/migrations", async (req, res): Promise<void> => {
 
 router.post("/admin/migrations/:id/rollback", async (req, res): Promise<void> => {
   const actor = await getActor(req.headers.authorization);
-  if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
+  if (!canImport(actor)) { res.status(403).json({ error: "Forbidden" }); return; }
   const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
   const [batch] = await db.select().from(migrationBatchesTable).where(eq(migrationBatchesTable.id, id));
   if (!batch) { res.status(404).json({ error: "Not found" }); return; }
+  // Non-admins can only roll back their own batches.
+  if (actor.role !== "admin" && batch.createdByUserId !== actor.userId) { res.status(403).json({ error: "Forbidden" }); return; }
   if (batch.status === "rolled_back") { res.status(400).json({ error: "Already rolled back" }); return; }
 
   const records = await db.select().from(migrationRecordsTable).where(eq(migrationRecordsTable.batchId, id));
   for (const r of records) {
     if (r.entityType === "medicines") {
       await db.delete(medicinesTable).where(eq(medicinesTable.id, r.entityId));
-    } else if (r.entityType === "appointments") {
+    } else if (r.entityType === "appointments" || r.entityType === "patients") {
       await db.delete(appointmentsTable).where(eq(appointmentsTable.id, r.entityId));
     }
   }

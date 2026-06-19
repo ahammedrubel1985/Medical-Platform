@@ -145,7 +145,7 @@ router.get("/appointments/track", async (req, res): Promise<void> => {
     return {
       id: appt.id, serialNo: appt.serialNo, status: appt.status,
       doctorName: doc?.name ?? "Unknown", appointmentDate: appt.appointmentDate,
-      currentServingSerial: currentSerial, patientsAhead,
+      currentServingSerial: currentSerial, patientsAhead, waitingCount: waiting.length,
     };
   }));
 

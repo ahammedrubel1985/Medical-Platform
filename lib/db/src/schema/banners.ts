@@ -13,6 +13,9 @@ export const bannersTable = pgTable("banners", {
   // small | medium | large
   size: text("size").default("medium"),
   displayOrder: integer("display_order").default(0),
+  priority: integer("priority").default(0),
+  startDate: timestamp("start_date", { withTimezone: true }),
+  endDate: timestamp("end_date", { withTimezone: true }),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

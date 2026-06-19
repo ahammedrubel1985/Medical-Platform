@@ -144,7 +144,7 @@ function rxLabels(isBn: boolean) {
         failed: "ব্যর্থ", templateApplied: "টেমপ্লেট প্রয়োগ হয়েছে", titleContentRequired: "শিরোনাম ও বিষয়বস্তু প্রয়োজন",
         templateSaved: "টেমপ্লেট সেভ হয়েছে", templateSaveFailed: "টেমপ্লেট সেভ ব্যর্থ",
         enterPatientName: "রোগীর নাম দিন", addAtLeastOneMed: "কমপক্ষে একটি ওষুধ যোগ করুন", saveFailed: "সেভ ব্যর্থ",
-        prescription: "প্রেসক্রিপশন", savedExcl: "সেভ হয়েছে!", backToEdit: "এডিটে ফিরুন", printPdf: "প্রিন্ট / PDF",
+        prescription: "প্রেসক্রিপশন", savedExcl: "সেভ হয়েছে!", backToEdit: "এডিটে ফিরুন", printPdf: "প্রিন্ট / PDF", printNoHeader: "হেডার ছাড়া প্রিন্ট",
         doctorFallback: "ডাক্তার", nameColon: "নাম: ", phoneColon: "ফোন: ", ageSex: "বয়স/লিঙ্গ: ", wt: "ওজন: ",
         medicines: "ওষুধ", investigations: "IX — পরীক্ষা-নিরীক্ষা", adviceTitle: "পরামর্শ",
         treatmentNoteTitle: "চিকিৎসা নোট", followUpPrint: "ফলো-আপ:", doctorSignature: "ডাক্তারের স্বাক্ষর",
@@ -206,7 +206,7 @@ function rxLabels(isBn: boolean) {
         failed: "Failed", templateApplied: "Template applied", titleContentRequired: "Title and content required",
         templateSaved: "Template saved", templateSaveFailed: "Failed to save template",
         enterPatientName: "Enter patient name", addAtLeastOneMed: "Add at least one medicine", saveFailed: "Save failed",
-        prescription: "Prescription", savedExcl: "saved!", backToEdit: "Back to Edit", printPdf: "Print / PDF",
+        prescription: "Prescription", savedExcl: "saved!", backToEdit: "Back to Edit", printPdf: "Print / PDF", printNoHeader: "Without Header Print",
         doctorFallback: "Doctor", nameColon: "Name: ", phoneColon: "Phone: ", ageSex: "Age/Sex: ", wt: "Wt: ",
         medicines: "Medicines", investigations: "IX — Investigations", adviceTitle: "Advice",
         treatmentNoteTitle: "Treatment Note", followUpPrint: "Follow-up:", doctorSignature: "Doctor's Signature",
@@ -241,7 +241,28 @@ function PrintView({ rx, doctor, settings, qrDataUrl, adminQrEnabled = true, nex
   onNewRx: () => void; onBack: () => void; onDuplicate: () => void; L: RxLabels;
 }) {
   const s = settings;
-  const showHeader = s ? s.showHeader : true;
+  const [hideHeaderForPrint, setHideHeaderForPrint] = useState(false);
+  const showHeader = (s ? s.showHeader : true) && !hideHeaderForPrint;
+  // One-click print that omits the letterhead regardless of the saved setting.
+  // Wait for the header to actually unmount (two paints) before printing, then
+  // restore it once the print dialog closes via the afterprint event.
+  useEffect(() => {
+    if (!hideHeaderForPrint) return;
+    let printed = false;
+    const restore = () => setHideHeaderForPrint(false);
+    window.addEventListener("afterprint", restore, { once: true });
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => {
+      printed = true;
+      window.print();
+    }));
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("afterprint", restore);
+      // Safety net if afterprint never fires (some browsers).
+      if (printed) setTimeout(() => setHideHeaderForPrint(false), 0);
+    };
+  }, [hideHeaderForPrint]);
+  const printWithoutHeader = () => setHideHeaderForPrint(true);
   // Effective QR = admin global toggle AND per-doctor toggle.
   const showQr = (s ? s.showQr : true) && adminQrEnabled;
   const showSignature = s ? s.showSignature : true;
@@ -274,6 +295,7 @@ function PrintView({ rx, doctor, settings, qrDataUrl, adminQrEnabled = true, nex
           <Button variant="outline" size="sm" onClick={onBack}><ChevronRight className="h-4 w-4 rotate-180 mr-1" />{L.backToEdit}</Button>
           <Button variant="outline" size="sm" onClick={onDuplicate}><Copy className="h-4 w-4 mr-1.5" />{L.duplicate}</Button>
           <Button size="sm" onClick={() => window.print()}><Printer className="h-4 w-4 mr-1.5" />{L.printPdf}</Button>
+          <Button variant="outline" size="sm" onClick={printWithoutHeader}><Printer className="h-4 w-4 mr-1.5" />{L.printNoHeader}</Button>
           <Button size="sm" onClick={onNewRx}><Plus className="h-4 w-4 mr-1.5" />{nextPatientLabel ? `${L.nextColon} ${nextPatientLabel}` : L.navNewRx}</Button>
         </div>
       </div>
