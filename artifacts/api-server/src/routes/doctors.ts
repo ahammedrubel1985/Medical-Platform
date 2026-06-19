@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, ilike, and, or } from "drizzle-orm";
 import { db, doctorsTable, usersTable, departmentsTable, specialtiesTable, locationsTable, subscriptionsTable, countriesTable, citiesTable } from "@workspace/db";
+import { verifyAuthToken } from "../lib/token";
 
 const router: IRouter = Router();
 
@@ -103,9 +104,9 @@ router.get("/doctors/me/profile", async (req, res): Promise<void> => {
   const auth = req.headers.authorization;
   if (!auth) { res.status(401).json({ error: "Not authenticated" }); return; }
   try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    const claims = verifyAuthToken(auth);
+    if (!claims) { res.status(401).json({ error: "Invalid token" }); return; }
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
     if (!user?.doctorId) { res.status(404).json({ error: "Doctor not found" }); return; }
     const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, user.doctorId));
     if (!doc) { res.status(404).json({ error: "Doctor not found" }); return; }
@@ -140,9 +141,9 @@ router.post("/doctor/status", async (req, res): Promise<void> => {
   const auth = req.headers.authorization;
   if (!auth) { res.status(401).json({ error: "Not authenticated" }); return; }
   try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    const claims = verifyAuthToken(auth);
+    if (!claims) { res.status(401).json({ error: "Invalid token" }); return; }
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
     if (!user?.doctorId) { res.status(404).json({ error: "Doctor not found" }); return; }
     const { status, breakUntil } = req.body;
     if (!["online","offline","busy","vacation"].includes(status)) { res.status(400).json({ error: "Invalid status" }); return; }

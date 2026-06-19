@@ -1,16 +1,12 @@
 import { Router, type IRouter } from "express";
 import { eq, and, desc } from "drizzle-orm";
 import { db, notificationsTable, usersTable } from "@workspace/db";
+import { verifyAuthToken } from "../lib/token";
 
 const router: IRouter = Router();
 
 async function getUserIdFromAuth(auth: string | undefined): Promise<number | null> {
-  if (!auth) return null;
-  try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    return parseInt(userId);
-  } catch { return null; }
+  return verifyAuthToken(auth)?.userId ?? null;
 }
 
 router.get("/notifications", async (req, res): Promise<void> => {

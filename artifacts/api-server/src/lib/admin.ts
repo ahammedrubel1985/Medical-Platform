@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db, usersTable, auditLogsTable } from "@workspace/db";
+import { verifyAuthToken } from "./token";
 
 export interface Actor {
   userId: number | null;
@@ -8,17 +9,15 @@ export interface Actor {
   doctorId: number | null;
 }
 
-// Decode the simple base64(userId:role:ts) token and resolve the persisted user.
-// We trust the persisted role/doctorId, NOT the (unsigned) token claims.
+// Verify the HMAC-signed token and resolve the persisted user.
+// We trust the persisted role/doctorId, NOT the token claims, and reject any
+// token whose signature does not verify (prevents userId forgery/impersonation).
 export async function getActor(auth: string | undefined): Promise<Actor> {
   const empty: Actor = { userId: null, role: null, name: null, doctorId: null };
-  if (!auth) return empty;
+  const claims = verifyAuthToken(auth);
+  if (!claims) return empty;
   try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userIdRaw] = decoded.split(":");
-    const userId = parseInt(userIdRaw);
-    if (!userId) return empty;
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
     if (!user) return empty;
     return { userId: user.id, role: user.role, name: user.name, doctorId: user.doctorId ?? null };
   } catch {

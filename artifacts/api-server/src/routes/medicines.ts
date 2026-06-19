@@ -1,16 +1,16 @@
 import { Router, type IRouter } from "express";
 import { eq, sql } from "drizzle-orm";
 import { db, medicinesTable, usersTable } from "@workspace/db";
+import { verifyAuthToken } from "../lib/token";
 
 const router: IRouter = Router();
 
 async function getRole(auth: string | undefined): Promise<string | null> {
-  if (!auth) return null;
+  const claims = verifyAuthToken(auth);
+  if (!claims) return null;
   try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
-    // Trust the persisted role, not the (unsigned) token's role claim.
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
+    // Trust the persisted role, not the token's role claim.
     return user?.role ?? null;
   } catch { return null; }
 }

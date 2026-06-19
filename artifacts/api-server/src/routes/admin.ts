@@ -2,22 +2,24 @@ import { Router, type IRouter } from "express";
 import { eq, and, sql } from "drizzle-orm";
 import { db, doctorsTable, appointmentsTable, subscriptionsTable, usersTable } from "@workspace/db";
 import { ilike } from "drizzle-orm";
+import { verifyAuthToken } from "../lib/token";
 
 const router: IRouter = Router();
 
 async function getAuthUser(authHeader: string | undefined) {
-  if (!authHeader) return null;
+  const claims = verifyAuthToken(authHeader);
+  if (!claims) return null;
   try {
-    const decoded = Buffer.from(authHeader.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
     return user ?? null;
   } catch {
     return null;
   }
 }
 
-router.get("/admin/stats", async (_req, res): Promise<void> => {
+router.get("/admin/stats", async (req, res): Promise<void> => {
+  const admin = await getAuthUser(req.headers.authorization);
+  if (!admin || admin.role !== "admin") { res.status(403).json({ error: "Admin only" }); return; }
   const allDoctors = await db.select().from(doctorsTable);
   const allAppointments = await db.select().from(appointmentsTable);
   const allSubscriptions = await db.select().from(subscriptionsTable);
@@ -44,6 +46,8 @@ router.get("/admin/stats", async (_req, res): Promise<void> => {
 });
 
 router.get("/admin/doctors", async (req, res): Promise<void> => {
+  const admin = await getAuthUser(req.headers.authorization);
+  if (!admin || admin.role !== "admin") { res.status(403).json({ error: "Admin only" }); return; }
   const { status, page = "1", limit = "20" } = req.query as Record<string, string>;
   const pageNum = parseInt(page);
   const limitNum = Math.min(parseInt(limit), 100);

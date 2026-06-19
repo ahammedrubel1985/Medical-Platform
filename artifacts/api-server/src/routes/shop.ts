@@ -2,30 +2,25 @@ import { Router, type IRouter } from "express";
 import { eq, ilike, and, sql } from "drizzle-orm";
 import { db, shopProductsTable, shopCartTable, shopOrdersTable, shopOrderItemsTable, usersTable } from "@workspace/db";
 import { logger } from "../lib/logger";
+import { verifyAuthToken } from "../lib/token";
+import { isAdmin } from "../lib/admin";
 
 const router: IRouter = Router();
 
 function authMiddleware(req: any, res: any, next: any) {
-  const auth = req.headers.authorization;
-  if (!auth) { res.status(401).json({ error: "Not authenticated" }); return; }
-  try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    req.userId = parseInt(userId);
-    next();
-  } catch { res.status(401).json({ error: "Invalid token" }); }
+  const claims = verifyAuthToken(req.headers.authorization);
+  if (!claims) { res.status(401).json({ error: "Invalid token" }); return; }
+  req.userId = claims.userId;
+  next();
 }
 
-function adminMiddleware(req: any, res: any, next: any) {
-  const auth = req.headers.authorization;
-  if (!auth) { res.status(401).json({ error: "Not authenticated" }); return; }
-  try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId, role] = decoded.split(":");
-    if (role !== "admin") { res.status(403).json({ error: "Admin only" }); return; }
-    req.userId = parseInt(userId);
-    next();
-  } catch { res.status(401).json({ error: "Invalid token" }); }
+async function adminMiddleware(req: any, res: any, next: any) {
+  const claims = verifyAuthToken(req.headers.authorization);
+  if (!claims) { res.status(401).json({ error: "Invalid token" }); return; }
+  // Trust the persisted role, not the token's role claim.
+  if (!(await isAdmin(req.headers.authorization))) { res.status(403).json({ error: "Admin only" }); return; }
+  req.userId = claims.userId;
+  next();
 }
 
 // GET /shop/products

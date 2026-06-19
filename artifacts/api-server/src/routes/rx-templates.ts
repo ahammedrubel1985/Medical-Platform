@@ -1,15 +1,15 @@
 import { Router, type IRouter } from "express";
 import { eq, or, and, isNull } from "drizzle-orm";
 import { db, rxTemplatesTable, usersTable, doctorsTable } from "@workspace/db";
+import { verifyAuthToken } from "../lib/token";
 
 const router: IRouter = Router();
 
 async function getDoctorId(auth: string | undefined): Promise<number | null> {
-  if (!auth) return null;
+  const claims = verifyAuthToken(auth);
+  if (!claims) return null;
   try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
     return user?.doctorId ?? null;
   } catch { return null; }
 }

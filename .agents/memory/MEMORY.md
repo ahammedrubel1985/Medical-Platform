@@ -3,10 +3,11 @@
 - [Shop + Theme architecture](shop-theme-arch.md) — shop tables, auth middleware pattern, ThemeContext + dark/light setup
 - [Subscription fee thresholds](subscription-fee.md) — backend + frontend both use ≤5yr=free, ≤10yr=৳500, >10yr=৳1000 (NOT ≤3/≤6)
 - [LanguageContext pattern](language-context.md) — en/bn toggle in localStorage `rxm_lang`; use key-lookup tables, not full i18n rewrites; useListQueue takes NO second options arg
+- [Auth token signing](auth-token-signing.md) — tokens are HMAC-signed; ALWAYS resolve identity via lib/token.ts (verifyAuthToken/getActor), never hand-decode base64; admin routes must call the guard
 - [Prescription endpoint auth](prescription-auth.md) — POST + GET list + GET/PUT /prescriptions/:id are doctor-scoped (PHI exception to the permissive token model); /verify/:ref is the only public surface
-- [App settings & admin QR](app-settings-qr.md) — global app_settings table; effective Rx QR = admin toggle AND doctor toggle; admin guards must trust persisted users.role, not the unsigned token's role claim
+- [App settings & admin QR](app-settings-qr.md) — global app_settings table; effective Rx QR = admin toggle AND doctor toggle; admin guards must trust persisted users.role, not the token's role claim
 - [Medicine database & search](medicine-search.md) — idempotent seed (re-seed wipes admin edits) + pg_trgm GIN indexes; ranked ILIKE search; admin-gated CRUD
-- [Password reset & account flows](password-reset-flow.md) — single-use token table, anti-enumeration forgot, role-based reset endpoints; forgeable-token auth caveat (a real fix is its own task, not feature work)
+- [Password reset & account flows](password-reset-flow.md) — single-use token table, anti-enumeration forgot, role-based reset endpoints (auth tokens are now HMAC-signed — see Auth token signing)
 - [Object storage uploads](object-storage-uploads.md) — presigned flow, /objects/ path + storageUrl() serving helper, required server-side 5MB/type/membership validation
 - [Data import scoping](data-import-scoping.md) — migrations import is doctor/assistant-scoped server-side; bulk exports must paginate (page limit capped at 200), not single-shot
 - [Print without header](print-without-header.md) — toggle header off then print via rAF+afterprint, never a fixed setTimeout (race-prone)

@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, prescriptionsTable, prescriptionItemsTable, doctorsTable, usersTable, appointmentsTable } from "@workspace/db";
 import { getActor, writeAudit } from "../lib/admin";
+import { verifyAuthToken } from "../lib/token";
 
 const router: IRouter = Router();
 
@@ -9,14 +10,13 @@ function makeReferenceNo(id: number, createdAt: Date): string {
   return `RX-${createdAt.getFullYear()}-${String(id).padStart(6, "0")}`;
 }
 
-// Resolve the doctor profile id from a simple base64(userId:role:ts) token.
+// Resolve the doctor profile id from the signed token.
 // Assistants share their doctor's id (users.doctorId), so they are scoped too.
 async function getDoctorId(auth: string | undefined): Promise<number | null> {
-  if (!auth) return null;
+  const claims = verifyAuthToken(auth);
+  if (!claims) return null;
   try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
     return user?.doctorId ?? null;
   } catch { return null; }
 }

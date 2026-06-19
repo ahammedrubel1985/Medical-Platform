@@ -1,15 +1,15 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
 import { db, usersTable } from "@workspace/db";
+import { verifyAuthToken } from "../lib/token";
 
 const router: IRouter = Router();
 
 async function getAuthUser(authHeader: string | undefined) {
-  if (!authHeader) return null;
+  const claims = verifyAuthToken(authHeader);
+  if (!claims) return null;
   try {
-    const decoded = Buffer.from(authHeader.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
     return user ?? null;
   } catch {
     return null;

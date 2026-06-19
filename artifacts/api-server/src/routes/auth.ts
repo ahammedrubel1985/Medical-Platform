@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, usersTable, passwordResetTokensTable } from "@workspace/db";
 import crypto from "crypto";
 import { sendEmail } from "../lib/messaging";
+import { createAuthToken, verifyAuthToken } from "../lib/token";
 
 const router: IRouter = Router();
 
@@ -19,7 +20,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
-  const token = Buffer.from(`${user.id}:${user.role}:${Date.now()}`).toString("base64");
+  const token = createAuthToken(user.id, user.role);
   res.json({
     user: {
       id: user.id,
@@ -47,7 +48,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
   const [user] = await db.insert(usersTable).values({
     name, email, password, role: "patient",
   }).returning();
-  const token = Buffer.from(`${user.id}:${user.role}:${Date.now()}`).toString("base64");
+  const token = createAuthToken(user.id, user.role);
   res.status(201).json({
     user: { id: user.id, email: user.email, name: user.name, role: user.role, doctorId: user.doctorId, createdAt: user.createdAt },
     token,
@@ -112,9 +113,9 @@ router.post("/auth/change-password", async (req, res): Promise<void> => {
   }
   let userId: number;
   try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    userId = parseInt(decoded.split(":")[0]);
-    if (!userId) throw new Error("bad token");
+    const claims = verifyAuthToken(auth);
+    if (!claims) throw new Error("bad token");
+    userId = claims.userId;
   } catch {
     res.status(401).json({ error: "Invalid token" });
     return;
@@ -149,9 +150,9 @@ router.get("/auth/me", async (req, res): Promise<void> => {
   }
 
   try {
-    const decoded = Buffer.from(auth.replace("Bearer ", ""), "base64").toString();
-    const [userId] = decoded.split(":");
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(userId)));
+    const claims = verifyAuthToken(auth);
+    if (!claims) { res.status(401).json({ error: "Invalid token" }); return; }
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
     if (!user) {
       res.status(401).json({ error: "User not found" });
       return;
