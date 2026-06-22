@@ -162,6 +162,7 @@ function rxLabels(isBn: boolean) {
         psShowHeader: "হেডার দেখান", psShowQr: "QR কোড দেখান", psShowSignature: "স্বাক্ষর দেখান", psShowFooter: "ফুটার দেখান",
         psFooterText: "ফুটার টেক্সট", saveSettings: "সেটিংস সেভ",
         refNoLabel: "রেফ নং", scanToVerify: "যাচাই করতে স্ক্যান করুন", reprint: "পুনঃপ্রিন্ট",
+        ageColon: "বয়স: ", sexColon: "লিঙ্গ: ", dateColon: "তারিখ: ", regNoColon: "রেজি নং: ", wtColon: "ওজন: ", mobileColon: "মোবাইল: ", visitNo: "ভিজিট নং:", rxHeading: "Rx.", advicePrint: "পরামর্শ", ixShort: "IX", complianceNote: "নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।",
         tmplDepartment: "বিভাগ", tmplDepartmentPlaceholder: "বিভাগ (ঐচ্ছিক)",
         editLabel: "সম্পাদনা", deleteLabel: "মুছুন", favorites: "প্রিয়", deleteTmplConfirm: "এই টেমপ্লেটটি মুছবেন?",
         templateDeleted: "টেমপ্লেট মুছে ফেলা হয়েছে", templateUpdated: "টেমপ্লেট আপডেট হয়েছে",
@@ -224,6 +225,7 @@ function rxLabels(isBn: boolean) {
         psShowHeader: "Show Header", psShowQr: "Show QR Code", psShowSignature: "Show Signature", psShowFooter: "Show Footer",
         psFooterText: "Footer Text", saveSettings: "Save Settings",
         refNoLabel: "Ref No", scanToVerify: "Scan to verify", reprint: "Re-print",
+        ageColon: "Age: ", sexColon: "Sex: ", dateColon: "Date: ", regNoColon: "Reg. No: ", wtColon: "Wt: ", mobileColon: "Mobile: ", visitNo: "Visit No:", rxHeading: "Rx.", advicePrint: "Advice", ixShort: "IX", complianceNote: "Take medicines as directed. Changing medication without the doctor's advice is prohibited.",
         tmplDepartment: "Department", tmplDepartmentPlaceholder: "Department (optional)",
         editLabel: "Edit", deleteLabel: "Delete", favorites: "Favorites", deleteTmplConfirm: "Delete this template?",
         templateDeleted: "Template deleted", templateUpdated: "Template updated",
@@ -284,6 +286,8 @@ function PrintView({ rx, doctor, settings, qrDataUrl, adminQrEnabled = true, nex
   const footerHeight = s?.footerHeight ?? 15;
   const refNo = rx.referenceNo || `#${rx.id}`;
   const isDraft = rx.status === "draft";
+  const rxDate = new Date(rx.createdAt).toLocaleDateString(L.dateLocale, { day: "2-digit", month: "2-digit", year: "numeric" });
+  const vitalsLines: string[] = rx.vitals ? String(rx.vitals).split(/[\n,]+/).map((v: string) => v.trim()).filter(Boolean) : [];
 
   return (
     <div className="min-h-screen bg-gray-100 p-4 print:p-0 print:bg-white">
@@ -326,82 +330,97 @@ function PrintView({ rx, doctor, settings, qrDataUrl, adminQrEnabled = true, nex
           <span className="font-medium text-teal-700">{L.refNoLabel}: {refNo}</span>
           <span className="text-gray-500">{new Date(rx.createdAt).toLocaleDateString(L.dateLocale, { day:"numeric",month:"long",year:"numeric" })}</span>
         </div>
-        <div className="p-5 print:p-4 space-y-4">
-          {/* Patient */}
-          <div className="grid grid-cols-2 gap-x-8 gap-y-0.5 p-3 bg-gray-50 rounded border text-sm">
-            <div><span className="text-gray-500 text-xs">{L.nameColon}</span><span className="font-semibold">{rx.patientName}</span></div>
-            <div><span className="text-gray-500 text-xs">{L.phoneColon}</span>{rx.patientPhone || "—"}</div>
-            <div><span className="text-gray-500 text-xs">{L.ageSex}</span>{rx.patientAge ? `${rx.patientAge}${rx.patientAgeUnit || "Y"}` : "—"} / {rx.patientGender || "—"}</div>
-            {rx.patientWeight && <div><span className="text-gray-500 text-xs">{L.wt}</span>{rx.patientWeight} kg</div>}
-          </div>
-          {rx.vitals && <div className="text-xs bg-blue-50 text-blue-800 border border-blue-100 rounded px-3 py-1.5 font-mono">{rx.vitals}</div>}
-          {rx.chiefComplaint && <div><p className="text-xs text-gray-400 uppercase font-semibold tracking-wide">C/C</p><p className="text-sm">{rx.chiefComplaint}</p></div>}
-          {rx.examination && <div><p className="text-xs text-gray-400 uppercase font-semibold tracking-wide">O/E</p><p className="text-sm whitespace-pre-wrap">{rx.examination}</p></div>}
-          {rx.diagnosis && <div><p className="text-xs text-gray-400 uppercase font-semibold tracking-wide">Dx</p><p className="text-sm font-semibold">{rx.diagnosis}</p></div>}
-          <Separator />
-          {/* Rx */}
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-3xl font-bold text-teal-700 italic font-serif">℞</span>
-              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{L.medicines}</span>
+        <div className="p-5 print:p-4">
+          {/* Patient — bordered two-row bar (classic BD format) */}
+          <div className="border-y-2 border-gray-800 py-1.5 text-sm space-y-0.5">
+            <div className="grid grid-cols-12 gap-x-3">
+              <div className="col-span-5"><span className="text-gray-500">{L.nameColon}</span><span className="font-semibold">{rx.patientName}</span></div>
+              <div className="col-span-2"><span className="text-gray-500">{L.ageColon}</span>{rx.patientAge ?? "—"}</div>
+              <div className="col-span-2"><span className="text-gray-500">{L.sexColon}</span>{rx.patientGender || "—"}</div>
+              <div className="col-span-3"><span className="text-gray-500">{L.dateColon}</span>{rxDate}</div>
             </div>
-            <div className="space-y-2">
-              {rx.items?.map((item: any, i: number) => (
-                <div key={item.id} className="flex gap-3 items-start pb-2 border-b border-dashed border-gray-200 last:border-0">
-                  <span className="text-teal-700 font-bold text-sm w-5 shrink-0">{i+1}.</span>
-                  <div>
-                    <div className="flex flex-wrap gap-x-1.5 items-baseline">
-                      <span className="font-bold text-sm">{item.medicineName}</span>
-                      {item.genericName && <span className="text-xs text-gray-500">({item.genericName})</span>}
-                      {item.strength && <span className="text-xs font-medium">{item.strength}</span>}
-                      {item.dosageForm && <span className="text-xs text-gray-400">{item.dosageForm}</span>}
-                    </div>
-                    <div className="text-xs text-gray-600">
-                      {[item.dose, item.mealTiming, item.duration].filter(Boolean).join(" · ")}
-                      {item.instruction && <span className="text-gray-400 italic"> — {item.instruction}</span>}
+            <div className="grid grid-cols-12 gap-x-3">
+              <div className="col-span-5"><span className="text-gray-500">{L.regNoColon}</span><span className="font-mono">{refNo}</span></div>
+              <div className="col-span-2"><span className="text-gray-500">{L.wtColon}</span>{rx.patientWeight || "—"}</div>
+              <div className="col-span-5"><span className="text-gray-500">{L.mobileColon}</span>{rx.patientPhone || "—"}</div>
+            </div>
+          </div>
+
+          {/* Body — two columns: clinical findings (left) | Rx medicines (right) */}
+          <div className="flex border-b-2 border-gray-800" style={{ minHeight: "120mm" }}>
+            <div className="w-1/3 pr-3 py-3 border-r border-gray-300 space-y-3 text-sm">
+              <div className="text-xs text-gray-500">{L.visitNo}</div>
+              {rx.chiefComplaint && (
+                <div>
+                  <p className="font-semibold text-gray-700">C/C</p>
+                  <p className="whitespace-pre-wrap">{rx.chiefComplaint}</p>
+                </div>
+              )}
+              {(vitalsLines.length > 0 || rx.examination) && (
+                <div>
+                  <p className="font-semibold text-gray-700">O/E</p>
+                  {vitalsLines.map((v, i) => (<p key={i} className="leading-snug">{v}</p>))}
+                  {rx.examination && <p className="whitespace-pre-wrap mt-1">{rx.examination}</p>}
+                </div>
+              )}
+              {rx.diagnosis && (
+                <div>
+                  <p className="font-semibold text-gray-700">Dx</p>
+                  <p className="font-medium">{rx.diagnosis}</p>
+                </div>
+              )}
+              {rx.investigations && (
+                <div>
+                  <p className="font-semibold text-gray-700">{L.ixShort}</p>
+                  {rx.investigations.split(",").map((v: string, i: number) => (
+                    <p key={i}>{v.trim()}</p>
+                  ))}
+                </div>
+              )}
+              {rx.advice && (
+                <div>
+                  <p className="font-semibold text-gray-700">{L.advicePrint}</p>
+                  {rx.advice.split("\n").filter(Boolean).map((a: string, i: number) => (
+                    <p key={i} className="whitespace-pre-wrap">{a}</p>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="w-2/3 pl-5 py-3">
+              <div className="text-3xl font-serif italic text-gray-800 mb-3">{L.rxHeading}</div>
+              <div className="space-y-3">
+                {rx.items?.map((item: any, i: number) => (
+                  <div key={item.id} className="flex gap-2 items-start">
+                    <span className="font-semibold text-sm w-5 shrink-0">{i+1}.</span>
+                    <div className="flex-1">
+                      <div className="font-bold text-sm">
+                        {item.dosageForm ? `${item.dosageForm}. ` : ""}{item.medicineName}{item.strength ? ` ${item.strength}` : ""}
+                        {item.genericName && <span className="font-normal text-xs text-gray-500"> ({item.genericName})</span>}
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        {[item.dose, item.mealTiming, item.duration].filter(Boolean).join(" — ")}
+                        {item.instruction && <span className="italic text-gray-600"> ({item.instruction})</span>}
+                      </div>
                     </div>
                   </div>
+                ))}
+              </div>
+              {rx.notes && (
+                <div className="mt-4 text-sm">
+                  <p className="font-semibold text-gray-700">{L.treatmentNoteTitle}</p>
+                  <p className="text-gray-700 whitespace-pre-wrap">{rx.notes}</p>
                 </div>
-              ))}
+              )}
+              {rx.followUpDate && (
+                <p className="mt-3 text-sm font-medium text-gray-800">{L.followUpPrint} {rx.followUpDate}</p>
+              )}
             </div>
           </div>
-          {rx.investigations && (
-            <>
-              <Separator />
-              <div>
-                <p className="text-xs text-gray-400 uppercase font-semibold tracking-wide mb-1.5">{L.investigations}</p>
-                <div className="flex flex-wrap gap-1">
-                  {rx.investigations.split(",").map((v: string, i: number) => (
-                    <span key={i} className="text-xs bg-amber-50 text-amber-800 border border-amber-200 rounded px-2 py-0.5">{v.trim()}</span>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-          {rx.advice && (
-            <>
-              <Separator />
-              <div>
-                <p className="text-xs text-gray-400 uppercase font-semibold tracking-wide mb-1">{L.adviceTitle}</p>
-                <ul className="list-disc list-inside space-y-0.5">
-                  {rx.advice.split("\n").filter(Boolean).map((a: string, i: number) => (
-                    <li key={i} className="text-xs text-gray-700">{a}</li>
-                  ))}
-                </ul>
-              </div>
-            </>
-          )}
-          {rx.notes && (
-            <>
-              <Separator />
-              <div><p className="text-xs text-gray-400 uppercase font-semibold tracking-wide mb-1">{L.treatmentNoteTitle}</p><p className="text-xs text-gray-700 whitespace-pre-wrap">{rx.notes}</p></div>
-            </>
-          )}
-          {rx.followUpDate && (
-            <div className="text-sm text-teal-700 font-medium mt-2">{L.followUpPrint} {rx.followUpDate}</div>
-          )}
-          {/* Footer */}
-          <Separator />
+
+          {/* Compliance note (default, like attached format) */}
+          <p className="text-center text-sm text-gray-700 py-2">{L.complianceNote}</p>
+
+          {/* QR + signature */}
           <div className="flex justify-between items-end pt-1">
             {showQr && qrDataUrl ? (
               <div className="flex items-center gap-2">
