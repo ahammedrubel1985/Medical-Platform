@@ -1,0 +1,89 @@
+QRX UPDATE ONLY
+Do not rebuild.
+Do not redesign.
+Do not inspect working modules.
+Do not touch existing working features.
+Only implement the following changes.
+1.	New Prescription
+•	Add Date Selector top of  Load Patient.
+•	Show only selected date appointments.
+•	Display serially from 1 to last.
+•	Search by serial, name, phone.
+2.	Prescription History in doctor & master admin panel
+•	Add Edit Previous Prescription.
+•	Add View Previous Prescription with full prescription.
+•	Add Duplicate Prescription with dr. header & footer.
+•	Add in another chamber and visiting time option in doctor profile.  
+3.	Master Admin Prescription Export
+•	Add filters:
+o	Country
+o	Division
+o	Department
+o	Doctor
+o	Patient Phone
+o	Date Range
+•	Include dr. prescription PDF export with header & footer.
+•	Include dr. prescription Bulk PDF export with dr. header.
+4.	Doctor Data Import 
+•	Add CSV/Excel import.
+•	Patients
+•	Medicines
+•	Appointments
+•	Preview before import.
+•	Duplicate detection.
+5.	Doctor Profile Image Sync
+•	Updated profile image must automatically update on:
+o	Homepage
+o	Doctor listing
+o	Doctor detail page
+o	Admin panel
+•	Doctor detail image = passport-size.
+6.	Banner System
+•	Add:
+o	Position
+o	Size
+o	Start Date
+o	End Date
+o	Priority
+•	Add homepage advertisement blocks.
+•	Match Online Doctor section background with homepage design.
+7.	Registration
+•	Add required Terms & Conditions checkbox before submit mandatory.
+8.	Admin Login
+•	Fix first-attempt login issue.
+9.	Prescription Mobile View
+•	On mobile only:
+o	collapse/hide right template panel & stay other with prescription writing section
+10.	Master Admin Notice
+•	Add short notice broadcast for dr. admin home page & Show on Doctor Dashboard top-right make it responsive and left status box will responsive for mobile view.
+11.	Bangla Font
+•	Apply Bijoy Bayanno / SutonnyMJ style font for all Bangla text.
+12.	Master Admin Subscription Management
+•	Add Subscription Management in Master Admin Panel.
+•	Show all doctors with:
+o	Doctor name
+o	BMDC/license validity years
+o	Subscription fee
+o	Payment status
+o	Subscription status
+o	Start date
+o	Expiry date with manually set option.
+•	Admin can:
+o	Mark Free
+o	Mark Paid
+o	Mark Unpaid
+o	Mark Expired
+o	Extend subscription date
+o	Edit BMDC/license validity years
+o	Export subscription report
+•	Add filters:
+o	Paid
+o	Unpaid
+o	Free
+o	Expired
+o	Doctor name
+o	Date range
+•	Make a new section in home page most senior doctor and make a dr. mark section in master admin panel 
+Only implement these changes.
+Do not modify any other feature. all function need working properly check carefully full website will mobile friendly responsive specially queue system. 
+
