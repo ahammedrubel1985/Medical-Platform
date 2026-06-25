@@ -130,8 +130,8 @@
   --chart-4: 38 92% 50%;
   --chart-5: 0 72% 51%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: Georgia, serif;
+  --app-font-sans: 'Inter', 'Hind Siliguri', sans-serif;
+  --app-font-serif: 'Tiro Bangla', Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: 0.5rem; 
   

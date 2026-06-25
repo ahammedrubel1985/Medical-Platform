@@ -664,6 +664,8 @@ export const ListDoctorsResponse = zod.object({
   "experience": zod.number().nullish(),
   "chamberAddress": zod.string().nullish(),
   "visitingTime": zod.string().nullish(),
+  "chamberAddress2": zod.string().nullish(),
+  "visitingTime2": zod.string().nullish(),
   "consultationFee": zod.number().nullish(),
   "bmdcNumber": zod.string().nullish(),
   "bmdcValidityYears": zod.number().nullish(),
@@ -705,6 +707,8 @@ export const RegisterDoctorBody = zod.object({
   "experience": zod.number().optional(),
   "chamberAddress": zod.string().optional(),
   "visitingTime": zod.string().optional(),
+  "chamberAddress2": zod.string().optional(),
+  "visitingTime2": zod.string().optional(),
   "consultationFee": zod.number().optional(),
   "bmdcNumber": zod.string(),
   "bmdcValidityYears": zod.number(),
@@ -738,6 +742,8 @@ export const GetDoctorResponse = zod.object({
   "experience": zod.number().nullish(),
   "chamberAddress": zod.string().nullish(),
   "visitingTime": zod.string().nullish(),
+  "chamberAddress2": zod.string().nullish(),
+  "visitingTime2": zod.string().nullish(),
   "consultationFee": zod.number().nullish(),
   "bmdcNumber": zod.string().nullish(),
   "bmdcValidityYears": zod.number().nullish(),
@@ -777,6 +783,8 @@ export const UpdateDoctorBody = zod.object({
   "experience": zod.number().optional(),
   "chamberAddress": zod.string().optional(),
   "visitingTime": zod.string().optional(),
+  "chamberAddress2": zod.string().optional(),
+  "visitingTime2": zod.string().optional(),
   "consultationFee": zod.number().optional(),
   "about": zod.string().optional(),
   "services": zod.string().optional(),
@@ -802,6 +810,8 @@ export const UpdateDoctorResponse = zod.object({
   "experience": zod.number().nullish(),
   "chamberAddress": zod.string().nullish(),
   "visitingTime": zod.string().nullish(),
+  "chamberAddress2": zod.string().nullish(),
+  "visitingTime2": zod.string().nullish(),
   "consultationFee": zod.number().nullish(),
   "bmdcNumber": zod.string().nullish(),
   "bmdcValidityYears": zod.number().nullish(),
@@ -847,6 +857,8 @@ export const ApproveDoctorResponse = zod.object({
   "experience": zod.number().nullish(),
   "chamberAddress": zod.string().nullish(),
   "visitingTime": zod.string().nullish(),
+  "chamberAddress2": zod.string().nullish(),
+  "visitingTime2": zod.string().nullish(),
   "consultationFee": zod.number().nullish(),
   "bmdcNumber": zod.string().nullish(),
   "bmdcValidityYears": zod.number().nullish(),
@@ -892,6 +904,8 @@ export const RejectDoctorResponse = zod.object({
   "experience": zod.number().nullish(),
   "chamberAddress": zod.string().nullish(),
   "visitingTime": zod.string().nullish(),
+  "chamberAddress2": zod.string().nullish(),
+  "visitingTime2": zod.string().nullish(),
   "consultationFee": zod.number().nullish(),
   "bmdcNumber": zod.string().nullish(),
   "bmdcValidityYears": zod.number().nullish(),
@@ -941,6 +955,8 @@ export const FeatureDoctorResponse = zod.object({
   "experience": zod.number().nullish(),
   "chamberAddress": zod.string().nullish(),
   "visitingTime": zod.string().nullish(),
+  "chamberAddress2": zod.string().nullish(),
+  "visitingTime2": zod.string().nullish(),
   "consultationFee": zod.number().nullish(),
   "bmdcNumber": zod.string().nullish(),
   "bmdcValidityYears": zod.number().nullish(),
@@ -982,6 +998,8 @@ export const GetDoctorProfileResponse = zod.object({
   "experience": zod.number().nullish(),
   "chamberAddress": zod.string().nullish(),
   "visitingTime": zod.string().nullish(),
+  "chamberAddress2": zod.string().nullish(),
+  "visitingTime2": zod.string().nullish(),
   "consultationFee": zod.number().nullish(),
   "bmdcNumber": zod.string().nullish(),
   "bmdcValidityYears": zod.number().nullish(),
@@ -1746,7 +1764,9 @@ export const UpdateMyRxSettingsResponse = zod.object({
  * @summary Get global app settings (public, non-sensitive)
  */
 export const GetAppSettingsResponse = zod.object({
-  "prescriptionQrEnabled": zod.boolean()
+  "prescriptionQrEnabled": zod.boolean(),
+  "noticeText": zod.string().nullish(),
+  "noticeEnabled": zod.boolean().optional()
 })
 
 
@@ -1754,11 +1774,15 @@ export const GetAppSettingsResponse = zod.object({
  * @summary Update global app settings (admin only)
  */
 export const UpdateAppSettingsBody = zod.object({
-  "prescriptionQrEnabled": zod.boolean().optional()
+  "prescriptionQrEnabled": zod.boolean().optional(),
+  "noticeText": zod.string().nullish(),
+  "noticeEnabled": zod.boolean().optional()
 })
 
 export const UpdateAppSettingsResponse = zod.object({
-  "prescriptionQrEnabled": zod.boolean()
+  "prescriptionQrEnabled": zod.boolean(),
+  "noticeText": zod.string().nullish(),
+  "noticeEnabled": zod.boolean().optional()
 })
 
 
@@ -2328,6 +2352,8 @@ export const ListAllDoctorsResponse = zod.object({
   "experience": zod.number().nullish(),
   "chamberAddress": zod.string().nullish(),
   "visitingTime": zod.string().nullish(),
+  "chamberAddress2": zod.string().nullish(),
+  "visitingTime2": zod.string().nullish(),
   "consultationFee": zod.number().nullish(),
   "bmdcNumber": zod.string().nullish(),
   "bmdcValidityYears": zod.number().nullish(),

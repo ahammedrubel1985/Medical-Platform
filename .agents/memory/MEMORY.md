@@ -5,6 +5,7 @@
 - [LanguageContext pattern](language-context.md) — en/bn toggle in localStorage `rxm_lang`; use key-lookup tables, not full i18n rewrites; useListQueue takes NO second options arg
 - [Auth token signing](auth-token-signing.md) — tokens are HMAC-signed; ALWAYS resolve identity via lib/token.ts (verifyAuthToken/getActor), never hand-decode base64; admin routes must call the guard
 - [Prescription endpoint auth](prescription-auth.md) — POST + GET list + GET/PUT /prescriptions/:id are doctor-scoped (PHI exception to the permissive token model); /verify/:ref is the only public surface
+- [Subscription endpoint auth](subscription-auth.md) — GET /subscriptions + PATCH /subscriptions/:id are admin-only (billing-state); persisted-role guard + enum validation
 - [App settings & admin QR](app-settings-qr.md) — global app_settings table; effective Rx QR = admin toggle AND doctor toggle; admin guards must trust persisted users.role, not the token's role claim
 - [Medicine database & search](medicine-search.md) — idempotent seed (re-seed wipes admin edits) + pg_trgm GIN indexes; ranked ILIKE search; admin-gated CRUD
 - [Password reset & account flows](password-reset-flow.md) — single-use token table, anti-enumeration forgot, role-based reset endpoints (auth tokens are now HMAC-signed — see Auth token signing)

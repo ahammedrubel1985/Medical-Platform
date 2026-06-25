@@ -25,6 +25,11 @@ export default function HomePage() {
   const { data: departments } = useListDepartments();
   const { data: featuredData } = useListDoctors({ featured: true, limit: 6 });
   const { data: onlineDoctors } = useListDoctors({ onlineOnly: "true", limit: 4 });
+  const { data: allDoctorsData } = useListDoctors({ limit: 50 });
+  const seniorDoctors = [...(allDoctorsData?.doctors ?? [])]
+    .filter(d => (d.bmdcValidityYears ?? 0) > 0)
+    .sort((a, b) => (b.bmdcValidityYears ?? 0) - (a.bmdcValidityYears ?? 0))
+    .slice(0, 6);
   const { data: countries } = useListCountries();
   const { data: geoData } = useDetectLocation();
 
@@ -183,6 +188,68 @@ export default function HomePage() {
 
       <BannerSlot position="homepage_middle" className="pb-4" />
       <AdSlot location="homepage_middle" className="pb-4" />
+
+      {/* Most Senior Doctors */}
+      {seniorDoctors.length > 0 && (
+        <section className="py-16">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-3xl font-bold flex items-center gap-2"><Award className="h-7 w-7 text-amber-500" />Most Senior Doctors</h2>
+                <p className="text-muted-foreground mt-1">Experienced specialists with the longest standing BMDC registration</p>
+              </div>
+              <Link href="/doctors">
+                <Button variant="outline">View All <ChevronRight className="h-4 w-4 ml-1" /></Button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {seniorDoctors.map(doc => (
+                <Card key={doc.id} className="hover:shadow-lg transition-shadow group">
+                  <CardContent className="p-5">
+                    <div className="flex gap-4 mb-4">
+                      <div className="relative shrink-0">
+                        <div className="h-16 w-16 rounded-full bg-amber-50 flex items-center justify-center">
+                          <span className="text-2xl text-amber-600 font-bold">{doc.name.charAt(0)}</span>
+                        </div>
+                        <div className="absolute -bottom-0.5 -right-0.5 border-2 border-white rounded-full">
+                          <OnlineStatusDot status={doc.onlineStatus} />
+                        </div>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <h3 className="font-bold group-hover:text-primary transition-colors truncate">{doc.name}</h3>
+                          {doc.isVerified && <ShieldCheck className="h-4 w-4 text-blue-500 shrink-0" />}
+                        </div>
+                        <p className="text-sm text-muted-foreground truncate">{doc.degree}</p>
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {doc.departmentName && <Badge variant="secondary" className="text-xs">{doc.departmentName}</Badge>}
+                          <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-xs gap-1"><Award className="h-2.5 w-2.5" />{doc.bmdcValidityYears} yrs BMDC</Badge>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5 text-xs text-muted-foreground mb-4">
+                      {doc.chamberAddress && <div className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-primary shrink-0" /><span className="truncate">{doc.chamberAddress}</span></div>}
+                      {doc.visitingTime && <div className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /><span>{doc.visitingTime}</span></div>}
+                      {doc.experience != null && <div className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" /><span>{doc.experience} yrs experience</span></div>}
+                    </div>
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-primary font-bold text-lg">৳{doc.consultationFee}</span>
+                      <div className="flex gap-2">
+                        <Link href={`/doctors/${doc.id}`}>
+                          <Button size="sm" variant="outline">View Details</Button>
+                        </Link>
+                        <Link href={`/doctors/${doc.id}?book=1`}>
+                          <Button size="sm">Book Appointment</Button>
+                        </Link>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Featured Doctors */}
       {featuredData && featuredData.doctors.length > 0 && (

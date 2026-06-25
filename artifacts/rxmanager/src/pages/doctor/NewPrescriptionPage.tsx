@@ -23,7 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   Stethoscope, Sun, Moon, Languages, LayoutDashboard, Plus, Trash2,
-  Printer, Search, ChevronRight, ChevronDown, ChevronUp,
+  Printer, Search, ChevronRight, ChevronDown, ChevronUp, Calendar,
   Activity, UserCheck, CheckCircle2, SkipForward, RotateCcw, ClipboardList,
   BookOpen, PlusCircle, Settings2, FileCog, Save, Copy, Star, Pencil, FileDown,
 } from "lucide-react";
@@ -477,8 +477,9 @@ export default function NewPrescriptionPage() {
   const { data: rxSettings } = useGetMyRxSettings();
   const updateSettings = useUpdateMyRxSettings();
   const today = new Date().toISOString().split("T")[0];
+  const [loaderDate, setLoaderDate] = useState(today);
   const { data: queueData, refetch: refetchQ } = useListQueue({ doctorId: doctor?.id ?? 0, date: today });
-  const { data: apptData } = useListAppointments({ date: today, limit: 100 });
+  const { data: apptData } = useListAppointments({ date: loaderDate, limit: 100 });
   const { data: rxHistory } = useListPrescriptions({ limit: 500 });
   const { data: appSettings } = useGetAppSettings();
   const adminQrEnabled = appSettings?.prescriptionQrEnabled ?? true;
@@ -550,9 +551,10 @@ export default function NewPrescriptionPage() {
   const filteredQ = patientSearch
     ? allQueue.filter(e => (e.patientName ?? "").toLowerCase().includes(patientSearch.toLowerCase()) || (e.patientPhone ?? "").includes(patientSearch) || String(e.serialNo).includes(patientSearch))
     : allQueue;
+  const apptNumbered = allAppts.map((a, i) => ({ ...a, _serial: i + 1 }));
   const filteredA = patientSearch
-    ? allAppts.filter(a => (a.patientName ?? "").toLowerCase().includes(patientSearch.toLowerCase()) || (a.patientPhone ?? "").includes(patientSearch))
-    : allAppts;
+    ? apptNumbered.filter(a => (a.patientName ?? "").toLowerCase().includes(patientSearch.toLowerCase()) || (a.patientPhone ?? "").includes(patientSearch) || String(a._serial).includes(patientSearch))
+    : apptNumbered;
   const filteredP = patientSearch
     ? patientList.filter(p => (p.patientName ?? "").toLowerCase().includes(patientSearch.toLowerCase()) || (p.patientPhone ?? "").includes(patientSearch))
     : patientList.slice(0, 10);
@@ -1061,6 +1063,15 @@ export default function NewPrescriptionPage() {
               {/* Patient search panel */}
               {showLoadPatient && (
                 <div className="border rounded bg-background p-2 space-y-1.5">
+                  <div className="flex items-center gap-1">
+                    <Calendar className="h-3 w-3 text-muted-foreground shrink-0" />
+                    <Input
+                      type="date"
+                      className="h-6 text-xs flex-1"
+                      value={loaderDate}
+                      onChange={e => setLoaderDate(e.target.value)}
+                    />
+                  </div>
                   <Input
                     className="h-6 text-xs"
                     placeholder={L.searchPlaceholder}
@@ -1078,10 +1089,10 @@ export default function NewPrescriptionPage() {
                       </button>
                     ))}
                     {filteredA.length > 0 && <p className="text-[10px] text-muted-foreground font-semibold uppercase mt-1">{L.apptLabel}</p>}
-                    {filteredA.slice(0, 5).map(a => (
+                    {filteredA.map(a => (
                       <button key={a.id} type="button" onClick={() => loadFromAppt(a)}
                         className="w-full text-left px-2 py-1 rounded hover:bg-primary/10 border border-transparent text-xs">
-                        <span className="font-medium">{a.patientName}</span>
+                        <span className="font-medium">#{a._serial} {a.patientName}</span>
                         {a.patientPhone && <p className="text-[10px] text-muted-foreground">{a.patientPhone}</p>}
                       </button>
                     ))}
@@ -1545,7 +1556,7 @@ export default function NewPrescriptionPage() {
         </main>
 
         {/* ── RIGHT PANEL — Templates ───────────────────────────────── */}
-        <aside className="w-52 border-l flex flex-col bg-muted/10 shrink-0 overflow-hidden">
+        <aside className="w-52 border-l hidden lg:flex flex-col bg-muted/10 shrink-0 overflow-hidden">
           <div className="px-3 py-2 border-b bg-muted/20">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{L.templates}</h3>

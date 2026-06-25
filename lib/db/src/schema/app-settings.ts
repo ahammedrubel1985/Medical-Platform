@@ -7,6 +7,9 @@ export const appSettingsTable = pgTable("app_settings", {
   // Admin-level global toggle for prescription QR display. Effective QR on a
   // printout is this AND the per-doctor showQr flag.
   prescriptionQrEnabled: boolean("prescription_qr_enabled").notNull().default(true),
+  // Master-admin broadcast notice shown on doctor dashboards.
+  noticeText: text("notice_text"),
+  noticeEnabled: boolean("notice_enabled").notNull().default(false),
   // SMTP email config (admin-managed; falls back to env when null).
   smtpHost: text("smtp_host"),
   smtpPort: integer("smtp_port"),

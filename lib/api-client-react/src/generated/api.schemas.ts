@@ -288,6 +288,10 @@ export interface Doctor {
   /** @nullable */
   visitingTime?: string | null;
   /** @nullable */
+  chamberAddress2?: string | null;
+  /** @nullable */
+  visitingTime2?: string | null;
+  /** @nullable */
   consultationFee?: number | null;
   /** @nullable */
   bmdcNumber?: string | null;
@@ -339,6 +343,8 @@ export interface DoctorRegistrationInput {
   experience?: number;
   chamberAddress?: string;
   visitingTime?: string;
+  chamberAddress2?: string;
+  visitingTime2?: string;
   consultationFee?: number;
   bmdcNumber: string;
   bmdcValidityYears: number;
@@ -358,6 +364,8 @@ export interface DoctorUpdate {
   experience?: number;
   chamberAddress?: string;
   visitingTime?: string;
+  chamberAddress2?: string;
+  visitingTime2?: string;
   consultationFee?: number;
   about?: string;
   services?: string;
@@ -721,10 +729,16 @@ export interface DoctorRxSettings {
 
 export interface AppSettings {
   prescriptionQrEnabled: boolean;
+  /** @nullable */
+  noticeText?: string | null;
+  noticeEnabled?: boolean;
 }
 
 export interface AppSettingsInput {
   prescriptionQrEnabled?: boolean;
+  /** @nullable */
+  noticeText?: string | null;
+  noticeEnabled?: boolean;
 }
 
 export interface DoctorRxSettingsInput {

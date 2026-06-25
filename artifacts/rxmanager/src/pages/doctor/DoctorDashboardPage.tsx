@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import { useListAppointments, useListQueue, useGetDoctorProfile, useUpdateDoctorStatus } from "@workspace/api-client-react";
+import { useListAppointments, useListQueue, useGetDoctorProfile, useUpdateDoctorStatus, useGetAppSettings } from "@workspace/api-client-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Activity, Clock, ChevronRight, Wifi, WifiOff, Coffee, Palmtree, Timer, Play, Square, ClipboardPlus } from "lucide-react";
+import { Calendar, Users, Activity, Clock, ChevronRight, Wifi, WifiOff, Coffee, Palmtree, Timer, Play, Square, ClipboardPlus, Megaphone } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -22,6 +22,7 @@ export default function DoctorDashboardPage() {
   const queryClient = useQueryClient();
   const today = new Date().toISOString().split("T")[0];
   const { data: doctor } = useGetDoctorProfile();
+  const { data: appSettings } = useGetAppSettings();
   const { data: apptData } = useListAppointments({ date: today, limit: 5 });
   const { data: queueData } = useListQueue({ doctorId: doctor?.id ?? 0, date: today });
   const updateStatus = useUpdateDoctorStatus();
@@ -99,6 +100,15 @@ export default function DoctorDashboardPage() {
   return (
     <DashboardLayout role="doctor">
       <div className="space-y-6">
+        {appSettings?.noticeEnabled && appSettings.noticeText && (
+          <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3 sm:p-4">
+            <Megaphone className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-primary mb-0.5">Notice</p>
+              <p className="text-sm text-foreground whitespace-pre-line break-words">{appSettings.noticeText}</p>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">Welcome, {doctor?.name || "Doctor"}</h1>

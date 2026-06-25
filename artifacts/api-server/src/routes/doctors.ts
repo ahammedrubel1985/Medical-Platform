@@ -64,7 +64,7 @@ router.get("/doctors", async (req, res): Promise<void> => {
 router.post("/doctors", async (req, res): Promise<void> => {
   const { name, email, password, degree, bmdcNumber, bmdcValidityYears, phone, photoUrl,
     departmentId, specialtyId, locationId, countryId, cityId, timezone,
-    experience, chamberAddress, visitingTime, consultationFee, about, services, education,
+    experience, chamberAddress, visitingTime, chamberAddress2, visitingTime2, consultationFee, about, services, education,
     onlineConsultationAvailable, emergencyAvailable } = req.body;
 
   if (!name || !email || !password || !degree || !bmdcNumber || !bmdcValidityYears) {
@@ -82,7 +82,7 @@ router.post("/doctors", async (req, res): Promise<void> => {
     countryId: countryId ? parseInt(countryId) : null,
     cityId: cityId ? parseInt(cityId) : null,
     timezone, experience: experience ? parseInt(experience) : null,
-    chamberAddress, visitingTime,
+    chamberAddress, visitingTime, chamberAddress2, visitingTime2,
     consultationFee: consultationFee ? parseInt(consultationFee) : null,
     about, services, education, approvalStatus: "pending",
     onlineConsultationAvailable: !!onlineConsultationAvailable,
@@ -127,7 +127,7 @@ router.get("/doctors/:id", async (req, res): Promise<void> => {
 router.patch("/doctors/:id", async (req, res): Promise<void> => {
   const id = parseInt(req.params.id);
   const updates: Record<string, unknown> = {};
-  const fields = ["name","phone","photoUrl","degree","experience","chamberAddress","visitingTime","consultationFee",
+  const fields = ["name","phone","photoUrl","degree","experience","chamberAddress","visitingTime","chamberAddress2","visitingTime2","consultationFee",
     "about","services","education","isFeatured","isVerified","approvalStatus","departmentId","specialtyId","locationId",
     "countryId","cityId","timezone","onlineConsultationAvailable","emergencyAvailable","onlineStatus"];
   fields.forEach(f => { if (req.body[f] !== undefined) updates[f] = req.body[f]; });

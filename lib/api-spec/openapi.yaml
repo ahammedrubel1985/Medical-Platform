@@ -3124,6 +3124,10 @@ components:
           type: ["string", "null"]
         visitingTime:
           type: ["string", "null"]
+        chamberAddress2:
+          type: ["string", "null"]
+        visitingTime2:
+          type: ["string", "null"]
         consultationFee:
           type: ["integer", "null"]
         bmdcNumber:
@@ -3206,6 +3210,10 @@ components:
           type: string
         visitingTime:
           type: string
+        chamberAddress2:
+          type: string
+        visitingTime2:
+          type: string
         consultationFee:
           type: integer
         bmdcNumber:
@@ -3241,6 +3249,10 @@ components:
         chamberAddress:
           type: string
         visitingTime:
+          type: string
+        chamberAddress2:
+          type: string
+        visitingTime2:
           type: string
         consultationFee:
           type: integer
@@ -3765,11 +3777,19 @@ components:
       properties:
         prescriptionQrEnabled:
           type: boolean
+        noticeText:
+          type: ["string", "null"]
+        noticeEnabled:
+          type: boolean
 
     AppSettingsInput:
       type: object
       properties:
         prescriptionQrEnabled:
+          type: boolean
+        noticeText:
+          type: ["string", "null"]
+        noticeEnabled:
           type: boolean
 
     DoctorRxSettingsInput:

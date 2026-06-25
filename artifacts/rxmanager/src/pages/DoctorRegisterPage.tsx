@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle2, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -26,6 +27,7 @@ export default function DoctorRegisterPage() {
   const { data: specialties } = useListSpecialties({ departmentId: undefined });
   const { data: locations } = useListLocations();
   const [success, setSuccess] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
 
   const [form, setForm] = useState({
     name: "", email: "", password: "", phone: "", degree: "",
@@ -49,6 +51,10 @@ export default function DoctorRegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreeTerms) {
+      toast({ title: "Please accept the Terms & Conditions to continue.", variant: "destructive" });
+      return;
+    }
     try {
       await registerMutation.mutateAsync({
         data: {
@@ -258,7 +264,13 @@ export default function DoctorRegisterPage() {
           </Card>
 
           <Separator className="my-6" />
-          <Button type="submit" size="lg" className="w-full" disabled={registerMutation.isPending}>
+          <label htmlFor="agreeTerms" className="flex items-start gap-2 mb-4 cursor-pointer">
+            <Checkbox id="agreeTerms" checked={agreeTerms} onCheckedChange={v => setAgreeTerms(v === true)} className="mt-0.5" />
+            <span className="text-sm text-muted-foreground">
+              I agree to the <span className="font-medium text-foreground">Terms &amp; Conditions</span> and Privacy Policy of QRX. <span className="text-destructive">*</span>
+            </span>
+          </label>
+          <Button type="submit" size="lg" className="w-full" disabled={registerMutation.isPending || !agreeTerms}>
             {registerMutation.isPending ? "Submitting..." : "Submit Registration"}
           </Button>
           <p className="text-center text-sm text-muted-foreground mt-3">

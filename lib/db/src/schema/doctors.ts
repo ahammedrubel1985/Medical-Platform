@@ -19,6 +19,8 @@ export const doctorsTable = pgTable("doctors", {
   experience: integer("experience"),
   chamberAddress: text("chamber_address"),
   visitingTime: text("visiting_time"),
+  chamberAddress2: text("chamber_address_2"),
+  visitingTime2: text("visiting_time_2"),
   consultationFee: integer("consultation_fee"),
   bmdcNumber: text("bmdc_number"),
   bmdcFile: text("bmdc_file"),

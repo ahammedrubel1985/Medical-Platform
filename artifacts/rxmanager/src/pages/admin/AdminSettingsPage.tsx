@@ -11,9 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, MessageSquare, Settings, QrCode, KeyRound } from "lucide-react";
+import { Mail, MessageSquare, Settings, QrCode, KeyRound, Megaphone } from "lucide-react";
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
@@ -37,6 +38,18 @@ export default function AdminSettingsPage() {
     smtpFromEmail: "", smtpFromName: "", smtpEnabled: false,
   });
   const [sms, setSms] = useState({ smsProvider: "", smsApiKey: "", smsSenderId: "", smsEnabled: false });
+  const [notice, setNotice] = useState({ text: "", enabled: false });
+
+  useEffect(() => {
+    if (appSettings) setNotice({ text: appSettings.noticeText ?? "", enabled: appSettings.noticeEnabled ?? false });
+  }, [appSettings]);
+
+  const handleSaveNotice = async () => {
+    try {
+      await updateAppSettings.mutateAsync({ data: { noticeText: notice.text, noticeEnabled: notice.enabled } });
+      toast({ title: "Notice saved" });
+    } catch { toast({ title: "Failed to save notice", variant: "destructive" }); }
+  };
 
   useEffect(() => {
     if (!adminSettings) return;
@@ -205,6 +218,23 @@ export default function AdminSettingsPage() {
                 onCheckedChange={v => updateAppSettings.mutate({ data: { prescriptionQrEnabled: v } })}
               />
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Doctor Dashboard Notice */}
+        <Card>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><Megaphone className="h-4 w-4 text-primary" />Doctor Dashboard Notice</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs text-muted-foreground">Broadcast a message shown at the top of every doctor's dashboard.</p>
+            <Textarea rows={3} value={notice.text} onChange={e => setNotice(n => ({ ...n, text: e.target.value }))} placeholder="e.g. System maintenance on Friday 10 PM–12 AM." />
+            <div className="flex items-center justify-between">
+              <Label htmlFor="noticeEnabled" className="flex flex-col gap-0.5">
+                <span>Show notice to doctors</span>
+                <span className="text-xs font-normal text-muted-foreground">When off, the notice is hidden</span>
+              </Label>
+              <Switch id="noticeEnabled" checked={notice.enabled} onCheckedChange={v => setNotice(n => ({ ...n, enabled: v }))} />
+            </div>
+            <Button onClick={handleSaveNotice} disabled={updateAppSettings.isPending}>Save Notice</Button>
           </CardContent>
         </Card>
 

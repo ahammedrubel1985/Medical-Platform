@@ -84,6 +84,8 @@ export default function DoctorProfilePage() {
         locationId: doctor.locationId ? String(doctor.locationId) : "",
         chamberAddress: doctor.chamberAddress || "",
         visitingTime: doctor.visitingTime || "",
+        chamberAddress2: doctor.chamberAddress2 || "",
+        visitingTime2: doctor.visitingTime2 || "",
         consultationFee: doctor.consultationFee ? String(doctor.consultationFee) : "",
         about: doctor.about || "",
         education: doctor.education || "",
@@ -104,6 +106,8 @@ export default function DoctorProfilePage() {
           locationId: form.locationId ? Number(form.locationId) : undefined,
           chamberAddress: form.chamberAddress,
           visitingTime: form.visitingTime,
+          chamberAddress2: form.chamberAddress2,
+          visitingTime2: form.visitingTime2,
           consultationFee: form.consultationFee ? Number(form.consultationFee) : undefined,
           about: form.about,
           education: form.education,
@@ -252,6 +256,16 @@ export default function DoctorProfilePage() {
             <div className="space-y-2">
               <Label>Visiting Time</Label>
               {editing ? <Input value={form.visitingTime} onChange={e => setForm(f => ({ ...f, visitingTime: e.target.value }))} /> : <p className="text-sm font-medium pt-1">{doctor.visitingTime || "—"}</p>}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t pt-4">
+              <div className="space-y-2">
+                <Label>Another Chamber Address</Label>
+                {editing ? <Input value={form.chamberAddress2} onChange={e => setForm(f => ({ ...f, chamberAddress2: e.target.value }))} placeholder="Second chamber (optional)" /> : <p className="text-sm font-medium pt-1">{doctor.chamberAddress2 || "—"}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label>Another Chamber Visiting Time</Label>
+                {editing ? <Input value={form.visitingTime2} onChange={e => setForm(f => ({ ...f, visitingTime2: e.target.value }))} placeholder="e.g. Fri 6–9 PM (optional)" /> : <p className="text-sm font-medium pt-1">{doctor.visitingTime2 || "—"}</p>}
+              </div>
             </div>
           </CardContent>
         </Card>
