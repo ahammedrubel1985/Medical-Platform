@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq, ilike, and, or } from "drizzle-orm";
 import { db, doctorsTable, usersTable, departmentsTable, specialtiesTable, locationsTable, subscriptionsTable, countriesTable, citiesTable } from "@workspace/db";
 import { verifyAuthToken } from "../lib/token";
+import { getActor, writeAudit } from "../lib/admin";
 
 const router: IRouter = Router();
 
@@ -163,29 +164,38 @@ router.get("/doctors/online", async (_req, res): Promise<void> => {
   res.json(enriched);
 });
 
-// Approve doctor
+// Approve doctor (admin only)
 router.post("/doctors/:id/approve", async (req, res): Promise<void> => {
+  const actor = await getActor(req.headers.authorization);
+  if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
   const id = parseInt(req.params.id);
   const [doc] = await db.update(doctorsTable).set({ approvalStatus: "approved", isVerified: true }).where(eq(doctorsTable.id, id)).returning();
   if (!doc) { res.status(404).json({ error: "Not found" }); return; }
   await db.update(subscriptionsTable).set({ status: "active" }).where(eq(subscriptionsTable.doctorId, id));
+  await writeAudit(actor, "approve", "doctor", id, doc.name);
   res.json(await enrichDoctor(doc));
 });
 
-// Reject doctor
+// Reject doctor (admin only)
 router.post("/doctors/:id/reject", async (req, res): Promise<void> => {
+  const actor = await getActor(req.headers.authorization);
+  if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
   const id = parseInt(req.params.id);
   const [doc] = await db.update(doctorsTable).set({ approvalStatus: "rejected" }).where(eq(doctorsTable.id, id)).returning();
   if (!doc) { res.status(404).json({ error: "Not found" }); return; }
+  await writeAudit(actor, "reject", "doctor", id, doc.name);
   res.json(await enrichDoctor(doc));
 });
 
-// Feature doctor
+// Feature doctor (admin only)
 router.post("/doctors/:id/feature", async (req, res): Promise<void> => {
+  const actor = await getActor(req.headers.authorization);
+  if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
   const id = parseInt(req.params.id);
   const { isFeatured } = req.body;
   const [doc] = await db.update(doctorsTable).set({ isFeatured }).where(eq(doctorsTable.id, id)).returning();
   if (!doc) { res.status(404).json({ error: "Not found" }); return; }
+  await writeAudit(actor, isFeatured ? "feature" : "unfeature", "doctor", id, doc.name);
   res.json(await enrichDoctor(doc));
 });
 

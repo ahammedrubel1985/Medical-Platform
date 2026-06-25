@@ -2,8 +2,13 @@ import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
 import { db, usersTable } from "@workspace/db";
 import { verifyAuthToken } from "../lib/token";
+import { writeAudit, type Actor } from "../lib/admin";
 
 const router: IRouter = Router();
+
+function actorOf(user: { id: number; role: string; name: string | null; doctorId: number | null }): Actor {
+  return { userId: user.id, role: user.role, name: user.name ?? null, doctorId: user.doctorId ?? null };
+}
 
 async function getAuthUser(authHeader: string | undefined) {
   const claims = verifyAuthToken(authHeader);
@@ -53,6 +58,7 @@ router.post("/assistants", async (req, res): Promise<void> => {
   const [assistant] = await db.insert(usersTable).values({
     name, email, password, role: "assistant", doctorId: doctor.doctorId,
   }).returning();
+  await writeAudit(actorOf(doctor), "create", "assistant", assistant.id, assistant.email);
   res.status(201).json({
     id: assistant.id, name: assistant.name, email: assistant.email,
     doctorId: assistant.doctorId, createdAt: assistant.createdAt?.toISOString(),
@@ -72,6 +78,7 @@ router.delete("/assistants/:id", async (req, res): Promise<void> => {
     return;
   }
   await db.delete(usersTable).where(eq(usersTable.id, id));
+  await writeAudit(actorOf(doctor), "delete", "assistant", id, assistant.email);
   res.json({ success: true });
 });
 
@@ -93,6 +100,7 @@ router.post("/assistants/:id/reset-password", async (req, res): Promise<void> =>
     return;
   }
   await db.update(usersTable).set({ password: newPassword }).where(eq(usersTable.id, id));
+  await writeAudit(actorOf(doctor), "reset-password", "assistant", id, assistant.email);
   res.json({ message: "Assistant password has been reset." });
 });
 

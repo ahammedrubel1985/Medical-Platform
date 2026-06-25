@@ -3,6 +3,7 @@ import { eq, and, sql } from "drizzle-orm";
 import { db, doctorsTable, appointmentsTable, subscriptionsTable, usersTable } from "@workspace/db";
 import { ilike } from "drizzle-orm";
 import { verifyAuthToken } from "../lib/token";
+import { writeAudit, type Actor } from "../lib/admin";
 
 const router: IRouter = Router();
 
@@ -85,6 +86,8 @@ router.post("/admin/users/reset-password", async (req, res): Promise<void> => {
     return;
   }
   await db.update(usersTable).set({ password: newPassword }).where(eq(usersTable.id, user.id));
+  const actor: Actor = { userId: admin.id, role: admin.role, name: admin.name, doctorId: admin.doctorId ?? null };
+  await writeAudit(actor, "reset-password", "user", user.id, user.email);
   res.json({ message: `Password reset for ${user.email}.` });
 });
 
