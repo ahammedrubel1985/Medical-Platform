@@ -1,0 +1,134 @@
+QRX UPDATE ONLY
+
+Do not rebuild.
+Do not redesign.
+Do not inspect working modules.
+Do not touch existing working features.
+
+Only implement the following changes.
+
+1. New Prescription
+
+- Add Date Selector beside Load Patient.
+- Show only selected date appointments.
+- Display serially from 1 to last.
+- Search by serial, name, phone.
+
+2. Medicine Autocomplete
+
+- Enable realtime medicine suggestion after typing 2–3 letters.
+- Search by brand, generic, strength, dosage form.
+- Seed medicine data if database is empty.
+
+3. Prescription History
+
+- Add Edit Previous Prescription.
+- Add View Previous Prescription.
+- Add Duplicate Prescription.
+
+4. Master Admin Prescription Export
+
+- Add filters:
+  - Country
+  - Division
+  - Department
+  - Doctor
+  - Patient Phone
+  - Date Range
+- Include medicine list in PDF export.
+- Include medicine list in Bulk PDF export.
+
+5. Doctor Data Import
+
+- Add CSV/Excel import.
+- Patients
+- Medicines
+- Appointments
+- Preview before import.
+- Duplicate detection.
+
+6. Track Queue
+
+- Add:
+  - Doctor Name
+  - Current Serving
+  - Waiting Count
+  - Queue Status
+  - View Details
+- Auto refresh.
+
+7. Doctor Profile Image Sync
+
+- Updated profile image must automatically update on:
+  - Homepage
+  - Doctor listing
+  - Doctor detail page
+  - Admin panel
+- Doctor detail image = passport-size.
+
+8. Banner System
+
+- Add:
+  - Position
+  - Size
+  - Start Date
+  - End Date
+  - Priority
+- Add homepage advertisement blocks.
+- Match Online Doctor section background with homepage design.
+
+9. Registration
+
+- Add required Terms & Conditions checkbox before submit.
+
+10. Admin Login
+
+- Fix first-attempt login issue.
+
+11. Prescription Mobile View
+
+- On mobile only:
+  - collapse/hide right template panel.
+
+12. Master Admin Notice
+
+- Add short notice broadcast.
+- Show on Doctor Dashboard top-right.
+
+13. Bangla Font
+
+- Apply Bijoy Bayanno / SutonnyMJ style font for Bangla text.
+
+14. Master Admin Subscription Management
+
+- Add Subscription Management in Master Admin Panel.
+- Show all doctors with:
+  - Doctor name
+  - BMDC/license validity years
+  - Subscription fee
+  - Payment status
+  - Subscription status
+  - Start date
+  - Expiry date
+- Apply subscription rule:
+  - 1–5 years = Free
+  - More than 5–10 years = 500 BDT
+  - More than 10 years = 1000 BDT
+- Admin can:
+  - Mark Free
+  - Mark Paid
+  - Mark Unpaid
+  - Mark Expired
+  - Extend subscription date
+  - Edit BMDC/license validity years
+  - Export subscription report
+- Add filters:
+  - Paid
+  - Unpaid
+  - Free
+  - Expired
+  - Doctor name
+  - Date range
+
+Only implement these changes.
+Do not modify any other feature.

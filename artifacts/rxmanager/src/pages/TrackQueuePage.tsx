@@ -53,14 +53,14 @@ export default function TrackQueuePage() {
 
   return (
     <PublicLayout>
-      <div className="container mx-auto px-4 py-12 max-w-lg">
-        <div className="text-center mb-10">
-          <Activity className="h-12 w-12 text-primary mx-auto mb-4" />
-          <h1 className="text-3xl font-bold mb-2">Track Your Queue</h1>
-          <p className="text-muted-foreground">Enter your phone number to check your appointment status</p>
+      <div className="container mx-auto px-4 py-8 sm:py-12 max-w-6xl">
+        <div className="text-center mb-8 sm:mb-10">
+          <Activity className="h-10 w-10 sm:h-12 sm:w-12 text-primary mx-auto mb-4" />
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2">Track Your Queue</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">Enter your phone number to check your appointment status</p>
         </div>
 
-        <Card className="mb-6">
+        <Card className="mb-6 max-w-lg mx-auto">
           <CardContent className="p-6">
             <form onSubmit={handleSearch} className="space-y-4">
               <div className="space-y-2">
@@ -87,9 +87,9 @@ export default function TrackQueuePage() {
         {appliedPhone && (
           <>
             {isLoading ? (
-              <Card><CardContent className="p-8 text-center text-muted-foreground">Loading…</CardContent></Card>
+              <Card className="max-w-lg mx-auto"><CardContent className="p-8 text-center text-muted-foreground">Loading…</CardContent></Card>
             ) : !data || data.appointments.length === 0 ? (
-              <Card>
+              <Card className="max-w-lg mx-auto">
                 <CardContent className="p-8 text-center text-muted-foreground">
                   <p className="text-lg font-medium">No appointments found</p>
                   <p className="text-sm mt-1">No upcoming appointments found for this phone number.</p>
@@ -104,6 +104,7 @@ export default function TrackQueuePage() {
                     <button type="button" onClick={() => refetch()} className="hover:text-foreground">Live · refresh</button>
                   </span>
                 </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(data.appointments as TrackItem[]).map((appt, idx) => (
                   <Card key={idx} className="overflow-hidden">
                     <div className="h-1 bg-primary" />
@@ -153,6 +154,7 @@ export default function TrackQueuePage() {
                     </CardContent>
                   </Card>
                 ))}
+                </div>
               </div>
             )}
           </>

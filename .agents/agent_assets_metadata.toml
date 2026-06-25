@@ -6,3 +6,9 @@ id = "87esT_7cWRn5HOcaoXxOM"
 uri = "file://artifacts/rxmanager/src/assets/hero-bg.jpg"
 type = "image"
 title = "Professional modern hospital lobby interior clean brightly lit, architecture"
+
+[[outputs]]
+id = "od0nt5VdvHEjDRLskNejo"
+uri = "file://exports/qrx-transfer.tar.gz"
+type = "unspecified"
+title = "QRX — Transferable Project Archive"
