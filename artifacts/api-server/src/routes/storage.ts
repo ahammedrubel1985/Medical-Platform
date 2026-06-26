@@ -1,7 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
 import { eq, or, and } from "drizzle-orm";
-import { db, usersTable, doctorsTable, chatMessagesTable, chatConversationsTable, appointmentsTable } from "@workspace/db";
+import { db, usersTable, doctorsTable, chatMessagesTable, chatConversationsTable, appointmentsTable, appSettingsTable } from "@workspace/db";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
@@ -23,6 +23,15 @@ async function getDoctorFromAuth(auth: string | undefined) {
   } catch { return null; }
 }
 
+async function getUserFromAuth(auth: string | undefined) {
+  const claims = verifyAuthToken(auth);
+  if (!claims) return null;
+  try {
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, claims.userId));
+    return user ?? null;
+  } catch { return null; }
+}
+
 // A stored object is publicly readable only if it is referenced as a doctor's
 // profile photo (shown to anonymous patients). Otherwise it is private chat
 // media, readable only by participants of the owning conversation.
@@ -30,6 +39,10 @@ async function canReadObject(objectPath: string, doctorId: number | null): Promi
   const [photoOwner] = await db.select({ id: doctorsTable.id }).from(doctorsTable)
     .where(eq(doctorsTable.photoUrl, objectPath)).limit(1);
   if (photoOwner) return true;
+  // The homepage hero background is public (shown to anonymous visitors).
+  const [heroOwner] = await db.select({ id: appSettingsTable.id }).from(appSettingsTable)
+    .where(eq(appSettingsTable.heroImageUrl, objectPath)).limit(1);
+  if (heroOwner) return true;
   if (!doctorId) return false;
   // Appointment lab reports / prescription uploads (patient PHI) are readable
   // only by the owning doctor (assistants share the doctor's id).
@@ -68,8 +81,9 @@ const ALLOWED_CONTENT_TYPES = new Set([
  * Then uploads the file directly to the returned presigned URL.
  */
 router.post("/storage/uploads/request-url", async (req: Request, res: Response) => {
-  const doc = await getDoctorFromAuth(req.headers.authorization);
-  if (!doc) {
+  // Doctors/assistants (have doctorId) and admins may request upload URLs.
+  const user = await getUserFromAuth(req.headers.authorization);
+  if (!user || (user.role !== "admin" && !user.doctorId)) {
     res.status(401).json({ error: "Not authenticated" });
     return;
   }
