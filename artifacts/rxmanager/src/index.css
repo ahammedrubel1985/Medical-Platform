@@ -4,15 +4,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* SutonnyMJ — drop SutonnyMJ.woff2 / .ttf into public/fonts/ to enable it.
-   Until then, Bangla text gracefully falls back to Hind Siliguri / Tiro Bangla. */
+/* Kalpurush — a free, open Unicode Bangla font (by Ekushey) designed to look
+   like the proprietary ASCII/Bijoy SutonnyMJ. SutonnyMJ cannot render the app's
+   Unicode Bangla text (it maps glyphs onto Latin codes), so Kalpurush is the
+   correct Unicode-native way to get the SutonnyMJ look. */
 @font-face {
-  font-family: 'SutonnyMJ';
+  font-family: 'Kalpurush';
   font-display: swap;
   font-style: normal;
   font-weight: 400 700;
-  src: url('/fonts/SutonnyMJ.woff2') format('woff2'),
-       url('/fonts/SutonnyMJ.ttf') format('truetype');
+  src: url('/fonts/Kalpurush.ttf') format('truetype');
 }
 
 @theme inline {
@@ -141,8 +142,8 @@
   --chart-4: 38 92% 50%;
   --chart-5: 0 72% 51%;
 
-  --app-font-sans: 'Inter', 'SutonnyMJ', 'Hind Siliguri', sans-serif;
-  --app-font-serif: 'SutonnyMJ', 'Tiro Bangla', Georgia, serif;
+  --app-font-sans: 'Inter', 'Kalpurush', 'Hind Siliguri', sans-serif;
+  --app-font-serif: 'Kalpurush', 'Tiro Bangla', Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: 0.5rem; 
   

@@ -12,3 +12,4 @@
 - [Object storage uploads](object-storage-uploads.md) — presigned flow, /objects/ path + storageUrl() serving helper, required server-side 5MB/type/membership validation
 - [Data import scoping](data-import-scoping.md) — migrations import is doctor/assistant-scoped server-side; bulk exports must paginate (page limit capped at 200), not single-shot
 - [Print without header](print-without-header.md) — toggle header off then print via rAF+afterprint, never a fixed setTimeout (race-prone)
+- [Bangla font](bangla-font.md) — use Unicode Kalpurush (self-hosted), NOT SutonnyMJ; SutonnyMJ is ASCII/Bijoy and can't render the app's Unicode Bangla
