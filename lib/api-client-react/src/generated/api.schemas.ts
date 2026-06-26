@@ -732,6 +732,10 @@ export interface AppSettings {
   /** @nullable */
   noticeText?: string | null;
   noticeEnabled?: boolean;
+  /** @nullable */
+  heroImageUrl?: string | null;
+  heroOverlayColor?: string;
+  heroOverlayOpacity?: number;
 }
 
 export interface AppSettingsInput {
@@ -739,6 +743,10 @@ export interface AppSettingsInput {
   /** @nullable */
   noticeText?: string | null;
   noticeEnabled?: boolean;
+  /** @nullable */
+  heroImageUrl?: string | null;
+  heroOverlayColor?: string;
+  heroOverlayOpacity?: number;
 }
 
 export interface DoctorRxSettingsInput {

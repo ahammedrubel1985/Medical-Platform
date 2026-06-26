@@ -257,6 +257,18 @@ export default function DoctorDetailPage() {
                       <span>{doctor.visitingTime}</span>
                     </div>
                   )}
+                  {doctor.chamberAddress2 && (
+                    <div className="flex items-start gap-2">
+                      <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+                      <span>{doctor.chamberAddress2}</span>
+                    </div>
+                  )}
+                  {doctor.visitingTime2 && (
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 shrink-0 text-primary" />
+                      <span>{doctor.visitingTime2}</span>
+                    </div>
+                  )}
                   {doctor.phone && (
                     <div className="flex items-center gap-2">
                       <Phone className="h-4 w-4 shrink-0 text-primary" />

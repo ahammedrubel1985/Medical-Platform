@@ -3781,6 +3781,12 @@ components:
           type: ["string", "null"]
         noticeEnabled:
           type: boolean
+        heroImageUrl:
+          type: ["string", "null"]
+        heroOverlayColor:
+          type: string
+        heroOverlayOpacity:
+          type: integer
 
     AppSettingsInput:
       type: object
@@ -3791,6 +3797,12 @@ components:
           type: ["string", "null"]
         noticeEnabled:
           type: boolean
+        heroImageUrl:
+          type: ["string", "null"]
+        heroOverlayColor:
+          type: string
+        heroOverlayOpacity:
+          type: integer
 
     DoctorRxSettingsInput:
       type: object

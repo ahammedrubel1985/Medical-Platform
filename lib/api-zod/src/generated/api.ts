@@ -1766,7 +1766,10 @@ export const UpdateMyRxSettingsResponse = zod.object({
 export const GetAppSettingsResponse = zod.object({
   "prescriptionQrEnabled": zod.boolean(),
   "noticeText": zod.string().nullish(),
-  "noticeEnabled": zod.boolean().optional()
+  "noticeEnabled": zod.boolean().optional(),
+  "heroImageUrl": zod.string().nullish(),
+  "heroOverlayColor": zod.string().optional(),
+  "heroOverlayOpacity": zod.number().optional()
 })
 
 
@@ -1776,13 +1779,19 @@ export const GetAppSettingsResponse = zod.object({
 export const UpdateAppSettingsBody = zod.object({
   "prescriptionQrEnabled": zod.boolean().optional(),
   "noticeText": zod.string().nullish(),
-  "noticeEnabled": zod.boolean().optional()
+  "noticeEnabled": zod.boolean().optional(),
+  "heroImageUrl": zod.string().nullish(),
+  "heroOverlayColor": zod.string().optional(),
+  "heroOverlayOpacity": zod.number().optional()
 })
 
 export const UpdateAppSettingsResponse = zod.object({
   "prescriptionQrEnabled": zod.boolean(),
   "noticeText": zod.string().nullish(),
-  "noticeEnabled": zod.boolean().optional()
+  "noticeEnabled": zod.boolean().optional(),
+  "heroImageUrl": zod.string().nullish(),
+  "heroOverlayColor": zod.string().optional(),
+  "heroOverlayOpacity": zod.number().optional()
 })
 
 

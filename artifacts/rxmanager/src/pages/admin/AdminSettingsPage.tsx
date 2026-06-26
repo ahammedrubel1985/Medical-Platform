@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
   useGetAdminSettings, useUpdateAdminSettings, getGetAdminSettingsQueryKey,
@@ -14,7 +14,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, MessageSquare, Settings, QrCode, KeyRound, Megaphone } from "lucide-react";
+import { useUpload } from "@workspace/object-storage-web";
+import { storageUrl, MAX_UPLOAD_BYTES, ALLOWED_IMAGE_TYPES } from "@/lib/storage";
+import { Mail, MessageSquare, Settings, QrCode, KeyRound, Megaphone, Image as ImageIcon, Loader2 } from "lucide-react";
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
@@ -40,9 +42,56 @@ export default function AdminSettingsPage() {
   const [sms, setSms] = useState({ smsProvider: "", smsApiKey: "", smsSenderId: "", smsEnabled: false });
   const [notice, setNotice] = useState({ text: "", enabled: false });
 
+  const heroFileRef = useRef<HTMLInputElement | null>(null);
+  const { uploadFile, isUploading } = useUpload({ getAuthToken: () => localStorage.getItem("auth_token") });
+  const [hero, setHero] = useState({ imageUrl: "", overlayColor: "#0f172a", overlayOpacity: 40 });
+
   useEffect(() => {
-    if (appSettings) setNotice({ text: appSettings.noticeText ?? "", enabled: appSettings.noticeEnabled ?? false });
+    if (appSettings) {
+      setNotice({ text: appSettings.noticeText ?? "", enabled: appSettings.noticeEnabled ?? false });
+      setHero({
+        imageUrl: appSettings.heroImageUrl ?? "",
+        overlayColor: appSettings.heroOverlayColor ?? "#0f172a",
+        overlayOpacity: appSettings.heroOverlayOpacity ?? 40,
+      });
+    }
   }, [appSettings]);
+
+  const handleHeroImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast({ title: "Unsupported file", description: "Use JPG, PNG, or WEBP images.", variant: "destructive" });
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast({ title: "File too large", description: "Maximum image size is 5MB.", variant: "destructive" });
+      return;
+    }
+    try {
+      const res = await uploadFile(file);
+      if (!res) throw new Error("upload failed");
+      const saved = await updateAppSettings.mutateAsync({ data: { heroImageUrl: res.objectPath } });
+      setHero(h => ({ ...h, imageUrl: saved.heroImageUrl ?? "" }));
+      toast({ title: "Hero image updated" });
+    } catch { toast({ title: "Failed to upload image", variant: "destructive" }); }
+  };
+
+  const handleRemoveHeroImage = async () => {
+    try {
+      await updateAppSettings.mutateAsync({ data: { heroImageUrl: "" } });
+      setHero(h => ({ ...h, imageUrl: "" }));
+      toast({ title: "Hero image removed" });
+    } catch { toast({ title: "Failed to remove image", variant: "destructive" }); }
+  };
+
+  const handleSaveHero = async () => {
+    try {
+      await updateAppSettings.mutateAsync({ data: { heroOverlayColor: hero.overlayColor, heroOverlayOpacity: hero.overlayOpacity } });
+      toast({ title: "Homepage hero saved" });
+    } catch { toast({ title: "Failed to save hero settings", variant: "destructive" }); }
+  };
 
   const handleSaveNotice = async () => {
     try {
@@ -235,6 +284,51 @@ export default function AdminSettingsPage() {
               <Switch id="noticeEnabled" checked={notice.enabled} onCheckedChange={v => setNotice(n => ({ ...n, enabled: v }))} />
             </div>
             <Button onClick={handleSaveNotice} disabled={updateAppSettings.isPending}>Save Notice</Button>
+          </CardContent>
+        </Card>
+
+        {/* Homepage Hero Background */}
+        <Card>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><ImageIcon className="h-4 w-4 text-primary" />Homepage Hero Background</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-xs text-muted-foreground">Set the background image, overlay color, and contrast for the homepage top section.</p>
+            {/* Live preview */}
+            <div className="relative h-40 rounded-lg overflow-hidden border flex items-center justify-center">
+              {storageUrl(hero.imageUrl) ? (
+                <img src={storageUrl(hero.imageUrl)} alt="Hero preview" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-secondary/10" />
+              )}
+              <div className="absolute inset-0" style={{ backgroundColor: hero.overlayColor, opacity: hero.overlayOpacity / 100 }} />
+              <div className="relative text-center px-4">
+                <p className="text-xl font-bold text-white">Find the Right Doctor</p>
+                <p className="text-sm text-white/85">Live preview of homepage hero</p>
+              </div>
+            </div>
+            <input ref={heroFileRef} type="file" accept="image/*" className="hidden" onChange={handleHeroImageSelect} />
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" disabled={isUploading} onClick={() => heroFileRef.current?.click()}>
+                {isUploading ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <ImageIcon className="h-4 w-4 mr-1.5" />}
+                {hero.imageUrl ? "Change Image" : "Upload Image"}
+              </Button>
+              {hero.imageUrl && (
+                <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={handleRemoveHeroImage}>Remove Image</Button>
+              )}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Overlay color</Label>
+                <div className="flex items-center gap-2">
+                  <input type="color" value={hero.overlayColor} onChange={e => setHero(h => ({ ...h, overlayColor: e.target.value }))} className="h-9 w-12 rounded border bg-background p-1" />
+                  <Input value={hero.overlayColor} onChange={e => setHero(h => ({ ...h, overlayColor: e.target.value }))} className="flex-1" />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Overlay opacity / contrast — {hero.overlayOpacity}%</Label>
+                <input type="range" min={0} max={100} value={hero.overlayOpacity} onChange={e => setHero(h => ({ ...h, overlayOpacity: Number(e.target.value) }))} className="w-full accent-primary" />
+              </div>
+            </div>
+            <Button onClick={handleSaveHero} disabled={updateAppSettings.isPending}>Save Hero Settings</Button>
           </CardContent>
         </Card>
 

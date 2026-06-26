@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { useListDepartments, useListDoctors, useListCountries, useDetectLocation } from "@workspace/api-client-react";
+import { useListDepartments, useListDoctors, useListCountries, useDetectLocation, useGetAppSettings } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { BannerSlot, AdSlot } from "@/components/PromoSlots";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,11 @@ export default function HomePage() {
     .slice(0, 6);
   const { data: countries } = useListCountries();
   const { data: geoData } = useDetectLocation();
+  const { data: appSettings } = useGetAppSettings();
+
+  const heroImg = storageUrl(appSettings?.heroImageUrl);
+  const heroOverlayColor = appSettings?.heroOverlayColor ?? "#0f172a";
+  const heroOverlayOpacity = (appSettings?.heroOverlayOpacity ?? 40) / 100;
 
   useEffect(() => {
     if (geoData && !countryFilter) {
@@ -78,8 +83,14 @@ export default function HomePage() {
   return (
     <PublicLayout>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-16 md:py-28">
-        <div className="container mx-auto px-4">
+      <section className={cn("relative py-16 md:py-28", !heroImg && "bg-gradient-to-br from-primary/10 via-background to-secondary/10")}>
+        {heroImg && (
+          <>
+            <div className="absolute inset-0 bg-cover bg-center pointer-events-none" style={{ backgroundImage: `url(${heroImg})` }} />
+            <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: heroOverlayColor, opacity: heroOverlayOpacity }} />
+          </>
+        )}
+        <div className="container mx-auto px-4 relative z-10">
           {detectedCountryName && (
             <div className="flex items-center justify-center mb-6">
               <Badge variant="secondary" className="text-sm px-4 py-1.5 gap-2">
@@ -88,13 +99,13 @@ export default function HomePage() {
               </Badge>
             </div>
           )}
-          <div className="text-center mb-8">
+          <div className={cn("text-center mb-8", heroImg && "text-white")}>
             <Badge className="mb-4" variant="secondary">International Doctor Directory</Badge>
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
               Find the Right Doctor,<br />
-              <span className="text-primary">Book Instantly</span>
+              <span className={heroImg ? "text-teal-300" : "text-primary"}>Book Instantly</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            <p className={cn("text-lg md:text-xl mb-8 max-w-2xl mx-auto", heroImg ? "text-white/85" : "text-muted-foreground")}>
               Search verified doctors across the world. Check availability, book appointments, and track your queue — all in one place.
             </p>
           </div>
@@ -130,11 +141,11 @@ export default function HomePage() {
             </div>
           </form>
 
-          <div className="flex items-center justify-center gap-8 mt-10 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /><span>500+ Doctors</span></div>
-            <div className="flex items-center gap-2"><Building2 className="h-4 w-4 text-primary" /><span>12 Departments</span></div>
-            <div className="flex items-center gap-2"><Award className="h-4 w-4 text-primary" /><span>BMDC Verified</span></div>
-            <div className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary" /><span>International</span></div>
+          <div className={cn("flex items-center justify-center gap-8 mt-10 text-sm", heroImg ? "text-white/90" : "text-muted-foreground")}>
+            <div className="flex items-center gap-2"><Users className={cn("h-4 w-4", heroImg ? "text-teal-300" : "text-primary")} /><span>500+ Doctors</span></div>
+            <div className="flex items-center gap-2"><Building2 className={cn("h-4 w-4", heroImg ? "text-teal-300" : "text-primary")} /><span>12 Departments</span></div>
+            <div className="flex items-center gap-2"><Award className={cn("h-4 w-4", heroImg ? "text-teal-300" : "text-primary")} /><span>BMDC Verified</span></div>
+            <div className="flex items-center gap-2"><Globe className={cn("h-4 w-4", heroImg ? "text-teal-300" : "text-primary")} /><span>International</span></div>
           </div>
         </div>
       </section>

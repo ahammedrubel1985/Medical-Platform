@@ -34,6 +34,13 @@ import { downloadObject } from "@/lib/storage";
 /* ── Constants ─────────────────────────────────────────────────────── */
 
 const DOSE_BTNS = ["১+০+০","০+১+০","০+০+১","১+০+১","১+১+০","০+১+১","১+১+১","২+০+২","১/২+০+১/২","১ চামচ"];
+// Extended, editable dose options for the dropdown (datalist). Doctors can still type freely.
+const DOSE_OPTIONS = [
+  "১+০+০","০+১+০","০+০+১","১+০+১","১+১+০","০+১+১","১+১+১","১+১+১+১","২+২+২","২+০+২",
+  "১/২+০+১/২","১/২+১/২+১/২","০+০+১/২","১/২+০+০","২+০+০","০+০+২","০+২+০",
+  "১ চামচ","১ চামচ+০+১ চামচ","১ চামচ+১ চামচ+১ চামচ","২ চামচ","১/২ চামচ",
+  "১ ফোঁটা","২ ফোঁটা","৩ ফোঁটা","প্রয়োজনমতো",
+];
 const DOSE_FORMS = ["Tab","Cap","Syrup","Susp","Drop","Inj","Cream","Ointment","Gel","Inhaler","Sachet","Suppository","Solution","Lotion","Spray","Powder","Eye Drop","Ear Drop","Nasal Spray","Chewable","Lozenge"];
 
 // Local (not UTC) YYYY-MM-DD — matches the <input type="date"> calendar value.
@@ -1092,7 +1099,7 @@ export default function NewPrescriptionPage() {
                   <div className="max-h-40 overflow-y-auto space-y-1">
                     {filteredQ.length > 0 && <p className="text-[10px] text-muted-foreground font-semibold uppercase">{L.queueLabel}</p>}
                     {filteredQ.map(e => (
-                      <button key={e.id} type="button" onClick={() => loadFromQueue(e)}
+                      <button key={e.id} type="button" onClick={() => { loadFromQueue(e); setShowLoadPatient(false); }}
                         className={cn("w-full text-left px-2 py-1 rounded hover:bg-primary/10 border text-xs", e.status === "serving" ? "border-green-400 bg-green-50 dark:bg-green-950/20" : "border-transparent")}>
                         <span className="font-medium">#{e.serialNo} {e.patientName}</span>
                         {e.status === "serving" && <span className="text-green-600 ml-1">▶</span>}
@@ -1101,7 +1108,7 @@ export default function NewPrescriptionPage() {
                     ))}
                     {filteredA.length > 0 && <p className="text-[10px] text-muted-foreground font-semibold uppercase mt-1">{L.apptLabel}</p>}
                     {filteredA.map(a => (
-                      <button key={a.id} type="button" onClick={() => loadFromAppt(a)}
+                      <button key={a.id} type="button" onClick={() => { loadFromAppt(a); setShowLoadPatient(false); }}
                         className="w-full text-left px-2 py-1 rounded hover:bg-primary/10 border border-transparent text-xs">
                         <span className="font-medium">#{a._serial} {a.patientName}</span>
                         {a.patientPhone && <p className="text-[10px] text-muted-foreground">{a.patientPhone}</p>}
@@ -1109,7 +1116,7 @@ export default function NewPrescriptionPage() {
                     ))}
                     {filteredP.length > 0 && <p className="text-[10px] text-muted-foreground font-semibold uppercase mt-1">{L.patientsLabel}</p>}
                     {filteredP.slice(0, 8).map(p => (
-                      <button key={`p${p.id}`} type="button" onClick={() => loadFromPatient(p)}
+                      <button key={`p${p.id}`} type="button" onClick={() => { loadFromPatient(p); setShowLoadPatient(false); }}
                         className="w-full text-left px-2 py-1 rounded hover:bg-primary/10 border border-transparent text-xs">
                         <span className="font-medium">{p.patientName}</span>
                         {p.patientPhone && <p className="text-[10px] text-muted-foreground">{p.patientPhone}</p>}
@@ -1403,11 +1410,15 @@ export default function NewPrescriptionPage() {
                         </button>
                       ))}
                       <Input
-                        className="h-7 w-24 text-xs"
+                        list="dose-list"
+                        className="h-7 w-32 text-xs"
                         placeholder={L.customDose}
-                        value={DOSE_BTNS.includes(currentMed.dose) ? "" : currentMed.dose}
+                        value={currentMed.dose}
                         onChange={e => setCurrentMed(m => ({ ...m, dose: e.target.value }))}
                       />
+                      <datalist id="dose-list">
+                        {DOSE_OPTIONS.map(d => <option key={d} value={d} />)}
+                      </datalist>
                     </div>
                   </div>
 

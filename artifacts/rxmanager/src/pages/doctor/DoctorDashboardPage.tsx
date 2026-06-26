@@ -115,7 +115,7 @@ export default function DoctorDashboardPage() {
             <p className="text-muted-foreground mt-1">Here's your practice overview for today</p>
           </div>
           {/* Online Status Toggle */}
-          <Card className="shrink-0">
+          <Card className="w-full sm:w-auto shrink-0">
             <CardContent className="p-3">
               <p className="text-xs text-muted-foreground mb-2 font-medium">Your Status</p>
               <div className="flex gap-2 flex-wrap">

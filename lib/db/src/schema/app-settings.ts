@@ -10,6 +10,11 @@ export const appSettingsTable = pgTable("app_settings", {
   // Master-admin broadcast notice shown on doctor dashboards.
   noticeText: text("notice_text"),
   noticeEnabled: boolean("notice_enabled").notNull().default(false),
+  // Homepage hero background (admin-managed). Object path for the image plus
+  // an overlay color + opacity (0-100) to control contrast over the image.
+  heroImageUrl: text("hero_image_url"),
+  heroOverlayColor: text("hero_overlay_color").notNull().default("#0f172a"),
+  heroOverlayOpacity: integer("hero_overlay_opacity").notNull().default(40),
   // SMTP email config (admin-managed; falls back to env when null).
   smtpHost: text("smtp_host"),
   smtpPort: integer("smtp_port"),
