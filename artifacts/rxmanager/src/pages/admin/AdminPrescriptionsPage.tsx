@@ -48,6 +48,16 @@ export default function AdminPrescriptionsPage() {
     setPage(1);
   };
 
+  const medicinesText = (p: Prescription) =>
+    (p.items ?? [])
+      .map(it => {
+        const head = [it.dosageForm, it.medicineName, it.strength].filter(Boolean).join(" ");
+        const tail = [it.dose, it.mealTiming, it.duration].filter(Boolean).join(" — ");
+        return tail ? `${head} (${tail})` : head;
+      })
+      .filter(Boolean)
+      .join(" | ");
+
   const toRows = (list: Prescription[]) => list.map(p => ({
     Reference: p.referenceNo ?? "",
     Patient: p.patientName,
@@ -56,6 +66,7 @@ export default function AdminPrescriptionsPage() {
     Gender: p.patientGender ?? "",
     Doctor: p.doctorName ?? "",
     Diagnosis: p.diagnosis ?? "",
+    Medicines: medicinesText(p),
     Date: new Date(p.createdAt).toLocaleDateString(),
   }));
 

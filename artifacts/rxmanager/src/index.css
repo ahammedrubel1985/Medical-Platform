@@ -4,6 +4,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* SutonnyMJ — drop SutonnyMJ.woff2 / .ttf into public/fonts/ to enable it.
+   Until then, Bangla text gracefully falls back to Hind Siliguri / Tiro Bangla. */
+@font-face {
+  font-family: 'SutonnyMJ';
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400 700;
+  src: url('/fonts/SutonnyMJ.woff2') format('woff2'),
+       url('/fonts/SutonnyMJ.ttf') format('truetype');
+}
+
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -130,8 +141,8 @@
   --chart-4: 38 92% 50%;
   --chart-5: 0 72% 51%;
 
-  --app-font-sans: 'Inter', 'Hind Siliguri', sans-serif;
-  --app-font-serif: 'Tiro Bangla', Georgia, serif;
+  --app-font-sans: 'Inter', 'SutonnyMJ', 'Hind Siliguri', sans-serif;
+  --app-font-serif: 'SutonnyMJ', 'Tiro Bangla', Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: 0.5rem; 
   

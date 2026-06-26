@@ -34,6 +34,15 @@ import { downloadObject } from "@/lib/storage";
 /* ── Constants ─────────────────────────────────────────────────────── */
 
 const DOSE_BTNS = ["১+০+০","০+১+০","০+০+১","১+০+১","১+১+০","০+১+১","১+১+১","২+০+২","১/২+০+১/২","১ চামচ"];
+const DOSE_FORMS = ["Tab","Cap","Syrup","Susp","Drop","Inj","Cream","Ointment","Gel","Inhaler","Sachet","Suppository","Solution","Lotion","Spray","Powder","Eye Drop","Ear Drop","Nasal Spray","Chewable","Lozenge"];
+
+// Local (not UTC) YYYY-MM-DD — matches the <input type="date"> calendar value.
+const toLocalDateStr = (d: Date) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
 const TIMING_BTNS = ["খালি পেটে","ভরা পেটে","রাতে ঘুমাবার আগে","প্রয়োজনে","সকালে খালি পেটে"];
 const IX_CHIPS = ["CBC","Urine R/E","Blood Sugar (F)","Blood Sugar (R)","HbA1c","Lipid Profile","LFT","KFT","ECG","CXR","TSH","Stool R/E","USG Abdomen","Creatinine","PT/INR","Blood Culture","Urine Culture","Serum Electrolytes"];
 const ADVICE_CHIPS_BN = [
@@ -538,10 +547,12 @@ export default function NewPrescriptionPage() {
   const allQueue = [...(queueData?.serving ?? []), ...(queueData?.waiting ?? [])];
   const allAppts = apptData?.appointments ?? [];
 
-  // Patient list = unique patients from this doctor's prescription history.
+  // Patient list = unique patients from this doctor's prescription history,
+  // scoped to the selected loader date (only patients seen on that date).
   const patientList = (() => {
     const seen = new Map<string, Prescription>();
     for (const p of rxHistory ?? []) {
+      if (toLocalDateStr(new Date(p.createdAt)) !== loaderDate) continue;
       const key = `${(p.patientName ?? "").toLowerCase()}|${p.patientPhone ?? ""}`;
       if (!seen.has(key)) seen.set(key, p);
     }
@@ -1373,7 +1384,10 @@ export default function NewPrescriptionPage() {
                     <div className="grid grid-cols-3 gap-1 mt-1">
                       <Input className="h-6 text-xs" placeholder={L.genericName} value={currentMed.genericName} onChange={e => setCurrentMed(m => ({ ...m, genericName: e.target.value }))} />
                       <Input className="h-6 text-xs" placeholder={L.strengthPlaceholder} value={currentMed.strength} onChange={e => setCurrentMed(m => ({ ...m, strength: e.target.value }))} />
-                      <Input className="h-6 text-xs" placeholder={L.formPlaceholder} value={currentMed.dosageForm} onChange={e => setCurrentMed(m => ({ ...m, dosageForm: e.target.value }))} />
+                      <Input list="dosage-forms" className="h-6 text-xs" placeholder={L.formPlaceholder} value={currentMed.dosageForm} onChange={e => setCurrentMed(m => ({ ...m, dosageForm: e.target.value }))} />
+                      <datalist id="dosage-forms">
+                        {DOSE_FORMS.map(f => <option key={f} value={f} />)}
+                      </datalist>
                     </div>
                   </div>
 

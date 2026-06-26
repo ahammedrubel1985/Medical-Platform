@@ -9,12 +9,25 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, MapPin, Star, Stethoscope, Clock, ChevronRight, Users, Award, Building2, Globe, ShieldCheck, Video, Zap, Wifi } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { storageUrl } from "@/lib/storage";
 
 function OnlineStatusDot({ status }: { status?: string | null }) {
   if (!status || status === "offline") return <span className="h-2.5 w-2.5 rounded-full bg-gray-400 border border-white" />;
   if (status === "online") return <span className="h-2.5 w-2.5 rounded-full bg-green-500 border border-white animate-pulse" />;
   if (status === "busy") return <span className="h-2.5 w-2.5 rounded-full bg-yellow-500 border border-white" />;
   return <span className="h-2.5 w-2.5 rounded-full bg-orange-400 border border-white" />;
+}
+
+function DocAvatar({ name, photoUrl, sizeClass, bgClass, textClass }: { name: string; photoUrl?: string | null; sizeClass: string; bgClass: string; textClass: string }) {
+  const [err, setErr] = useState(false);
+  const src = storageUrl(photoUrl);
+  if (src && !err) return <img src={src} alt={name} onError={() => setErr(true)} className={cn(sizeClass, "rounded-full object-cover")} />;
+  return (
+    <div className={cn(sizeClass, "rounded-full flex items-center justify-center", bgClass)}>
+      <span className={textClass}>{name.charAt(0)}</span>
+    </div>
+  );
 }
 
 export default function HomePage() {
@@ -131,7 +144,7 @@ export default function HomePage() {
 
       {/* Online Doctors Now */}
       {onlineDoctors && onlineDoctors.doctors.length > 0 && (
-        <section className="py-12 bg-green-50/50">
+        <section className="py-12 bg-background">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
@@ -148,9 +161,7 @@ export default function HomePage() {
                   <Card className="hover:shadow-md transition-shadow cursor-pointer group">
                     <CardContent className="p-4 text-center">
                       <div className="relative inline-block mb-2">
-                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-                          <span className="text-lg text-primary font-bold">{doc.name.charAt(0)}</span>
-                        </div>
+                        <DocAvatar name={doc.name} photoUrl={doc.photoUrl} sizeClass="h-12 w-12 mx-auto" bgClass="bg-primary/10" textClass="text-lg text-primary font-bold" />
                         <div className="absolute -bottom-0.5 -right-0.5 border-2 border-white rounded-full">
                           <OnlineStatusDot status={doc.onlineStatus} />
                         </div>
@@ -208,9 +219,7 @@ export default function HomePage() {
                   <CardContent className="p-5">
                     <div className="flex gap-4 mb-4">
                       <div className="relative shrink-0">
-                        <div className="h-16 w-16 rounded-full bg-amber-50 flex items-center justify-center">
-                          <span className="text-2xl text-amber-600 font-bold">{doc.name.charAt(0)}</span>
-                        </div>
+                        <DocAvatar name={doc.name} photoUrl={doc.photoUrl} sizeClass="h-16 w-16" bgClass="bg-amber-50" textClass="text-2xl text-amber-600 font-bold" />
                         <div className="absolute -bottom-0.5 -right-0.5 border-2 border-white rounded-full">
                           <OnlineStatusDot status={doc.onlineStatus} />
                         </div>
@@ -270,9 +279,7 @@ export default function HomePage() {
                   <CardContent className="p-5">
                     <div className="flex gap-4 mb-4">
                       <div className="relative shrink-0">
-                        <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-                          <span className="text-2xl text-primary font-bold">{doc.name.charAt(0)}</span>
-                        </div>
+                        <DocAvatar name={doc.name} photoUrl={doc.photoUrl} sizeClass="h-16 w-16" bgClass="bg-primary/10" textClass="text-2xl text-primary font-bold" />
                         <div className="absolute -bottom-0.5 -right-0.5 border-2 border-white rounded-full">
                           <OnlineStatusDot status={doc.onlineStatus} />
                         </div>
