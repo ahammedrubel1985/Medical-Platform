@@ -14,10 +14,23 @@ import { storageUrl } from "@/lib/storage";
 
 function OnlineStatusDot({ status }: { status?: string | null }) {
   if (!status || status === "offline") return <span className="h-2.5 w-2.5 rounded-full bg-gray-400 border border-white" />;
-  if (status === "online") return <span className="h-2.5 w-2.5 rounded-full bg-green-500 border border-white animate-pulse" />;
+  if (status === "online") return <span className="h-3 w-3 rounded-full bg-green-500 ring-2 ring-green-500/40 border border-white animate-pulse" />;
   if (status === "busy") return <span className="h-2.5 w-2.5 rounded-full bg-yellow-500 border border-white" />;
   return <span className="h-2.5 w-2.5 rounded-full bg-orange-400 border border-white" />;
 }
+
+// Unmistakable green "Online" pill shown on doctor cards when the doctor is live.
+function OnlineLabel({ status }: { status?: string | null }) {
+  if (status !== "online") return null;
+  return (
+    <Badge className="bg-green-500 text-white border-transparent text-[10px] gap-1 px-2 py-0.5 hover:bg-green-500">
+      <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />Online
+    </Badge>
+  );
+}
+
+// Admin-configurable accent for homepage doctor cards (falls back to primary).
+const doctorCardAccent = { borderTopColor: "hsl(var(--doctor-card, var(--primary)))" } as const;
 
 function DocAvatar({ name, photoUrl, sizeClass, bgClass, textClass }: { name: string; photoUrl?: string | null; sizeClass: string; bgClass: string; textClass: string }) {
   const [err, setErr] = useState(false);
@@ -169,7 +182,7 @@ export default function HomePage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {onlineDoctors.doctors.map(doc => (
                 <Link key={doc.id} href={`/doctors/${doc.id}`}>
-                  <Card className="hover:shadow-md transition-shadow cursor-pointer group">
+                  <Card className="hover:shadow-md transition-shadow cursor-pointer group border-t-2" style={doctorCardAccent}>
                     <CardContent className="p-4 text-center">
                       <div className="relative inline-block mb-2">
                         <DocAvatar name={doc.name} photoUrl={doc.photoUrl} sizeClass="h-12 w-12 mx-auto" bgClass="bg-primary/10" textClass="text-lg text-primary font-bold" />
@@ -179,6 +192,7 @@ export default function HomePage() {
                       </div>
                       <p className="font-medium text-sm group-hover:text-primary truncate">{doc.name}</p>
                       <p className="text-xs text-muted-foreground truncate">{doc.specialtyName || doc.departmentName}</p>
+                      <div className="mt-1.5 flex justify-center"><OnlineLabel status={doc.onlineStatus} /></div>
                     </CardContent>
                   </Card>
                 </Link>
@@ -226,7 +240,7 @@ export default function HomePage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {seniorDoctors.map(doc => (
-                <Card key={doc.id} className="hover:shadow-lg transition-shadow group">
+                <Card key={doc.id} className="hover:shadow-lg transition-shadow group border-t-2" style={doctorCardAccent}>
                   <CardContent className="p-5">
                     <div className="flex gap-4 mb-4">
                       <div className="relative shrink-0">
@@ -242,6 +256,7 @@ export default function HomePage() {
                         </div>
                         <p className="text-sm text-muted-foreground truncate">{doc.degree}</p>
                         <div className="flex flex-wrap gap-1 mt-1.5">
+                          <OnlineLabel status={doc.onlineStatus} />
                           {doc.departmentName && <Badge variant="secondary" className="text-xs">{doc.departmentName}</Badge>}
                           <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-xs gap-1"><Award className="h-2.5 w-2.5" />{doc.bmdcValidityYears} yrs BMDC</Badge>
                         </div>
@@ -286,7 +301,7 @@ export default function HomePage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {featuredData.doctors.map(doc => (
-                <Card key={doc.id} className="hover:shadow-lg transition-shadow group">
+                <Card key={doc.id} className="hover:shadow-lg transition-shadow group border-t-2" style={doctorCardAccent}>
                   <CardContent className="p-5">
                     <div className="flex gap-4 mb-4">
                       <div className="relative shrink-0">
@@ -302,6 +317,7 @@ export default function HomePage() {
                         </div>
                         <p className="text-sm text-muted-foreground truncate">{doc.degree}</p>
                         <div className="flex flex-wrap gap-1 mt-1.5">
+                          <OnlineLabel status={doc.onlineStatus} />
                           {doc.departmentName && <Badge variant="secondary" className="text-xs">{doc.departmentName}</Badge>}
                           {doc.onlineConsultationAvailable && <Badge className="bg-green-50 text-green-700 border-green-200 text-xs gap-1"><Video className="h-2.5 w-2.5" />Online</Badge>}
                         </div>

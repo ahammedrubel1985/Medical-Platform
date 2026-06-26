@@ -32,3 +32,5 @@ Frontend serving helper: `artifacts/rxmanager/src/lib/storage.ts` → `storageUr
 Copied infra files (`lib/objectStorage.ts`, `lib/objectAcl.ts`, `routes/storage.ts`) are from the object-storage skill — don't rewrite. The skill's `objectStorage.ts` needs a `(await response.json()) as {signed_url: string}` cast to pass strict TS.
 
 Project is React 19, so Uppy v5 (peer react>=19) installs cleanly — no pnpm react override needed (the `$react` override broke install; removed).
+
+**Public read = DB-referenced whitelist:** `routes/storage.ts` `canReadObject()` only serves an object to anonymous users if its objectPath is referenced by a column whitelisted there (doctor photoUrl, app_settings.heroImageUrl, blog_posts.coverImageUrl). Any NEW feature with publicly-shown uploaded media MUST add its column to this whitelist or the image 403s for logged-out visitors.

@@ -6,7 +6,7 @@ import {
   Stethoscope, LogOut, Menu, LayoutDashboard, Users, Calendar, Settings, 
   ClipboardPlus, Activity, MapPin, List, Building, CreditCard, Image as ImageIcon,
   Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon, Languages,
-  ArrowLeft, Pill, ShieldCheck, ClipboardList, Megaphone, Database
+  ArrowLeft, Pill, ShieldCheck, ClipboardList, Megaphone, Database, Newspaper, Link2
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -134,6 +134,8 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
     { name: t("locations"), href: "/admin/locations", icon: MapPin },
     { name: t("banners"), href: "/admin/banners", icon: ImageIcon },
     { name: t("advertisements"), href: "/admin/advertisements", icon: Megaphone },
+    { name: t("blog"), href: "/admin/blog", icon: Newspaper },
+    { name: t("menuLinks"), href: "/admin/menu-links", icon: Link2 },
     { name: t("dataMigration"), href: "/admin/migrations", icon: Database },
     { name: t("auditLogs"), href: "/admin/audit-logs", icon: ShieldCheck },
     { name: t("settings"), href: "/admin/settings", icon: Settings },

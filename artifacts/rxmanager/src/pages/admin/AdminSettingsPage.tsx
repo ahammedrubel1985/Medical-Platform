@@ -16,7 +16,26 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useUpload } from "@workspace/object-storage-web";
 import { storageUrl, MAX_UPLOAD_BYTES, ALLOWED_IMAGE_TYPES } from "@/lib/storage";
-import { Mail, MessageSquare, Settings, QrCode, KeyRound, Megaphone, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Mail, MessageSquare, Settings, QrCode, KeyRound, Megaphone, Image as ImageIcon, Loader2, Palette } from "lucide-react";
+
+const THEME_DEFAULTS = {
+  themeColorsEnabled: false,
+  themePrimaryLight: "#0d9488", themePrimaryDark: "#2dd4bf",
+  themeBgLight: "#ffffff", themeBgDark: "#0f172a",
+  doctorCardLight: "#0d9488", doctorCardDark: "#2dd4bf",
+};
+
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs">{label}</Label>
+      <div className="flex items-center gap-2">
+        <input type="color" value={value} onChange={e => onChange(e.target.value)} className="h-9 w-12 rounded border bg-background p-1" />
+        <Input value={value} onChange={e => onChange(e.target.value)} className="flex-1" />
+      </div>
+    </div>
+  );
+}
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
@@ -45,6 +64,7 @@ export default function AdminSettingsPage() {
   const heroFileRef = useRef<HTMLInputElement | null>(null);
   const { uploadFile, isUploading } = useUpload({ getAuthToken: () => localStorage.getItem("auth_token") });
   const [hero, setHero] = useState({ imageUrl: "", overlayColor: "#0f172a", overlayOpacity: 40 });
+  const [themeColors, setThemeColors] = useState(THEME_DEFAULTS);
 
   useEffect(() => {
     if (appSettings) {
@@ -54,8 +74,24 @@ export default function AdminSettingsPage() {
         overlayColor: appSettings.heroOverlayColor ?? "#0f172a",
         overlayOpacity: appSettings.heroOverlayOpacity ?? 40,
       });
+      setThemeColors({
+        themeColorsEnabled: appSettings.themeColorsEnabled ?? false,
+        themePrimaryLight: appSettings.themePrimaryLight ?? THEME_DEFAULTS.themePrimaryLight,
+        themePrimaryDark: appSettings.themePrimaryDark ?? THEME_DEFAULTS.themePrimaryDark,
+        themeBgLight: appSettings.themeBgLight ?? THEME_DEFAULTS.themeBgLight,
+        themeBgDark: appSettings.themeBgDark ?? THEME_DEFAULTS.themeBgDark,
+        doctorCardLight: appSettings.doctorCardLight ?? THEME_DEFAULTS.doctorCardLight,
+        doctorCardDark: appSettings.doctorCardDark ?? THEME_DEFAULTS.doctorCardDark,
+      });
     }
   }, [appSettings]);
+
+  const handleSaveThemeColors = async () => {
+    try {
+      await updateAppSettings.mutateAsync({ data: { ...themeColors } });
+      toast({ title: "Theme colors saved", description: themeColors.themeColorsEnabled ? "Custom colors are now live." : "Custom colors disabled — using defaults." });
+    } catch { toast({ title: "Failed to save theme colors", variant: "destructive" }); }
+  };
 
   const handleHeroImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -329,6 +365,36 @@ export default function AdminSettingsPage() {
               </div>
             </div>
             <Button onClick={handleSaveHero} disabled={updateAppSettings.isPending}>Save Hero Settings</Button>
+          </CardContent>
+        </Card>
+
+        {/* Site Theme Colors */}
+        <Card>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><Palette className="h-4 w-4 text-primary" />Site Theme Colors</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-xs text-muted-foreground">Customize the site's primary, background, and doctor-card accent colors for both light and dark mode. Applied across the whole site at runtime.</p>
+            <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
+              <Label htmlFor="themeColorsEnabled" className="flex flex-col gap-0.5">
+                <span>Enable custom theme colors</span>
+                <span className="text-xs font-normal text-muted-foreground">When off, the site uses its built-in palette</span>
+              </Label>
+              <Switch id="themeColorsEnabled" checked={themeColors.themeColorsEnabled} onCheckedChange={v => setThemeColors(c => ({ ...c, themeColorsEnabled: v }))} />
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Light mode</p>
+                <ColorField label="Primary" value={themeColors.themePrimaryLight} onChange={v => setThemeColors(c => ({ ...c, themePrimaryLight: v }))} />
+                <ColorField label="Background" value={themeColors.themeBgLight} onChange={v => setThemeColors(c => ({ ...c, themeBgLight: v }))} />
+                <ColorField label="Doctor card accent" value={themeColors.doctorCardLight} onChange={v => setThemeColors(c => ({ ...c, doctorCardLight: v }))} />
+              </div>
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Dark mode</p>
+                <ColorField label="Primary" value={themeColors.themePrimaryDark} onChange={v => setThemeColors(c => ({ ...c, themePrimaryDark: v }))} />
+                <ColorField label="Background" value={themeColors.themeBgDark} onChange={v => setThemeColors(c => ({ ...c, themeBgDark: v }))} />
+                <ColorField label="Doctor card accent" value={themeColors.doctorCardDark} onChange={v => setThemeColors(c => ({ ...c, doctorCardDark: v }))} />
+              </div>
+            </div>
+            <Button onClick={handleSaveThemeColors} disabled={updateAppSettings.isPending}>Save Theme Colors</Button>
           </CardContent>
         </Card>
 

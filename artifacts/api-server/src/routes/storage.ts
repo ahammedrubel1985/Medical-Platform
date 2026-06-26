@@ -1,7 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
 import { eq, or, and } from "drizzle-orm";
-import { db, usersTable, doctorsTable, chatMessagesTable, chatConversationsTable, appointmentsTable, appSettingsTable } from "@workspace/db";
+import { db, usersTable, doctorsTable, chatMessagesTable, chatConversationsTable, appointmentsTable, appSettingsTable, blogPostsTable } from "@workspace/db";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
@@ -43,6 +43,10 @@ async function canReadObject(objectPath: string, doctorId: number | null): Promi
   const [heroOwner] = await db.select({ id: appSettingsTable.id }).from(appSettingsTable)
     .where(eq(appSettingsTable.heroImageUrl, objectPath)).limit(1);
   if (heroOwner) return true;
+  // Blog cover images are public (shown on the public /blog pages).
+  const [blogCover] = await db.select({ id: blogPostsTable.id }).from(blogPostsTable)
+    .where(eq(blogPostsTable.coverImageUrl, objectPath)).limit(1);
+  if (blogCover) return true;
   if (!doctorId) return false;
   // Appointment lab reports / prescription uploads (patient PHI) are readable
   // only by the owning doctor (assistants share the doctor's id).

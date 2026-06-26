@@ -736,6 +736,19 @@ export interface AppSettings {
   heroImageUrl?: string | null;
   heroOverlayColor?: string;
   heroOverlayOpacity?: number;
+  themeColorsEnabled?: boolean;
+  /** @nullable */
+  themePrimaryLight?: string | null;
+  /** @nullable */
+  themePrimaryDark?: string | null;
+  /** @nullable */
+  themeBgLight?: string | null;
+  /** @nullable */
+  themeBgDark?: string | null;
+  /** @nullable */
+  doctorCardLight?: string | null;
+  /** @nullable */
+  doctorCardDark?: string | null;
 }
 
 export interface AppSettingsInput {
@@ -747,6 +760,19 @@ export interface AppSettingsInput {
   heroImageUrl?: string | null;
   heroOverlayColor?: string;
   heroOverlayOpacity?: number;
+  themeColorsEnabled?: boolean;
+  /** @nullable */
+  themePrimaryLight?: string | null;
+  /** @nullable */
+  themePrimaryDark?: string | null;
+  /** @nullable */
+  themeBgLight?: string | null;
+  /** @nullable */
+  themeBgDark?: string | null;
+  /** @nullable */
+  doctorCardLight?: string | null;
+  /** @nullable */
+  doctorCardDark?: string | null;
 }
 
 export interface DoctorRxSettingsInput {
@@ -886,6 +912,91 @@ export interface BannerInput {
   startDate?: string | null;
   /** @nullable */
   endDate?: string | null;
+  isActive?: boolean;
+}
+
+export type BlogPostStatus = typeof BlogPostStatus[keyof typeof BlogPostStatus];
+
+
+export const BlogPostStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface BlogPost {
+  id: number;
+  title: string;
+  slug: string;
+  /** @nullable */
+  excerpt?: string | null;
+  content?: string;
+  /** @nullable */
+  coverImageUrl?: string | null;
+  /** @nullable */
+  authorName?: string | null;
+  status: BlogPostStatus;
+  /** @nullable */
+  publishedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type BlogPostInputStatus = typeof BlogPostInputStatus[keyof typeof BlogPostInputStatus];
+
+
+export const BlogPostInputStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface BlogPostInput {
+  title: string;
+  slug?: string;
+  /** @nullable */
+  excerpt?: string | null;
+  content?: string;
+  /** @nullable */
+  coverImageUrl?: string | null;
+  /** @nullable */
+  authorName?: string | null;
+  status?: BlogPostInputStatus;
+}
+
+export type MenuItemLocation = typeof MenuItemLocation[keyof typeof MenuItemLocation];
+
+
+export const MenuItemLocation = {
+  header: 'header',
+  footer: 'footer',
+  both: 'both',
+} as const;
+
+export interface MenuItem {
+  id: number;
+  label: string;
+  url: string;
+  location: MenuItemLocation;
+  displayOrder?: number;
+  openInNewTab?: boolean;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export type MenuItemInputLocation = typeof MenuItemInputLocation[keyof typeof MenuItemInputLocation];
+
+
+export const MenuItemInputLocation = {
+  header: 'header',
+  footer: 'footer',
+  both: 'both',
+} as const;
+
+export interface MenuItemInput {
+  label: string;
+  url: string;
+  location?: MenuItemInputLocation;
+  displayOrder?: number;
+  openInNewTab?: boolean;
   isActive?: boolean;
 }
 
@@ -1403,6 +1514,21 @@ export type ListBannersParams = {
 position?: string;
 /**
  * Admin only — include inactive banners
+ */
+all?: string;
+};
+
+export type ListBlogPostsParams = {
+/**
+ * Admin only — include drafts
+ */
+all?: string;
+};
+
+export type ListMenuItemsParams = {
+location?: string;
+/**
+ * Admin only — include inactive
  */
 all?: string;
 };

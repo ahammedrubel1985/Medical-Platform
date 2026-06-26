@@ -1769,7 +1769,14 @@ export const GetAppSettingsResponse = zod.object({
   "noticeEnabled": zod.boolean().optional(),
   "heroImageUrl": zod.string().nullish(),
   "heroOverlayColor": zod.string().optional(),
-  "heroOverlayOpacity": zod.number().optional()
+  "heroOverlayOpacity": zod.number().optional(),
+  "themeColorsEnabled": zod.boolean().optional(),
+  "themePrimaryLight": zod.string().nullish(),
+  "themePrimaryDark": zod.string().nullish(),
+  "themeBgLight": zod.string().nullish(),
+  "themeBgDark": zod.string().nullish(),
+  "doctorCardLight": zod.string().nullish(),
+  "doctorCardDark": zod.string().nullish()
 })
 
 
@@ -1782,7 +1789,14 @@ export const UpdateAppSettingsBody = zod.object({
   "noticeEnabled": zod.boolean().optional(),
   "heroImageUrl": zod.string().nullish(),
   "heroOverlayColor": zod.string().optional(),
-  "heroOverlayOpacity": zod.number().optional()
+  "heroOverlayOpacity": zod.number().optional(),
+  "themeColorsEnabled": zod.boolean().optional(),
+  "themePrimaryLight": zod.string().nullish(),
+  "themePrimaryDark": zod.string().nullish(),
+  "themeBgLight": zod.string().nullish(),
+  "themeBgDark": zod.string().nullish(),
+  "doctorCardLight": zod.string().nullish(),
+  "doctorCardDark": zod.string().nullish()
 })
 
 export const UpdateAppSettingsResponse = zod.object({
@@ -1791,7 +1805,14 @@ export const UpdateAppSettingsResponse = zod.object({
   "noticeEnabled": zod.boolean().optional(),
   "heroImageUrl": zod.string().nullish(),
   "heroOverlayColor": zod.string().optional(),
-  "heroOverlayOpacity": zod.number().optional()
+  "heroOverlayOpacity": zod.number().optional(),
+  "themeColorsEnabled": zod.boolean().optional(),
+  "themePrimaryLight": zod.string().nullish(),
+  "themePrimaryDark": zod.string().nullish(),
+  "themeBgLight": zod.string().nullish(),
+  "themeBgDark": zod.string().nullish(),
+  "doctorCardLight": zod.string().nullish(),
+  "doctorCardDark": zod.string().nullish()
 })
 
 
@@ -1998,6 +2019,197 @@ export const UpdateBannerResponse = zod.object({
  * @summary Delete banner
  */
 export const DeleteBannerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List blog posts (public = published only)
+ */
+export const ListBlogPostsQueryParams = zod.object({
+  "all": zod.coerce.string().optional().describe('Admin only — include drafts')
+})
+
+export const ListBlogPostsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "excerpt": zod.string().nullish(),
+  "content": zod.string().optional(),
+  "coverImageUrl": zod.string().nullish(),
+  "authorName": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "publishedAt": zod.string().nullish(),
+  "createdAt": zod.string().optional(),
+  "updatedAt": zod.string().optional()
+})
+export const ListBlogPostsResponse = zod.array(ListBlogPostsResponseItem)
+
+
+/**
+ * @summary Create blog post (admin only)
+ */
+export const CreateBlogPostBody = zod.object({
+  "title": zod.string(),
+  "slug": zod.string().optional(),
+  "excerpt": zod.string().nullish(),
+  "content": zod.string().optional(),
+  "coverImageUrl": zod.string().nullish(),
+  "authorName": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']).optional()
+})
+
+
+/**
+ * @summary Get a blog post by id (admin)
+ */
+export const GetBlogPostParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetBlogPostResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "excerpt": zod.string().nullish(),
+  "content": zod.string().optional(),
+  "coverImageUrl": zod.string().nullish(),
+  "authorName": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "publishedAt": zod.string().nullish(),
+  "createdAt": zod.string().optional(),
+  "updatedAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Update blog post (admin only)
+ */
+export const UpdateBlogPostParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateBlogPostBody = zod.object({
+  "title": zod.string(),
+  "slug": zod.string().optional(),
+  "excerpt": zod.string().nullish(),
+  "content": zod.string().optional(),
+  "coverImageUrl": zod.string().nullish(),
+  "authorName": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']).optional()
+})
+
+export const UpdateBlogPostResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "excerpt": zod.string().nullish(),
+  "content": zod.string().optional(),
+  "coverImageUrl": zod.string().nullish(),
+  "authorName": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "publishedAt": zod.string().nullish(),
+  "createdAt": zod.string().optional(),
+  "updatedAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete blog post (admin only)
+ */
+export const DeleteBlogPostParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get a published blog post by slug (public)
+ */
+export const GetBlogPostBySlugParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetBlogPostBySlugResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "excerpt": zod.string().nullish(),
+  "content": zod.string().optional(),
+  "coverImageUrl": zod.string().nullish(),
+  "authorName": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "publishedAt": zod.string().nullish(),
+  "createdAt": zod.string().optional(),
+  "updatedAt": zod.string().optional()
+})
+
+
+/**
+ * @summary List custom menu items (public = active only)
+ */
+export const ListMenuItemsQueryParams = zod.object({
+  "location": zod.coerce.string().optional(),
+  "all": zod.coerce.string().optional().describe('Admin only — include inactive')
+})
+
+export const ListMenuItemsResponseItem = zod.object({
+  "id": zod.number(),
+  "label": zod.string(),
+  "url": zod.string(),
+  "location": zod.enum(['header', 'footer', 'both']),
+  "displayOrder": zod.number().optional(),
+  "openInNewTab": zod.boolean().optional(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
+})
+export const ListMenuItemsResponse = zod.array(ListMenuItemsResponseItem)
+
+
+/**
+ * @summary Create menu item (admin only)
+ */
+export const CreateMenuItemBody = zod.object({
+  "label": zod.string(),
+  "url": zod.string(),
+  "location": zod.enum(['header', 'footer', 'both']).optional(),
+  "displayOrder": zod.number().optional(),
+  "openInNewTab": zod.boolean().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update menu item (admin only)
+ */
+export const UpdateMenuItemParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateMenuItemBody = zod.object({
+  "label": zod.string(),
+  "url": zod.string(),
+  "location": zod.enum(['header', 'footer', 'both']).optional(),
+  "displayOrder": zod.number().optional(),
+  "openInNewTab": zod.boolean().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+export const UpdateMenuItemResponse = zod.object({
+  "id": zod.number(),
+  "label": zod.string(),
+  "url": zod.string(),
+  "location": zod.enum(['header', 'footer', 'both']),
+  "displayOrder": zod.number().optional(),
+  "openInNewTab": zod.boolean().optional(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete menu item (admin only)
+ */
+export const DeleteMenuItemParams = zod.object({
   "id": zod.coerce.number()
 })
 

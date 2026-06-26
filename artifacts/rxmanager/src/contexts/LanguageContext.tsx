@@ -5,7 +5,7 @@ export type Lang = "en" | "bn";
 const T = {
   en: {
     home: "Home", findDoctor: "Find a Doctor", shop: "Shop",
-    trackQueue: "Track Queue", forDoctors: "For Doctors",
+    trackQueue: "Track Queue", forDoctors: "For Doctors", blog: "Blog", menuLinks: "Menu Links",
     login: "Login", register: "Register", logout: "Logout",
     dashboard: "Dashboard", appointments: "Appointments",
     queue: "Queue", prescriptions: "Prescriptions",
@@ -109,7 +109,7 @@ const T = {
   },
   bn: {
     home: "হোম", findDoctor: "ডাক্তার খুঁজুন", shop: "শপ",
-    trackQueue: "কিউ ট্র্যাক", forDoctors: "ডাক্তারদের জন্য",
+    trackQueue: "কিউ ট্র্যাক", forDoctors: "ডাক্তারদের জন্য", blog: "ব্লগ", menuLinks: "মেনু লিংক",
     login: "লগইন", register: "নিবন্ধন", logout: "লগআউট",
     dashboard: "ড্যাশবোর্ড", appointments: "অ্যাপয়েন্টমেন্ট",
     queue: "কিউ", prescriptions: "প্রেসক্রিপশন",

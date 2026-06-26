@@ -1631,6 +1631,204 @@ paths:
         "204":
           description: Deleted
 
+  # ---- BLOG ----
+  /blog-posts:
+    get:
+      operationId: listBlogPosts
+      tags: [blog]
+      summary: List blog posts (public = published only)
+      parameters:
+        - name: all
+          in: query
+          description: Admin only — include drafts
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Blog post list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlogPost"
+    post:
+      operationId: createBlogPost
+      tags: [blog]
+      summary: Create blog post (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlogPostInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+
+  /blog-posts/{id}:
+    get:
+      operationId: getBlogPost
+      tags: [blog]
+      summary: Get a blog post by id (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBlogPost
+      tags: [blog]
+      summary: Update blog post (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlogPostInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+    delete:
+      operationId: deleteBlogPost
+      tags: [blog]
+      summary: Delete blog post (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /blog-posts/slug/{slug}:
+    get:
+      operationId: getBlogPostBySlug
+      tags: [blog]
+      summary: Get a published blog post by slug (public)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+        "404":
+          description: Not found
+
+  # ---- MENU ITEMS ----
+  /menu-items:
+    get:
+      operationId: listMenuItems
+      tags: [menu]
+      summary: List custom menu items (public = active only)
+      parameters:
+        - name: location
+          in: query
+          schema:
+            type: string
+        - name: all
+          in: query
+          description: Admin only — include inactive
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Menu item list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuItem"
+    post:
+      operationId: createMenuItem
+      tags: [menu]
+      summary: Create menu item (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+
+  /menu-items/{id}:
+    patch:
+      operationId: updateMenuItem
+      tags: [menu]
+      summary: Update menu item (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+    delete:
+      operationId: deleteMenuItem
+      tags: [menu]
+      summary: Delete menu item (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   # ---- ADVERTISEMENTS ----
   /advertisements:
     get:
@@ -3787,6 +3985,20 @@ components:
           type: string
         heroOverlayOpacity:
           type: integer
+        themeColorsEnabled:
+          type: boolean
+        themePrimaryLight:
+          type: ["string", "null"]
+        themePrimaryDark:
+          type: ["string", "null"]
+        themeBgLight:
+          type: ["string", "null"]
+        themeBgDark:
+          type: ["string", "null"]
+        doctorCardLight:
+          type: ["string", "null"]
+        doctorCardDark:
+          type: ["string", "null"]
 
     AppSettingsInput:
       type: object
@@ -3803,6 +4015,20 @@ components:
           type: string
         heroOverlayOpacity:
           type: integer
+        themeColorsEnabled:
+          type: boolean
+        themePrimaryLight:
+          type: ["string", "null"]
+        themePrimaryDark:
+          type: ["string", "null"]
+        themeBgLight:
+          type: ["string", "null"]
+        themeBgDark:
+          type: ["string", "null"]
+        doctorCardLight:
+          type: ["string", "null"]
+        doctorCardDark:
+          type: ["string", "null"]
 
     DoctorRxSettingsInput:
       type: object
@@ -3979,6 +4205,96 @@ components:
           type: ["string", "null"]
         endDate:
           type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    # BLOG
+    BlogPost:
+      type: object
+      required: [id, title, slug, status]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        excerpt:
+          type: ["string", "null"]
+        content:
+          type: string
+        coverImageUrl:
+          type: ["string", "null"]
+        authorName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [draft, published]
+        publishedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    BlogPostInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        excerpt:
+          type: ["string", "null"]
+        content:
+          type: string
+        coverImageUrl:
+          type: ["string", "null"]
+        authorName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [draft, published]
+
+    # MENU ITEMS
+    MenuItem:
+      type: object
+      required: [id, label, url, location, isActive]
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        url:
+          type: string
+        location:
+          type: string
+          enum: [header, footer, both]
+        displayOrder:
+          type: integer
+        openInNewTab:
+          type: boolean
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    MenuItemInput:
+      type: object
+      required: [label, url]
+      properties:
+        label:
+          type: string
+        url:
+          type: string
+        location:
+          type: string
+          enum: [header, footer, both]
+        displayOrder:
+          type: integer
+        openInNewTab:
+          type: boolean
         isActive:
           type: boolean
 

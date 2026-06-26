@@ -3,6 +3,8 @@ import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useListMenuItems } from "@workspace/api-client-react";
+import type { MenuItem } from "@workspace/api-client-react";
 import { Stethoscope, User, LogOut, Menu, ShoppingCart, Sun, Moon, UserPlus, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,12 +17,28 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
+function CustomMenuLink({ item, className }: { item: MenuItem; className: string }) {
+  const isExternal = /^https?:\/\//i.test(item.url);
+  if (isExternal || item.openInNewTab) {
+    return (
+      <a href={item.url} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className={className}>
+        {item.label}
+      </a>
+    );
+  }
+  return <Link href={item.url} className={className}>{item.label}</Link>;
+}
+
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang, t } = useLanguage();
+  const { data: menuItems } = useListMenuItems();
 
   const toggleLang = () => setLang(lang === "en" ? "bn" : "en");
+
+  const headerItems = (menuItems ?? []).filter(m => m.location === "header" || m.location === "both");
+  const footerItems = (menuItems ?? []).filter(m => m.location === "footer" || m.location === "both");
 
   const NavLinks = () => (
     <>
@@ -28,7 +46,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <Link href="/doctors" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("findDoctor")}</Link>
       <Link href="/shop" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("shop")}</Link>
       <Link href="/track" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("trackQueue")}</Link>
+      <Link href="/blog" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("blog")}</Link>
       <Link href="/doctor-register" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("forDoctors")}</Link>
+      {headerItems.map(item => (
+        <CustomMenuLink key={item.id} item={item} className="text-sm font-medium text-foreground hover:text-primary transition-colors" />
+      ))}
     </>
   );
 
@@ -153,8 +175,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <div className="flex flex-wrap gap-4 justify-center">
               <Link href="/doctors" className="text-sm text-muted-foreground hover:text-foreground">{t("findDoctor")}</Link>
               <Link href="/shop" className="text-sm text-muted-foreground hover:text-foreground">{t("shop")}</Link>
+              <Link href="/blog" className="text-sm text-muted-foreground hover:text-foreground">{t("blog")}</Link>
               <Link href="/doctor-register" className="text-sm text-muted-foreground hover:text-foreground">{t("forDoctors")}</Link>
               <Link href="/track" className="text-sm text-muted-foreground hover:text-foreground">{t("trackQueue")}</Link>
+              {footerItems.map(item => (
+                <CustomMenuLink key={item.id} item={item} className="text-sm text-muted-foreground hover:text-foreground" />
+              ))}
             </div>
           </div>
           {/* Theme toggle in footer */}

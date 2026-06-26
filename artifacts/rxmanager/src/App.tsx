@@ -5,8 +5,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { ThemeColorInjector } from "@/components/ThemeColorInjector";
 import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/HomePage";
+import BlogListPage from "@/pages/BlogListPage";
+import BlogPostPage from "@/pages/BlogPostPage";
 import DoctorsPage from "@/pages/DoctorsPage";
 import DoctorDetailPage from "@/pages/DoctorDetailPage";
 import LoginPage from "@/pages/LoginPage";
@@ -54,6 +57,8 @@ import AdminPrescriptionsPage from "@/pages/admin/AdminPrescriptionsPage";
 import AdminAuditLogsPage from "@/pages/admin/AdminAuditLogsPage";
 import AdminPatientTimelinePage from "@/pages/admin/AdminPatientTimelinePage";
 import AdminMigrationsPage from "@/pages/admin/AdminMigrationsPage";
+import AdminBlogPage from "@/pages/admin/AdminBlogPage";
+import AdminMenuPage from "@/pages/admin/AdminMenuPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -79,6 +84,8 @@ function Router() {
       <Route path="/track" component={TrackQueuePage} />
       <Route path="/queue-display" component={QueueDisplayPage} />
       <Route path="/verify/:ref" component={VerifyPrescriptionPage} />
+      <Route path="/blog" component={BlogListPage} />
+      <Route path="/blog/:slug" component={BlogPostPage} />
 
       {/* Shop */}
       <Route path="/shop" component={ShopPage} />
@@ -127,6 +134,8 @@ function Router() {
       <Route path="/admin/migrations" component={AdminMigrationsPage} />
       <Route path="/admin/audit-logs" component={AdminAuditLogsPage} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
+      <Route path="/admin/blog" component={AdminBlogPage} />
+      <Route path="/admin/menu-links" component={AdminMenuPage} />
 
       <Route component={NotFound} />
     </Switch>
@@ -139,6 +148,7 @@ function App() {
       <ThemeProvider>
         <LanguageProvider>
           <TooltipProvider>
+            <ThemeColorInjector />
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
               <AuthProvider>
                 <Router />

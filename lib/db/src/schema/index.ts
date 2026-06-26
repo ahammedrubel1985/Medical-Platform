@@ -18,6 +18,8 @@ export * from "./shop";
 export * from "./rx-templates";
 export * from "./rx-settings";
 export * from "./app-settings";
+export * from "./blog-posts";
+export * from "./menu-items";
 export * from "./password-resets";
 export * from "./advertisements";
 export * from "./audit-logs";

@@ -30,6 +30,13 @@ function serialize(settings: typeof appSettingsTable.$inferSelect) {
     heroImageUrl: settings.heroImageUrl ?? null,
     heroOverlayColor: settings.heroOverlayColor,
     heroOverlayOpacity: settings.heroOverlayOpacity,
+    themeColorsEnabled: settings.themeColorsEnabled,
+    themePrimaryLight: settings.themePrimaryLight ?? null,
+    themePrimaryDark: settings.themePrimaryDark ?? null,
+    themeBgLight: settings.themeBgLight ?? null,
+    themeBgDark: settings.themeBgDark ?? null,
+    doctorCardLight: settings.doctorCardLight ?? null,
+    doctorCardDark: settings.doctorCardDark ?? null,
   };
 }
 
@@ -55,6 +62,12 @@ router.put("/admin/app-settings", async (req, res): Promise<void> => {
   if (typeof req.body.heroOverlayColor === "string") updates.heroOverlayColor = req.body.heroOverlayColor;
   if (typeof req.body.heroOverlayOpacity === "number") {
     updates.heroOverlayOpacity = Math.max(0, Math.min(100, Math.round(req.body.heroOverlayOpacity)));
+  }
+  if (typeof req.body.themeColorsEnabled === "boolean") updates.themeColorsEnabled = req.body.themeColorsEnabled;
+  for (const key of [
+    "themePrimaryLight", "themePrimaryDark", "themeBgLight", "themeBgDark", "doctorCardLight", "doctorCardDark",
+  ] as const) {
+    if (req.body[key] !== undefined) updates[key] = req.body[key] || null;
   }
 
   const [settings] = await db.update(appSettingsTable).set(updates)

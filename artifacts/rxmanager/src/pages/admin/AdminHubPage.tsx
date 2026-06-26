@@ -5,7 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Users, ClipboardPlus, CreditCard, Pill, Calendar, Star, Mail, FileText,
   Building, List, MapPin, Image as ImageIcon, Settings, Megaphone, ClipboardList,
-  ShieldCheck, Database, Activity, LayoutDashboard,
+  ShieldCheck, Database, Activity, LayoutDashboard, Newspaper, Link2,
 } from "lucide-react";
 
 const sections = [
@@ -33,6 +33,8 @@ const sections = [
       { name: "Advertisements", href: "/admin/advertisements", icon: Megaphone, desc: "Promotional ad blocks" },
       { name: "Medicines", href: "/admin/medicines", icon: Pill, desc: "Medicine database" },
       { name: "Reviews", href: "/admin/reviews", icon: Star, desc: "Moderate patient reviews" },
+      { name: "Blog", href: "/admin/blog", icon: Newspaper, desc: "Write & publish articles" },
+      { name: "Menu Links", href: "/admin/menu-links", icon: Link2, desc: "Custom header/footer links" },
     ],
   },
   {

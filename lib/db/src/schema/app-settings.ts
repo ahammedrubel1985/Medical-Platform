@@ -15,6 +15,16 @@ export const appSettingsTable = pgTable("app_settings", {
   heroImageUrl: text("hero_image_url"),
   heroOverlayColor: text("hero_overlay_color").notNull().default("#0f172a"),
   heroOverlayOpacity: integer("hero_overlay_opacity").notNull().default(40),
+  // Admin-configurable site theme colors (hex). Null/empty = use the built-in
+  // default. Applied at runtime by overriding CSS variables for the active
+  // light/dark mode. Separate values per mode so each can be tuned.
+  themeColorsEnabled: boolean("theme_colors_enabled").notNull().default(false),
+  themePrimaryLight: text("theme_primary_light"),
+  themePrimaryDark: text("theme_primary_dark"),
+  themeBgLight: text("theme_bg_light"),
+  themeBgDark: text("theme_bg_dark"),
+  doctorCardLight: text("doctor_card_light"),
+  doctorCardDark: text("doctor_card_dark"),
   // SMTP email config (admin-managed; falls back to env when null).
   smtpHost: text("smtp_host"),
   smtpPort: integer("smtp_port"),
