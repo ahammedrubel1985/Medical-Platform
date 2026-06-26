@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { useListDepartments, useListDoctors, useListCountries, useDetectLocation, useGetAppSettings } from "@workspace/api-client-react";
+import { useListDepartments, useListDoctors, useListCountries, useDetectLocation, useGetAppSettings, getListDoctorsQueryKey } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { BannerSlot, AdSlot } from "@/components/PromoSlots";
 import { Button } from "@/components/ui/button";
@@ -50,8 +50,12 @@ export default function HomePage() {
 
   const { data: departments } = useListDepartments();
   const { data: featuredData } = useListDoctors({ featured: true, limit: 6 });
-  const { data: onlineDoctors } = useListDoctors({ onlineOnly: "true", limit: 4 });
-  const { data: allDoctorsData } = useListDoctors({ limit: 50 });
+  const { data: onlineDoctors } = useListDoctors({ onlineOnly: "true", limit: 4 }, {
+    query: { queryKey: getListDoctorsQueryKey({ onlineOnly: "true", limit: 4 }), refetchInterval: 15000 },
+  });
+  const { data: allDoctorsData } = useListDoctors({ limit: 50 }, {
+    query: { queryKey: getListDoctorsQueryKey({ limit: 50 }), refetchInterval: 15000 },
+  });
   const seniorDoctors = [...(allDoctorsData?.doctors ?? [])]
     .filter(d => (d.bmdcValidityYears ?? 0) > 0)
     .sort((a, b) => (b.bmdcValidityYears ?? 0) - (a.bmdcValidityYears ?? 0))

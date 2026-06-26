@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "wouter";
 import { storageUrl } from "@/lib/storage";
-import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews, useSubmitReview } from "@workspace/api-client-react";
+import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews, useSubmitReview, getGetDoctorQueryKey } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { BannerSlot } from "@/components/PromoSlots";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,9 @@ function StarRating({ rating }: { rating: number }) {
 export default function DoctorDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
-  const { data: doctor, isLoading } = useGetDoctor(Number(id));
+  const { data: doctor, isLoading } = useGetDoctor(Number(id), {
+    query: { queryKey: getGetDoctorQueryKey(Number(id)), refetchInterval: 15000, refetchOnWindowFocus: true },
+  });
   const { data: notices } = useGetDoctorNotices(Number(id));
   const { data: reviewData } = useGetDoctorReviews(Number(id));
   const createAppt = useCreateAppointment();

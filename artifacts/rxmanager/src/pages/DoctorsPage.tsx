@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { useListDoctors, useListDepartments, useListLocations, useListCountries, useListCities } from "@workspace/api-client-react";
+import { useListDoctors, useListDepartments, useListLocations, useListCountries, useListCities, getListDoctorsQueryKey } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { BannerSlot } from "@/components/PromoSlots";
 import { Input } from "@/components/ui/input";
@@ -58,7 +58,9 @@ export default function DoctorsPage() {
     limit,
   };
 
-  const { data, isLoading } = useListDoctors(queryParams);
+  const { data, isLoading } = useListDoctors(queryParams, {
+    query: { queryKey: getListDoctorsQueryKey(queryParams), refetchInterval: 15000 },
+  });
   const { data: departments } = useListDepartments();
   const { data: locations } = useListLocations();
   const { data: countries } = useListCountries();
