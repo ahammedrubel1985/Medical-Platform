@@ -447,7 +447,7 @@ function PrintView({ rx, doctor, settings, qrDataUrl, adminQrEnabled = true, nex
                 </div>
               </div>
             ) : (
-              <div className="text-xs text-gray-400">QRX</div>
+              <div />
             )}
             {showSignature && (
               <div className="text-center">
@@ -464,7 +464,6 @@ function PrintView({ rx, doctor, settings, qrDataUrl, adminQrEnabled = true, nex
               style={{ minHeight: `${footerHeight}mm` }}
             >
               {footerText && <span>{footerText}</span>}
-              <span className="font-medium text-teal-700">Powered by QRX.COM.BD</span>
             </div>
           )}
         </div>
@@ -1018,8 +1017,6 @@ export default function NewPrescriptionPage() {
         {/* Left: logo + title */}
         <div className="flex items-center gap-2 shrink-0">
           <Stethoscope className="h-4 w-4 text-primary" />
-          <span className="font-bold text-sm text-primary hidden sm:inline">QRX</span>
-          <span className="text-muted-foreground text-xs hidden md:inline">|</span>
           <span className="text-xs font-semibold text-teal-700 dark:text-teal-400 hidden md:inline">{L.navNewRx}</span>
           {editingId != null && (
             <Badge variant="outline" className="h-5 px-1.5 text-[10px] border-amber-400 text-amber-600">{L.editingBadge}</Badge>
